@@ -119,7 +119,9 @@ const AIC = {
   set: '<path d="m19.4 13 .1-1-.1-1 2-1.6-2-3.4-2.4 1a7 7 0 0 0-1.7-1L15 3h-4l-.3 2.5a7 7 0 0 0-1.7 1l-2.4-1-2 3.4L6.6 11l-.1 1 .1 1-2 1.6 2 3.4 2.4-1a7 7 0 0 0 1.7 1L11 21h4l.3-2.5a7 7 0 0 0 1.7-1l2.4 1 2-3.4zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7"/>',
   audit: '<path d="M12 3a9 9 0 1 0 9 9h-2a7 7 0 1 1-2-5l-2 2h6V3l-2.3 2.3A9 9 0 0 0 12 3m-1 4v6l5 3 1-1.6-4-2.4V7z"/>',
   owner: '<path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5zm-1 14-4-4 1.4-1.4 2.6 2.6 5.6-5.6L18 9z"/>',
-  more: '<path d="M4 4h7v7H4zm9 0h7v7h-7zM4 13h7v7H4zm9 0h7v7h-7z"/>'
+  more: '<path d="M4 4h7v7H4zm9 0h7v7h-7zM4 13h7v7H4zm9 0h7v7h-7z"/>',
+  pay: '<path d="M3 6h18v12H3zm2 2v8h14V8zm7 1.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5M6 10h2v4H6zm10 0h2v4h-2z"/>',
+  org: '<path d="M3 5a1 1 0 0 1 1-1h6l2 2h8a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zm4 5v2h10v-2zm0 4v2h7v-2z"/>'
 };
 // عمال المشروع (غير الفاضية) على نفس نوع الشفت وليسوا عليه
 const shiftTargets = (pid, kind, sid) => D_().codes.filter(c => c.status !== 'free' && c.project_id === pid && (c.shift || 'day') === kind && c.shift_id !== sid);
@@ -128,8 +130,8 @@ function aRender(silent) {
   document.documentElement.dir = 'rtl'; document.documentElement.lang = 'ar';
   const al = alerts();
   const pendExc = D_().excuses.filter(e => e.decision === 'pending').length;
-  const all = [['today', 'الرئيسية'], ['alerts', 'التنبيهات', al.length], ['workers', 'العمال'], ['field', 'الميدان', fieldBadge()], ['trucks', 'المعدات'], ['exc', 'الأعذار', pendExc], ['slips', 'التماشيط'], ['reports', 'التقارير'], ['archive', 'الأرشيف'], ['msgs', 'الرسائل والسلف'], ['proj', 'المشاريع والشفتات'], ['set', 'الإعدادات'], ['audit', 'سجل التعديلات'], ['owner', 'مدد (خاص)']];
-  const allow = { owner: all.map(x => x[0]), exec: all.map(x => x[0]).filter(x => x !== 'owner'), supervisor: ['today', 'alerts', 'trucks', 'workers', 'exc', 'field', 'archive', 'reports', 'msgs'], accountant: ['today', 'slips', 'reports', 'exc', 'field', 'archive', 'msgs'] }[role()] || ['today'];
+  const all = [['today', 'الرئيسية'], ['alerts', 'التنبيهات', al.length], ['workers', 'العمال'], ['field', 'الميدان', fieldBadge()], ['trucks', 'المعدات'], ['exc', 'الأعذار', pendExc], ['slips', 'التماشيط'], ['pay', 'الرواتب والسندات'], ['org', 'أرشيف المؤسسة'], ['reports', 'التقارير'], ['archive', 'الأرشيف'], ['msgs', 'الرسائل والسلف'], ['proj', 'المشاريع والشفتات'], ['set', 'الإعدادات'], ['audit', 'سجل التعديلات'], ['owner', 'مدد (خاص)']];
+  const allow = { owner: all.map(x => x[0]), exec: all.map(x => x[0]).filter(x => x !== 'owner'), supervisor: ['today', 'alerts', 'trucks', 'workers', 'exc', 'field', 'archive', 'reports', 'msgs'], accountant: ['today', 'slips', 'pay', 'org', 'reports', 'exc', 'field', 'archive', 'msgs'] }[role()] || ['today'];
   const tabs = all.filter(x => allow.includes(x[0]));
   if (A.tab !== 'more' && !allow.includes(A.tab)) A.tab = allow[0];
   const primK = (role() === 'accountant' ? ['today', 'slips', 'exc', 'field'] : ['today', 'alerts', 'workers', 'field']).filter(k => allow.includes(k));
@@ -137,7 +139,7 @@ function aRender(silent) {
   const restBadge = rest.reduce((n, x) => n + (x[2] || 0), 0);
   const cur = tabs.find(x => x[0] === A.tab);
   const sub = A.view || A.slip;
-  const body = A.view ? aManage(A.view) : A.slip ? aSlip(A.slip) : A.tab === 'more' ? aMore(rest) : ({ today: aToday, alerts: () => aAlerts(al), trucks: aTrucks, workers: aWorkers, exc: aExc, slips: aSlips, reports: () => aReports() + aReportsField(), field: aField, archive: aArchive, msgs: aMsgs, proj: aProj, set: aSet, audit: aAudit, owner: aOwner }[A.tab])();
+  const body = A.view ? aManage(A.view) : A.slip ? aSlip(A.slip) : A.tab === 'more' ? aMore(rest) : ({ today: aToday, alerts: () => aAlerts(al), trucks: aTrucks, workers: aWorkers, exc: aExc, slips: aSlips, reports: () => aReports() + aReportsField(), field: aField, archive: aArchive, pay: aPay, org: aOrg, msgs: aMsgs, proj: aProj, set: aSet, audit: aAudit, owner: aOwner }[A.tab])();
   const y = window.scrollY;
   const moreOn = A.tab === 'more' || !primK.includes(A.tab);
   app().innerHTML = `<div class="adm">${brandStripe()}
@@ -209,7 +211,7 @@ function aToday() {
     <div class="kpis k6"><div><small>على رأس العمل</small><b class="green">${cnt.on}</b></div><div><small>متوقف</small><b class="amber">${cnt.stop}</b></div><div><small>أنهى</small><b>${cnt.done}</b></div><div><small>غائب</small><b class="red">${cnt.abs}</b></div><div><small>إجازة</small><b>${cnt.leave}</b></div><div><small>لم يسجل</small><b class="red">${cnt.none}</b></div></div>
     ${cards || '<p class="mut">لا يوجد عمال. عيّن رموزاً من تبويب «العمال».</p>'}`;
 }
-const excTag = e => e.decision === 'pending' ? '<span class="tag amber">عذر بانتظار القرار</span>' : e.decision === 'reject' ? '<span class="tag red">العذر مرفوض</span>' : `<span class="tag green">احتُسب ${{ full: 'يوم كامل', p75: '75%', half: 'نصف يوم', custom: money(e.amount) }[e.decision] || ''}</span>`;
+const excTag = e => e.decision === 'pending' ? '<span class="tag amber">عذر بانتظار القرار</span>' : e.decision === 'reject' ? '<span class="tag red">العذر مرفوض</span>' : e.forgiven_at ? `<span class="tag red">رُفض</span> <span class="tag green">ثم سومح: ${{ full: 'يوم كامل', p75: '75%', half: 'نصف يوم', custom: money(e.amount) }[e.decision] || ''}</span>` : `<span class="tag green">احتُسب ${{ full: 'يوم كامل', p75: '75%', half: 'نصف يوم', custom: money(e.amount) }[e.decision] || ''}</span>`;
 
 /* ---------- التنبيهات ---------- */
 function alerts() {
@@ -379,11 +381,11 @@ function aExc() {
       <small class="mut">${{ short: `يوم ناقص: ${hT(d.h || 0)} من ${st().std_hours} ساعات`, absent: 'غياب', sick: '🩺 مرض' }[e.kind]}</small>
       ${e.text ? `<p class="bigtext2">${esc(e.text)}</p>` : ''}${e.voice_path ? `<audio controls preload="none" data-path="${esc(e.voice_path)}"></audio>` : ''}
       ${e.kind === 'sick' ? (e.report_path ? `<div>التقرير الطبي: ${thumb(e.report_path)}</div>` : '<p class="red">🩺 التقرير الطبي لم يُرفق بعد</p>') : ''}
-      ${e.note ? `<p class="note">ملاحظة القرار: ${esc(e.note)}</p>` : ''}${e.proof_path ? thumb(e.proof_path) : ''}
+      ${e.note ? `<p class="note">ملاحظة القرار: ${esc(e.note)}</p>` : ''}${e.forgiven_at ? `<p class="note">🤝 مسامحة بعد الرفض (${rDate(e.forgiven_at)}): ${esc(e.forgive_note || '')}</p>` : ''}${e.proof_path ? thumb(e.proof_path) : ''}
       ${isMgr() ? (e.decision === 'pending' ? `<div class="dec"><input id="en${e.id}" placeholder="ملاحظة (اختياري)">
         <div class="decb">${opts.map(([k, l, v]) => `<button class="btn green xs" data-a="decide" data-id="${e.id}" data-v="${k}">${l}<br><b>${money(v)}</b></button>`).join('')}
         <button class="btn xs" data-a="decide" data-id="${e.id}" data-v="custom">مبلغ آخر</button><button class="btn red xs" data-a="decide" data-id="${e.id}" data-v="reject">رفض<br><b>${money(rejAmt)}</b></button></div>
-        <button class="ghost xs" data-a="excProof" data-id="${e.id}">📎 صورة إثبات (اختياري)</button></div>` : `<button class="ghost xs" data-a="undecide" data-id="${e.id}">إلغاء القرار</button>`) : '<p class="mut sm">للاطلاع فقط — القرار للرئيس والمدير التنفيذي</p>'}</div>`;
+        <button class="ghost xs" data-a="excProof" data-id="${e.id}">📎 صورة إثبات (اختياري)</button></div>` : `<div class="row3"><button class="ghost xs" data-a="undecide" data-id="${e.id}">إلغاء القرار</button>${e.decision === 'reject' && isOwnerR() ? `<button class="btn green xs" data-a="forgive" data-id="${e.id}">🤝 مسامحة</button>` : ''}</div>`) : '<p class="mut sm">للاطلاع فقط — القرار للرئيس والمدير التنفيذي</p>'}</div>`;
   };
   return `<h2>الأعذار</h2><div class="seg wide">${[['pending', 'بانتظار القرار'], ['done', 'تم القرار'], ['all', 'الكل']].map(([k, l]) => `<button data-a="excF" data-v="${k}" class="${f === k ? 'on' : ''}">${l}</button>`).join('')}</div>
     <p class="mut sm">كل زر مكتوب عليه المبلغ اللي ينحسب للعامل عن هذا اليوم. «رفض» يبقيه على ساعاته الفعلية.</p>${list.map(card).join('') || '<p class="mut">لا يوجد</p>'}`;
@@ -427,7 +429,7 @@ function aSlip(code) {
       : `<form data-f="slipSave" data-c="${code}" class="frm"><label>مبلغ نهائي يدوي (اتركه فاضي لحساب النظام)<input name="fa" type="number" step="0.01" value="${s.final_amount ?? ''}" dir="ltr"></label><label>تبرير المبلغ اليدوي<input name="fr" value="${esc(s.final_reason || '')}"></label>
         <label>تقييم العامل للشهر<select name="rt">${['', 'ممتاز', 'جيد جداً', 'جيد', 'مقبول', 'ضعيف'].map(x => `<option ${(s.rating || p.grade) === x ? 'selected' : ''}>${x}</option>`).join('')}</select></label>
         <button class="btn" name="go" value="save">حفظ</button><button class="btn green" name="go" value="approve">حفظ واعتماد التمشيط</button></form>`}
-      <button class="ghost" data-a="slipPrint" data-c="${code}">🖨 طباعة / تنزيل الورقة</button></section>
+      <div class="row2"><button class="btn" data-a="slipDoc" data-c="${code}">📄 التمشيط بالكليشة (PDF · وورد · صورة)</button><button class="ghost" data-a="slipPrint" data-c="${code}">🖨 ورقة الحساب</button></div></section>
     <section class="card">${dayTable(c, p, true)}</section>`;
 }
 
@@ -563,7 +565,8 @@ async function aAct(act, d, el, ev) {
       return run(sb.from('attendance').update({ out_at: (e < new Date() ? e : new Date()).toISOString(), note: 'أُغلق حسب الجدول' }).eq('id', d.id), 'تم إغلاق الدوام حسب الجدول');
     }
     case 'adv': return run(sb.from('advances').update({ status: d.v }).eq('id', d.id), 'تم');
-    case 'undecide': return run(sb.from('excuses').update({ decision: 'pending', amount: null }).eq('id', d.id), 'تم إلغاء القرار');
+    case 'undecide': return run(sb.from('excuses').update({ decision: 'pending', amount: null, forgiven_at: null, forgive_note: null }).eq('id', d.id), 'تم إلغاء القرار');
+    case 'forgive': return forgiveSheet(+d.id);
     case 'decide': {
       const note = ($('#en' + d.id)?.value || '').trim() || null; let amount = null;
       if (d.v === 'custom') { const v = prompt('اكتب المبلغ اللي ينحسب للعامل عن هذا اليوم:'); if (v == null) return; amount = parseFloat(toLatin(v)); if (isNaN(amount)) return toast('مبلغ غير صحيح', true); }
@@ -638,6 +641,7 @@ async function aAct(act, d, el, ev) {
     }
     case 'slipUnapprove': return run(sb.from('payslips').update({ status: 'draft', approved_by: null, approved_at: null }).eq('code', d.c).eq('month', A.ym), 'أُلغي الاعتماد');
     case 'slipPrint': return printSlip(d.c);
+    case 'slipDoc': { const c = cOf(d.c), pr = D_().projects.find(x => x.id === c.project_id); return docShow(await tsDoc(c, payOf(c), A.ym, { eq: D_().equipment, proj: pr?.name })); }
     case 'projAdd': return run(sb.from('projects').insert({ name: el.n.value.trim(), radius_m: +el.r.value || 300 }), 'أُضيف المشروع');
     case 'projLoc': { toast('جاري تحديد موقعك…'); const p = await getLoc(); if (!p) return toast('شغّل الموقع واسمح للمتصفح', true); return run(sb.from('projects').update({ lat: p.lat, lng: p.lng }).eq('id', d.id), `تم حفظ الموقع (دقة ${Math.round(p.acc)} م)`); }
     case 'projEdit': {
@@ -767,7 +771,7 @@ function printSlip(code) {
   ${items.map(i => `<tr><td>${{ bonus: 'مكافأة', deduction: 'خصم', advance: 'سلفة' }[i.kind]}: ${esc(i.reason)}</td><td>${i.kind === 'bonus' ? '+' : '−'}${money(i.amount)}</td></tr>`).join('')}
   ${D.advs.filter(a => a.code === code && a.month === A.ym && a.status === 'approved').map(a => `<tr><td>سلفة</td><td>−${money(a.amount)}</td></tr>`).join('')}
   <tr><td>حساب النظام</td><td>${money(p.system)}</td></tr><tr class="t"><td>المبلغ النهائي ${s.final_amount != null ? '(يدوي: ' + esc(s.final_reason || '') + ')' : ''}</td><td>${money(p.final)} ريال</td></tr><tr><td>الحالة</td><td>${s.status === 'approved' ? 'معتمد ' + (s.approved_at ? rDate(s.approved_at) : '') : 'غير معتمد'}</td></tr></table>
-  <table><tr><th>التاريخ</th><th>اليوم</th><th>الدوام</th><th>المعدة</th><th>الساعات</th><th>أوفر تايم</th><th>المستحق</th><th>العذر</th></tr>${p.days.filter(x => x.kind !== 'na' && x.kind !== 'pre').map(x => `<tr><td>${x.icon} ${x.ds}</td><td>${new Date(x.ds + 'T12:00:00Z').toLocaleDateString('ar-SA-u-ca-gregory', { weekday: 'long' })}</td><td>${x.a?.in_at ? fT(x.a.in_at) + ' – ' + (x.a.out_at ? fT(x.a.out_at) : '') : x.lv ? 'إجازة' : ''}</td><td>${esc(x.a?.equipment_id || '')}</td><td>${x.h ? hNum(x.h) : ''}</td><td>${x.ot ? hNum(x.ot) : ''}</td><td>${x.kind === 'today' ? '' : money(x.amt + x.otAmt)}</td><td>${esc(x.e?.text || '')}${x.e ? ' (' + ({ pending: 'قيد المراجعة', full: 'يوم كامل', p75: '75%', half: 'نصف يوم', custom: money(x.e.amount), reject: 'مرفوض' }[x.e.decision]) + ')' : ''}</td></tr>`).join('')}</table>
+  <table><tr><th>التاريخ</th><th>اليوم</th><th>الدوام</th><th>المعدة</th><th>الساعات</th><th>أوفر تايم</th><th>المستحق</th><th>العذر</th></tr>${p.days.filter(x => x.kind !== 'na' && x.kind !== 'pre').map(x => `<tr><td>${x.icon} ${x.ds}</td><td>${new Date(x.ds + 'T12:00:00Z').toLocaleDateString('ar-SA-u-ca-gregory', { weekday: 'long' })}</td><td>${x.a?.in_at ? fT(x.a.in_at) + ' – ' + (x.a.out_at ? fT(x.a.out_at) : '') : x.lv ? 'إجازة' : ''}</td><td>${esc(x.a?.equipment_id || '')}</td><td>${x.h ? hNum(x.h) : ''}</td><td>${x.ot ? hNum(x.ot) : ''}</td><td>${x.kind === 'today' ? '' : money(x.amt + x.otAmt)}</td><td>${esc(x.e?.text || '')}${x.e ? ' (' + (x.e.forgiven_at ? 'رُفض ثم سومح: ' : '') + ({ pending: 'قيد المراجعة', full: 'يوم كامل', p75: '75%', half: 'نصف يوم', custom: money(x.e.amount), reject: 'مرفوض' }[x.e.decision]) + (x.e.forgive_note ? ' — ' + esc(x.e.forgive_note) : '') + ')' : ''}</td></tr>`).join('')}</table>
   <p style="margin-top:36px">توقيع العامل: ____________ &nbsp;&nbsp; المحاسب: ____________ &nbsp;&nbsp; الإدارة: ____________</p><script>print()<\/script></body></html>`);
   w.document.close();
 }
@@ -832,4 +836,26 @@ async function orphFixAll() {
   if (!confirm('اعتماد كل التسجيلات بوقت صورها؟')) return;
   let n = 0; for (let i = 0; i < A.orph.length; i++) { if (A.orph[i].kind !== 'dup') { if (!await orphFix(i, true)) break; n++; } }
   toast(`تم اعتماد ${n} تسجيل ✅`); await aLoad(); aRender(true);
+}
+
+/* ---------- مسامحة العامل بعد رفض العذر: الرفض يبقى مسجّل، والمسامحة تنضاف فوقه ---------- */
+function forgiveSheet(id) {
+  const D = D_(), e = D.excuses.find(x => x.id === id); if (!e) return;
+  const c = cOf(e.code), p = payCalc(c, e.day.slice(0, 7), ctxFor(c));
+  const opts = [['full', 'يوم كامل', p.daily], ['p75', '75%', r2(p.daily * .75)], ['half', 'نصف يوم', r2(p.daily / 2)], ['custom', 'مبلغ آخر', null]];
+  const s = sheet(`<h3>🤝 مسامحة ${esc(c.name)} — ${e.day}</h3><p class="mut sm">العذر انرفض. المسامحة تحسب له المبلغ اللي تختاره، ويبقى مكتوب في التمشيط إنه «رُفض ثم سومح».</p>
+    <div class="seg wide" id="fo">${opts.map(([k, l, v], i) => `<button type="button" data-v="${k}" class="${i ? '' : 'on'}">${l}${v != null ? `<br><b>${money(v)}</b>` : ''}</button>`).join('')}</div>
+    <label class="frm1" id="fcl" hidden>المبلغ<input id="fam" type="number" step="0.01" min="0" dir="ltr"></label>
+    <label class="frm1">سبب المسامحة (إلزامي)<input id="fn" placeholder="مثال: ظرف عائلي ثبت لاحقاً"></label>
+    <div class="row2"><button class="ghost" id="fx">إلغاء</button><button class="btn green" id="fy">اعتماد المسامحة</button></div>`, 'rtl');
+  let v = 'full';
+  s.querySelectorAll('#fo button').forEach(b => b.onclick = () => { v = b.dataset.v; s.querySelectorAll('#fo button').forEach(x => x.classList.toggle('on', x === b)); s.q('#fcl').hidden = v !== 'custom'; });
+  s.q('#fx').onclick = s.close;
+  s.q('#fy').onclick = async () => {
+    const note = s.q('#fn').value.trim(); if (!note) return toast('اكتب سبب المسامحة', true);
+    let amount = null; if (v === 'custom') { amount = parseFloat(toLatin(s.q('#fam').value)); if (isNaN(amount)) return toast('اكتب المبلغ', true); }
+    const r = await sb.from('excuses').update({ decision: v, amount, forgiven_at: new Date().toISOString(), forgive_note: note }).eq('id', id);
+    if (r.error) return toast(friendly(r.error), true);
+    s.close(); toast('تمت المسامحة'); await aLoad(); aRender(true);
+  };
 }

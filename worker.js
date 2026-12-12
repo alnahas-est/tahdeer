@@ -101,6 +101,7 @@ async function wRefresh(first) {
     if (rs[0].data) S.me = rs[0].data;
     if (S.me.status !== 'active') { await sb.auth.signOut(); S.session = null; return workerLogin(t().locked); }
     [, W.att, W.stops, W.excuses, W.leaves, W.msgs, W.advs, W.docs, W.shifts, W.wins, W.eqs] = rs.map(r => r.data || []);
+    wRcptLoad();
     W.proj = rs[11].data; W.jobs = rs[12].data || []; W.custody = rs[13].data || []; W.warns = rs[14].data || []; W.maint = rs[15].data || [];
     localStorage.setItem('tz-me', JSON.stringify({ me: S.me, st: S.st }));
     localStorage.setItem('tz-wcache', JSON.stringify({ att: W.att, stops: W.stops, excuses: W.excuses, leaves: W.leaves, msgs: W.msgs, advs: W.advs, docs: W.docs, shifts: W.shifts, wins: W.wins, eqs: W.eqs, proj: W.proj, jobs: W.jobs, custody: W.custody, warns: W.warns, maint: W.maint }));
@@ -117,12 +118,12 @@ function wTerms() {
   setDir();
   const fill = x => x.replace(/{sal}/g, money(sal)).replace(/{day}/g, money(day)).replace(/{hr}/g, money(hr)).replace(/{std}/g, s.std_hours).replace(/{ot}/g, s.ot_rate);
   app().innerHTML = `<div class="login fade wide"><div class="hero"><div class="logo">${ICON.logo}</div><h1>${esc(T.hello)} 👋</h1>${langBar()}</div>
-    <section class="card"><h2>${esc(T.termsT)}</h2><ol class="terms">${T.terms.map(x => `<li>${esc(fill(x))}</li>`).join('')}</ol>
+    <section class="card"><h2>${esc(T.termsT)}</h2><ol class="terms">${T.terms.concat(S.me.sponsored === false && T.termsNS ? [T.termsNS] : []).map(x => `<li>${esc(fill(x))}</li>`).join('')}</ol>
     <button class="ghost sm" id="tl">${esc(T.listen)}</button>
     <label class="agree"><input type="checkbox" id="ta"> <b>${esc(T.termsAgree)}</b></label>
     <button class="btn big" id="tn" disabled>${esc(T.next)}</button><p class="err" hidden></p></section></div>`;
   bindLang(wTerms);
-  $('#tl').onclick = () => speak(T.terms.map(fill).join('. '));
+  $('#tl').onclick = () => speak(T.terms.concat(S.me.sponsored === false && T.termsNS ? [T.termsNS] : []).map(fill).join('. '));
   $('#ta').onchange = e => $('#tn').disabled = !e.target.checked;
   $('#tn').onclick = async () => {
     $('#tn').disabled = true;
@@ -253,7 +254,7 @@ function wHome(v, sh, eq) {
   const exToday = v.excuses.find(e => e.day === today);
   const lvNow = leaveOn(v.leaves, today), lvReq = v.leaves.find(l => l.status === 'requested');
   const std = s.std_hours * H, daily = r2(+(me.salary || s.salary) / 30);
-  let html = wHomeField();
+  let html = wRcptCard() + wHomeField();
   // تنبيهات الوثائق (أحمر يومي قبل 30 يوم)
   [['iqama_exp', T.fIqExp], ['license_exp', T.fLicExp]].forEach(([k, l]) => { if (me[k] && daysTo(me[k]) <= 30) html += `<div class="bar bad">⚠ ${esc(l)}: ${daysTo(me[k]) < 0 ? esc(T.expd) : esc(T.expIn.replace('{n}', daysTo(me[k])))} <button class="ghost xs" data-tab-go="docs" onclick="W.tab='docs';wRender()">${esc(T.docUpd)}</button></div>`; });
   // تنبيه الأوفر تايم المعتمد
@@ -307,7 +308,7 @@ function wHome(v, sh, eq) {
 function exStatus(e) {
   const T = t();
   if (!e || e.decision === 'pending') return `<span class="tag amber">${esc(T.exP)}</span>`;
-  return e.decision === 'reject' ? `<span class="tag red">${esc(T.exR)}</span>` : `<span class="tag green">${esc(T.exA)}</span>`;
+  return e.decision === 'reject' ? `<span class="tag red">${esc(T.exR)}</span>` : e.forgiven_at ? `<span class="tag red">${esc(T.exR)}</span> <span class="tag green">${esc(T.exF || T.exA)}</span>` : `<span class="tag green">${esc(T.exA)}</span>`;
 }
 
 function wMonth(v, sh) {

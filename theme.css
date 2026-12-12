@@ -125,3 +125,16 @@ input[type=checkbox],input[type=radio]{accent-color:var(--navy)}
 
 @media print{.bnav,.tabs{display:none!important}.whead,.xkc.pr,.k3 .pr{background:#fff!important;color:#000!important}}
 @media(max-width:380px){.bnav button,.tabs button{font-size:10.5px}.bnav,.tabs{width:calc(100% - 16px);padding:6px}}
+
+/* المستندات الرسمية: معاينة */
+.docov{position:fixed;inset:0;z-index:130;background:#e4e7f0;display:flex;flex-direction:column}
+.docov .dtool{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:10px 12px;background:#fff;box-shadow:0 4px 18px -8px rgba(20,30,60,.25)}
+.docov .dtool>b{flex:1;min-width:140px;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.docov .dbtn{display:flex;flex-wrap:wrap;gap:6px}
+.docov .dwrap{flex:1;overflow:auto;padding:10px 0 30px}
+.docov iframe{display:block;border:0;background:#fff;transform-origin:top right;box-shadow:0 10px 30px -12px rgba(0,0,0,.3)}
+.tbl.pay td,.tbl.pay th{white-space:nowrap;font-size:12.5px}.tbl.pay td.l{text-align:start;white-space:normal;min-width:120px}.tbl.pay tr.tot td{font-weight:800;background:#eef0f7}
+.rcptc{display:grid;gap:4px;width:100%;text-align:start;background:#FFF6DD;border:1.5px solid #F2B530;margin-bottom:12px;cursor:pointer;font:inherit;color:inherit}
+.signpad{width:100%;height:auto;aspect-ratio:600/260;background:#fff;border:2px dashed #b8bfd3;border-radius:14px;touch-action:none;display:block;margin:6px 0 10px}
+.rclines .li{font-size:14px}.rclines .tot{font-weight:800;border-top:2px solid #d5d9e6}
+.seg.wrap{flex-wrap:wrap}
