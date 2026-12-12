@@ -63,7 +63,8 @@ async function readXlsx(buf) {
 }
 
 /* ---------- قراءة ورقة المصاريف ---------- */
-const XL_COLS = { no: ['م'], day: ['التاريخ'], inv: ['رقم الفاتورة'], vendor: ['المورد'], vatno: ['الرقم الضريبي'], descr: ['البيان'], net0: ['بدون ضريبة'], vat0: ['الضريبة'], total: ['الإجمالي'], pay: ['الدفع'], img: ['الصورة'], note: ['ملاحظات'], code: ['الكود'], typ: ['نوع المصروف'], ded: ['تُخصم من السائق؟', 'تخصم من السائق؟'], emp: ['اسم الموظف'], net: ['المبلغ المحسوب (بدون ضريبة)'] };
+// نفس الأعمدة بالأسماء المستخدمة في ملف الحوكمة وفي ملف المصروفات الشهري
+const XL_COLS = { no: ['م', 'التسلسل'], day: ['التاريخ'], inv: ['رقم الفاتورة'], vendor: ['المورد', 'اسم المورد'], vatno: ['الرقم الضريبي'], descr: ['البيان', 'الوصف'], net0: ['بدون ضريبة', 'القيمة'], vat0: ['الضريبة'], total: ['الإجمالي'], pay: ['الدفع', 'طريقة الدفع'], img: ['الصورة', 'الايصالات', 'الإيصالات'], note: ['ملاحظات'], code: ['الكود', 'كود المعدة'], typ: ['نوع المصروف'], ded: ['تُخصم من السائق؟', 'تخصم من السائق؟'], emp: ['اسم الموظف'], net: ['المبلغ المحسوب (بدون ضريبة)'] };
 const xlDate = v => {
   if (v == null || v === '') return null;
   if (typeof v === 'number') return new Date(Date.UTC(1899, 11, 30) + Math.round(v * 864e5)).toISOString().slice(0, 10);
@@ -77,9 +78,9 @@ const xlStr = v => v == null ? '' : String(v).trim();
 function xlFind(rowsArr) {
   for (let i = 0; i < Math.min(rowsArr.length, 30); i++) {
     const r = (rowsArr[i] || []).map(xlStr);
-    if (r.includes('التاريخ') && r.includes('الكود') && r.includes('الإجمالي')) {
+    if (r.includes('التاريخ') && r.includes('الإجمالي')) {
       const ix = {}; for (const k in XL_COLS) ix[k] = r.findIndex(h => XL_COLS[k].includes(h));
-      return { head: i, ix };
+      if (ix.code >= 0) return { head: i, ix };
     }
   }
   return null;
@@ -95,6 +96,7 @@ function xlRow(r, ix, file) {
   const no = xlStr(g('no')), day = xlDate(g('day')), descr = xlStr(g('descr')), typ = xlStr(g('typ')), code = xlStr(g('code'));
   const tRaw = g('total'), total = tRaw == null || tRaw === '' ? NaN : r2(xlNum(tRaw));
   if (!day && !descr && !isFinite(total)) return null;               // صف فاضي
+  if (xlStr(g('day')) === 'التاريخ' || code === 'الكود' || code === 'كود المعدة') return null;   // عنوان الأعمدة مكرر وسط الملف
   const at = 'صف ' + (no || '?');
   if (!day) return { err: at + ': التاريخ مو واضح' };
   if (!isFinite(total) || total === 0) return { err: at + ': المبلغ الإجمالي مو واضح' };
@@ -125,7 +127,9 @@ function xlRow(r, ix, file) {
   }
   if (/شراء زيت/.test(typ)) { p.item = 'زيت (برميل)'; p.qty = 1; }
   if (/شراء كفرات/.test(typ)) { const m = toLatin(descr).match(/(\d+)\s*كفر/); p.item = 'كفر'; p.qty = m ? +m[1] : 0; }
-  return { p, neg: total < 0 || net <= 0 ? at + ': مبلغ بالسالب أو صفر — ما ينضاف من الملف' : null, key: day + '|' + total.toFixed(2) + '|' + descr };
+  // بالسالب مسموح بس لتسوية سحبيات أو رواتب (تنقص اللي على الموظف)
+  const negOk = p.target === 'worker' && total < 0 && net < 0;
+  return { p, neg: !negOk && (total < 0 || net <= 0) ? at + ': مبلغ بالسالب أو صفر — ما ينضاف من الملف' : null, key: day + '|' + total.toFixed(2) + '|' + descr };
 }
 
 /* ---------- الشاشة ---------- */
@@ -150,7 +154,7 @@ function xlForm() {
         const R = await X.rows(s.path), h = xlFind(R); if (h) { found = { s, h }; rowsArr = R; break; }
         if (s.name === 'المصاريف') break;
       }
-      if (!found) throw Error('ما لقيت ورقة فيها أعمدة: التاريخ، الكود، الإجمالي');
+      if (!found) throw Error('ما لقيت ورقة فيها أعمدة: التاريخ، الكود (أو كود المعدة)، الإجمالي');
       const items = [], errs = [];
       for (let i = found.h.head + 1; i < rowsArr.length; i++) {
         const r = rowsArr[i]; if (!r) continue;
