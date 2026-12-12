@@ -138,3 +138,11 @@ input[type=checkbox],input[type=radio]{accent-color:var(--navy)}
 .signpad{width:100%;height:auto;aspect-ratio:600/260;background:#fff;border:2px dashed #b8bfd3;border-radius:14px;touch-action:none;display:block;margin:6px 0 10px}
 .rclines .li{font-size:14px}.rclines .tot{font-weight:800;border-top:2px solid #d5d9e6}
 .seg.wrap{flex-wrap:wrap}
+/* صورة الشهر + العملاء */
+.snapbar{position:sticky;top:0;z-index:30;display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:#fff4d6;color:#6b4a00;border:1.5px solid #f2b530;border-radius:14px;padding:10px 12px;margin:10px 0;font-weight:600;font-size:14px}
+.snapbar .btn{margin-inline-start:auto;background:var(--navy);color:#fff}
+.snapmode .qa,.snapmode .wr,.adm.snapmode .fab{display:none!important}
+.cligrp{padding:6px 0 10px;border-bottom:1px dashed var(--line)}.cligrp:last-child{border:0}
+.lnk{color:var(--navy);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.cliact{display:flex;gap:6px;align-items:center;flex:none}
+.chips .chk2{margin:3px}

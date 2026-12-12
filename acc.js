@@ -128,7 +128,7 @@ async function setYM(k) { AC.ym = ymAdd(AC.ym, k); await accLoad(); render(); }
 function render() {
   if (!S.me) return;
   const [p, a, b] = (location.hash.slice(2) || 'home').split('/').map(decodeURIComponent);
-  const R = { home: vHome, exp: vExp, eq: a ? () => vTruck(a) : vTrucks, con: a ? () => vContract(+a) : vContracts, more: vMore, proj: a ? () => vProject(+a) : vProjects, stock: vStock, cats: vCats };
+  const R = { home: vHome, exp: vExp, eq: a ? () => vTruck(a) : vTrucks, con: a ? () => vContract(+a) : vContracts, more: vMore, proj: a ? () => vProject(+a) : vProjects, stock: vStock, cats: vCats, cli: a ? () => vClient(+a) : vClients, snap: vSnaps };
   app().innerHTML = (R[p] || vHome)(a, b);
   signMedia(app());
   window.scrollTo(0, 0);
@@ -189,6 +189,7 @@ function vHome() {
       ${upcoming.map(u => `<div class="rw" onclick="go('con/${u.c.id}')"><div class="ic">📑</div><div class="t"><b>${esc(u.c.name)}</b><small>${u.n.due < rDate() ? '<span class="red">متأخر من ' + dd(u.n.due) + '</span>' : 'يستحق ' + dd(u.n.due) + ' (بعد ' + daysTo(u.n.due) + ' يوم)'}</small></div><div class="v">${nf0(u.n.left)}</div></div>`).join('')}
       ${cons.filter(x => !x.c.alerts).map(x => `<div class="rw" onclick="go('con/${x.c.id}')"><div class="ic">⏸</div><div class="t"><b>${esc(x.c.name)}</b><small>بدون تنبيه لين يبدأ السداد</small></div><div class="v">${nf0(x.s.remaining)}</div></div>`).join('')}
     </div>
+    ${typeof cliHomeCard === 'function' ? cliHomeCard() : ''}
     <div class="card"><h3>المصاريف حسب النوع (بدون ضريبة)</h3>
       ${gRows.length ? gRows.map(([g, v]) => `<div style="margin:8px 0"><div class="sp"><b>${esc(g)}</b>${nf(v)}</div><div class="bar2"><i style="width:${Math.max(2, v / gMax * 100)}%"></i></div></div>`).join('') : '<p class="empty2">ما فيه مصاريف هذا الشهر</p>'}
     </div>`);
