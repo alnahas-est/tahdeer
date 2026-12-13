@@ -39,7 +39,7 @@ td.dlogo{text-align:center}td.dlogo img{width:200px;height:auto}
 .dft{border-top:1.5px solid #c9cedd;margin-top:14px;padding-top:6px;text-align:center;color:#1f4fa0;font-size:11.5px}
 .dft span{margin:0 9px;white-space:nowrap}
 .ttl{text-align:center;font-weight:bold;font-size:15px;margin:4px 0}
-.sub{text-align:center;font-size:12.5px;margin:2px 0 8px}
+.sub{text-align:center;font-size:12.5px;margin:2px 0 8px}.pgb{page-break-before:always;break-before:page;margin-top:18px}
 table.g{width:100%;border-collapse:collapse;margin:6px 0}.g td,.g th{border:1px solid #666;padding:3px 4px;text-align:center;vertical-align:middle}
 .g th{background:#e6e9f3;font-size:11.5px}.g .fr td{background:#fff2a8}.g .tot td{font-weight:bold;background:#eef0f7}
 .g td.l{text-align:right}.g td.e{direction:ltr;white-space:nowrap}
@@ -182,7 +182,7 @@ function tsBody(c, p, ym, extra = {}) {
     const otc = d.fri ? net : ot, rg = d.fri ? 0 : reg;
     if (d.kind !== 'pre' && d.kind !== 'na') { tot.br += br; tot.reg += rg; tot.ot += otc; tot.net += net; }
     const st2 = d.kind === 'leave' ? 'إجازة' : d.kind === 'susp' ? 'موقوف' : d.kind === 'sick' ? 'مرضي' : (d.kind === 'abs' || d.kind === 'none') && !a ? 'غياب' : '';
-    const note = [st2, d.late ? `تأخر ${d.late}د` : '', d.forgot ? 'ما سجّل خروج' : '', excWord(d.e)].filter(Boolean).join(' · ');
+    const note = [d.other ? 'في مشروع آخر' : '', st2, d.late ? `تأخر ${d.late}د` : '', d.forgot ? 'ما سجّل خروج' : '', excWord(d.e)].filter(Boolean).join(' · ');
     const truck = a?.equipment_id || '';
     return `<tr class="${d.fri ? 'fr' : ''}"><td class="e">${enDate(d.ds)}${truck ? ` / <b>${esc(truck)}</b>` : ''}</td>
       <td class="e">${a ? fT(a.in_at, 'en') : ''}</td><td class="e">${a && a.out_at ? fT(a.out_at, 'en') : ''}</td>
@@ -190,7 +190,8 @@ function tsBody(c, p, ym, extra = {}) {
       <td class="l sm" dir="rtl">${esc(note)}</td><td></td><td></td></tr>`;
   }).join('');
   const first = `${ym}-01`, last = `${ym}-${String(nd).padStart(2, '0')}`;
-  return `<div class="ttl">((Modern Building Leaders))</div>
+  return `<div class="ttl" dir="auto">((${esc(extra.client || 'Modern Building Leaders')}))</div>
+  ${extra.cr ? `<div class="sub" dir="ltr">C.R: <b>${esc(extra.cr)}</b> — السجل التجاري</div>` : ''}
   <div class="ttl" dir="ltr">TIMESHEET : From the date ${enDate(first)} To date ${enDate(last)}</div>
   ${extra.proj ? `<div class="sub">المشروع: <b>${esc(extra.proj)}</b></div>` : ''}
   <table class="box"><tr><td>الاسم / Name: <span>${esc(c.name_en || '')}${c.name_en && c.name ? ' — ' : ''}${esc(c.name || '')}</span></td>
@@ -202,9 +203,28 @@ function tsBody(c, p, ym, extra = {}) {
   <p>ملاحظة: توقيع فورمين الشركة يؤكد ساعات العمل ورقم القلاب المدوّن لذلك اليوم. إذا عمل السائق على قلاب آخر يُكتب رقمه في خانة التاريخ.</p></div>
   <table class="sig" dir="ltr"><tr><td><b>Field Supervisor<br>مشرف الميدان</b><i></i></td><td><b>Institution Supervisor<br>مشرف المؤسسة</b><i></i></td><td><b>General Manager<br>المدير العام</b><i></i></td></tr></table>`;
 }
+// كل يوم يتبع المشروع اللي سجّل فيه العامل؛ الأيام بدون تسجيل تتبع آخر مشروع قبلها
+function tsSplit(c, p) {
+  let cur = (p.days.find(d => d.a?.project_id) || {}).a?.project_id ?? c.project_id ?? null;
+  p.days.forEach(d => { if (d.a?.project_id) cur = d.a.project_id; d._pj = cur; });
+  const ids = [...new Set(p.days.filter(d => d.kind !== 'na' && d.kind !== 'pre').map(d => d._pj))];
+  return ids.length ? ids : [c.project_id ?? null];
+}
+// صفحة لكل مشروع اشتغل فيه العامل خلال الشهر
+function tsPages(c, p, ym, extra = {}) {
+  const ids = tsSplit(c, p), pj = id => (extra.projects || []).find(x => x.id === id) || {};
+  const ex = P0 => ({ ...extra, proj: P0.name || (ids.length === 1 ? extra.proj : ''), client: P0.client_name, cr: P0.client_cr });
+  if (ids.length <= 1) return tsBody(c, p, ym, ex(pj(ids[0])));
+  return ids.map((id, k) => {
+    const days = p.days.map(d => d._pj === id ? d : { ...d, a: null, e: null, h: 0, ot: 0, kind: 'na', other: d.kind !== 'na' && d.kind !== 'pre' });
+    const own = days.filter(d => !d.other && d.kind !== 'na' && d.kind !== 'pre');
+    const p2 = { ...p, days, present: own.filter(d => d.a?.in_at).length, abs: own.filter(d => (d.kind === 'abs' || d.kind === 'none') && !d.a).length, lvDays: own.filter(d => d.kind === 'leave').length };
+    return `<div class="${k ? 'pgb' : ''}">${tsBody(c, p2, ym, ex(pj(id)))}</div>`;
+  }).join('');
+}
 async function tsDoc(c, p, ym, extra) {
   const title = `تمشيط ${c.name || c.code} — ${ym}`;
-  return { title, name: `Timesheet ${c.name_en || c.code} ${ym}`, land: true, cat: 'timesheets', ym, html: await docWrap(title, tsBody(c, p, ym, extra), { land: true }) };
+  return { title, name: `Timesheet ${c.name_en || c.code} ${ym}`, land: true, cat: 'timesheets', ym, html: await docWrap(title, tsPages(c, p, ym, extra), { land: true }) };
 }
 
 /* ---------- الخطاب الحر ---------- */

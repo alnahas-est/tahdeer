@@ -254,7 +254,7 @@ function wHome(v, sh, eq) {
   const exToday = v.excuses.find(e => e.day === today);
   const lvNow = leaveOn(v.leaves, today), lvReq = v.leaves.find(l => l.status === 'requested');
   const std = s.std_hours * H, daily = r2(+(me.salary || s.salary) / 30);
-  let html = wRcptCard() + wHomeField();
+  let html = wRcptCard() + wTsCard() + wHomeField();
   // تنبيهات الوثائق (أحمر يومي قبل 30 يوم)
   [['iqama_exp', T.fIqExp], ['license_exp', T.fLicExp]].forEach(([k, l]) => { if (me[k] && daysTo(me[k]) <= 30) html += `<div class="bar bad">⚠ ${esc(l)}: ${daysTo(me[k]) < 0 ? esc(T.expd) : esc(T.expIn.replace('{n}', daysTo(me[k])))} <button class="ghost xs" data-tab-go="docs" onclick="W.tab='docs';wRender()">${esc(T.docUpd)}</button></div>`; });
   // تنبيه الأوفر تايم المعتمد
@@ -329,6 +329,7 @@ function wMonth(v, sh) {
     <div class="li"><span>${esc(T.hourly)}</span><b>${money(p.hourly)}</b></div>
     <div class="li"><span>${esc(T.otRate)}</span><b>${money(s.ot_rate)}</b></div>
     <div class="li tot"><span>${esc(T.due)}</span><b>${money(p.base + p.otAmt + p.settle)} ${esc(T.sar)}</b></div></section>
+  ${ym < rYM() ? `<button class="btn wide" style="margin:8px 0" onclick="wTsOpen('${ym}')">📄 ${esc(tsT().btn)}</button>` : ''}
   <p class="mut sm">${esc(T.legend)}</p>
   <section class="card days">${rows || `<p class="mut">${esc(T.none)}</p>`}</section>${helpBtn('month')}`;
 }
@@ -556,3 +557,26 @@ const QFAIL = {
   ps: 'ستاسو ثبت په تلیفون کې خوندي دی خو دفتر ته نه دی رسیدلی. اپلیکیشن مه ړنګوئ، سرپرست ته ووایاست.'
 };
 const QRETRY = { ar: 'أعد الإرسال', en: 'Send again', ur: 'دوبارہ بھیجیں', ps: 'بیا ولېږئ' };
+
+/* ---------- تمشيط الشهر للعامل: يجهز تلقائياً أول الشهر الجديد ---------- */
+const TS_T = {
+  ar: { card: 'تمشيط شهر {m} جاهز', sub: 'اضغط عشان تفتحه، وحمّله PDF أو صورة واطبعه', btn: 'تمشيط الشهر (للطباعة)' },
+  en: { card: 'Your timesheet for {m} is ready', sub: 'Tap to open it, download as PDF or image and print it', btn: 'Monthly timesheet (to print)' },
+  ur: { card: '{m} کی ٹائم شیٹ تیار ہے', sub: 'کھولنے کے لیے دبائیں، PDF یا تصویر ڈاؤن لوڈ کر کے پرنٹ کریں', btn: 'مہینے کی ٹائم شیٹ (پرنٹ کے لیے)' },
+  ps: { card: 'د {m} میاشتې ټایم شیټ چمتو دی', sub: 'د خلاصولو لپاره کېکاږئ، PDF یا عکس یې ښکته کړئ او چاپ یې کړئ', btn: 'د میاشتې ټایم شیټ (د چاپ لپاره)' }
+};
+const tsT = () => TS_T[S.lang] || TS_T.ar;
+function wTsCard(today = rDate()) {
+  const me = S.me; if (+today.slice(8) > 10) return '';
+  const ym = addDays(today.slice(0, 8) + '01', -1).slice(0, 7);
+  if (me.start_date && me.start_date > ym + '-31') return '';
+  if (!W.att.some(a => a.day.startsWith(ym))) return '';
+  return `<button class="card rcptc" onclick="wTsOpen('${ym}')"><b>📄 ${esc(tsT().card.replace('{m}', ym))}</b><span>${esc(tsT().sub)}</span></button>`;
+}
+async function wTsOpen(ym) {
+  const v = wView();
+  const p = payCalc(S.me, ym, { att: v.att, stops: v.stops, excuses: v.excuses, leaves: v.leaves, shifts: W.shifts, wins: W.wins, advs: [], items: [], warns: W.warns });
+  let projects = W.proj ? [W.proj] : [];
+  try { const r = await sb.from('projects').select('*'); if (!r.error && r.data) projects = r.data; } catch (_) { }
+  docShow(await tsDoc(S.me, p, ym, { eq: W.eqs, proj: W.proj?.name, projects }));
+}

@@ -480,7 +480,7 @@ function aMsgs() {
 /* ---------- المشاريع والشفتات والأوفر تايم المعتمد ---------- */
 function aProj() {
   const D = D_();
-  return `<h2>المشاريع</h2>${D.projects.map(p => `<section class="card"><div class="sp"><b>${esc(p.name)}</b><small class="mut">نطاق ${p.radius_m} م${p.lat == null ? ' · <span class="red">بدون موقع</span>' : ''}</small></div>
+  return `<h2>المشاريع</h2>${D.projects.map(p => `<section class="card"><div class="sp"><b>${esc(p.name)}</b><small class="mut">${p.client_name ? esc(p.client_name) + (p.client_cr ? ' · س.ت ' + esc(p.client_cr) : '') + ' · ' : ''}نطاق ${p.radius_m} م${p.lat == null ? ' · <span class="red">بدون موقع</span>' : ''}</small></div>
     <div class="acts"><button class="ghost xs" data-a="projLoc" data-id="${p.id}">📍 موقعي الحالي هو موقع المشروع</button><button class="ghost xs" data-a="projEdit" data-id="${p.id}">تعديل</button></div>
     <h3>الشفتات</h3>${D.shifts.filter(s => s.project_id === p.id).map(s => `<div class="li"><span>${s.kind === 'night' ? '🌙' : '☀'} <b>${esc(s.name)}</b> ${t5(s.start_t)}–${t5(s.end_t)} · آخر تسجيل ${t5(s.last_in)}${s.break_from ? ` · استراحة ${t5(s.break_from)}–${t5(s.break_to)}` : ''}</span><button class="ghost xs" data-a="shiftEdit" data-id="${s.id}">تعديل</button></div>`).join('') || '<p class="mut sm">يستخدم الشفت الافتراضي من الإعدادات</p>'}
     <button class="ghost xs" data-a="shiftEdit" data-p="${p.id}">+ إضافة شفت</button>
@@ -642,18 +642,22 @@ async function aAct(act, d, el, ev) {
     }
     case 'slipUnapprove': return run(sb.from('payslips').update({ status: 'draft', approved_by: null, approved_at: null }).eq('code', d.c).eq('month', A.ym), 'أُلغي الاعتماد');
     case 'slipPrint': return printSlip(d.c);
-    case 'slipDoc': { const c = cOf(d.c), pr = D_().projects.find(x => x.id === c.project_id); return docShow(await tsDoc(c, payOf(c), A.ym, { eq: D_().equipment, proj: pr?.name })); }
+    case 'slipDoc': { const c = cOf(d.c), pr = D_().projects.find(x => x.id === c.project_id); return docShow(await tsDoc(c, payOf(c), A.ym, { eq: D_().equipment, proj: pr?.name, projects: D_().projects })); }
     case 'projAdd': return run(sb.from('projects').insert({ name: el.n.value.trim(), radius_m: +el.r.value || 300 }), 'أُضيف المشروع');
     case 'projLoc': { toast('جاري تحديد موقعك…'); const p = await getLoc(); if (!p) return toast('شغّل الموقع واسمح للمتصفح', true); return run(sb.from('projects').update({ lat: p.lat, lng: p.lng }).eq('id', d.id), `تم حفظ الموقع (دقة ${Math.round(p.acc)} م)`); }
     case 'projEdit': {
       const p = D.projects.find(x => x.id === +d.id);
-      const s = sheet(`<h3>تعديل المشروع</h3><form class="frm1" id="pf"><label>الاسم<input name="nm" value="${esc(p.name)}"></label><p class="hint">من خرائط قوقل: اضغط مطوّل على مكان المشروع، انسخ الرقمين اللي يطلعون، والصقهم هنا في «خط العرض» (الخانة الثانية تتعبى لحالها).</p><label>خط العرض<input name="lat" value="${p.lat ?? ''}" dir="ltr" placeholder="21.4858, 39.1925"></label><label>خط الطول<input name="lng" value="${p.lng ?? ''}" dir="ltr"></label><label>النطاق (متر)<input name="rad" type="number" value="${p.radius_m}" dir="ltr"></label><label>نشط<select name="act"><option value="true">نعم</option><option value="false" ${p.active ? '' : 'selected'}>لا</option></select></label></form><div class="row2"><button class="ghost" id="px">إلغاء</button><button class="btn" id="ps">حفظ</button></div>`, 'rtl');
+      const s = sheet(`<h3>تعديل المشروع</h3><form class="frm1" id="pf"><label>الاسم<input name="nm" value="${esc(p.name)}"></label><p class="hint">من خرائط قوقل: اضغط مطوّل على مكان المشروع، انسخ الرقمين اللي يطلعون، والصقهم هنا في «خط العرض» (الخانة الثانية تتعبى لحالها).</p><label>خط العرض<input name="lat" value="${p.lat ?? ''}" dir="ltr" placeholder="21.4858, 39.1925"></label><label>خط الطول<input name="lng" value="${p.lng ?? ''}" dir="ltr"></label><label>النطاق (متر)<input name="rad" type="number" value="${p.radius_m}" dir="ltr"></label><label>اسم الشركة صاحبة المشروع (يطلع في رأس التمشيط)<input name="cn" value="${esc(p.client_name || '')}" dir="auto" placeholder="Modern Building Leaders"></label><label>رقم السجل التجاري للشركة<input name="cr" value="${esc(p.client_cr || '')}" dir="ltr" inputmode="numeric"></label><label>نشط<select name="act"><option value="true">نعم</option><option value="false" ${p.active ? '' : 'selected'}>لا</option></select></label></form><div class="row2"><button class="ghost" id="px">إلغاء</button><button class="btn" id="ps">حفظ</button></div>`, 'rtl');
       s.q('#px').onclick = s.close;
       { const f0 = s.q('#pf').elements; f0.lat.addEventListener('input', () => { const m = toLatin(f0.lat.value).match(/(-?\d{1,2}\.\d+)\s*[,،\s]\s*(-?\d{1,3}\.\d+)/); if (m) { f0.lat.value = m[1]; f0.lng.value = m[2]; } }); }
       s.q('#ps').onclick = async () => { const f = s.q('#pf').elements; let la = toLatin(f.lat.value).trim(), lo = toLatin(f.lng.value).trim();
         const m = la.match(/(-?\d{1,2}\.\d+)\s*[,،\s]\s*(-?\d{1,3}\.\d+)/); if (m) { la = m[1]; lo = m[2]; }
         if ((la && !isFinite(+la)) || (lo && !isFinite(+lo)) || (!la) !== (!lo) || (la && (Math.abs(+la) > 90 || Math.abs(+lo) > 180))) return toast('الإحداثيات مو صحيحة. انسخها من خرائط قوقل والصقها في خانة خط العرض', true);
-        if (await run(sb.from('projects').update({ name: f.nm.value, lat: la ? +la : null, lng: lo ? +lo : null, radius_m: +f.rad.value || 300, active: f.act.value === 'true' }).eq('id', p.id), 'تم')) s.close(); };
+        const row = { name: f.nm.value, lat: la ? +la : null, lng: lo ? +lo : null, radius_m: +f.rad.value || 300, active: f.act.value === 'true' };
+        const cn = f.cn.value.trim(), cr = toLatin(f.cr.value).trim();
+        if ('client_name' in p || cn || cr) { row.client_name = cn || null; row.client_cr = cr || null; }
+        if (!('client_name' in p) && (cn || cr)) return toast('شغّل التحديث الخامس عشر (fix15) في Supabase أول، بعدها احفظ اسم الشركة', true);
+        if (await run(sb.from('projects').update(row).eq('id', p.id), 'تم')) s.close(); };
       return;
     }
     case 'shiftEdit': {
