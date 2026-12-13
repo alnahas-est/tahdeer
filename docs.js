@@ -101,21 +101,59 @@ function docWord(html, name) {
   dlBlob(new Blob([m], { type: 'application/msword' }), safeName(name) + '.doc');
 }
 // صورة PNG: الصفحة تنرسم داخل SVG ثم على canvas (بدون مكتبات)
-async function docPngBlob(html, land) {
+// يرسم المستند على كانفس (×2) ويرجّع أيضاً مواضع فواصل الصفحات (.pgb) بالبكسل
+async function docCanvas(html, land) {
   const W = land ? 1123 : 794;
   const f = document.createElement('iframe'); f.style.cssText = `position:fixed;left:-99999px;top:0;width:${W}px;height:600px;border:0`;
   document.body.appendChild(f);
   try {
     await new Promise(r => { f.onload = r; f.srcdoc = html; });
     const d = f.contentDocument; await Promise.all([...d.images].map(im => im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; })));
-    const H = Math.ceil(d.documentElement.scrollHeight) + 2;
+    const H = Math.ceil(d.documentElement.scrollHeight) + 2, k = 2;
+    const breaks = [...d.querySelectorAll('.pgb')].map(e => Math.round((e.getBoundingClientRect().top + d.documentElement.scrollTop - 9) * k));
     const xml = new XMLSerializer().serializeToString(d.documentElement);
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><foreignObject x="0" y="0" width="${W}" height="${H}">${xml}</foreignObject></svg>`;
     const img = new Image(); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); await img.decode();
-    const k = 2, c = document.createElement('canvas'); c.width = W * k; c.height = H * k;
+    const c = document.createElement('canvas'); c.width = W * k; c.height = H * k;
     const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, W * k, H * k);
-    return await new Promise(r => c.toBlob(r, 'image/png'));
+    return { c, breaks };
   } finally { f.remove(); }
+}
+async function docPngBlob(html, land) { const { c } = await docCanvas(html, land); return await new Promise(r => c.toBlob(r, 'image/png')); }
+// PDF حقيقي بدون مكتبات: كل صفحة صورة JPEG على ورقة A4
+async function docPdfBlob(html, land) {
+  const { c, breaks } = await docCanvas(html, land);
+  const PW = land ? 842 : 595, PH = land ? 595 : 842, M = 18;
+  const cuts = [0, ...breaks.filter(y => y > 0 && y < c.height), c.height], pages = [];
+  for (let i = 0; i < cuts.length - 1; i++) {
+    const h = cuts[i + 1] - cuts[i], pc = document.createElement('canvas'); pc.width = c.width; pc.height = h;
+    pc.getContext('2d').drawImage(c, 0, cuts[i], c.width, h, 0, 0, c.width, h);
+    const jb = await new Promise(r => pc.toBlob(r, 'image/jpeg', 0.92));
+    pages.push({ w: pc.width, h, data: new Uint8Array(await jb.arrayBuffer()) });
+  }
+  const enc = new TextEncoder(), parts = [], offs = []; let len = 0;
+  const put = x => { const b = typeof x === 'string' ? enc.encode(x) : x; parts.push(b); len += b.length; };
+  const obj = (n, body) => { offs[n] = len; put(`${n} 0 obj\n`); body(); put('\nendobj\n'); };
+  put('%PDF-1.4\n%\xE2\xE3\n');
+  const N = pages.length, kids = pages.map((_, i) => `${3 + i * 3} 0 R`).join(' ');
+  obj(1, () => put('<< /Type /Catalog /Pages 2 0 R >>'));
+  obj(2, () => put(`<< /Type /Pages /Kids [${kids}] /Count ${N} >>`));
+  pages.forEach((pg, i) => {
+    const pn = 3 + i * 3, im = pn + 1, cn = pn + 2;
+    const s = Math.min((PW - 2 * M) / pg.w, (PH - 2 * M) / pg.h), w = pg.w * s, h = pg.h * s, x = (PW - w) / 2, y = PH - M - h;
+    obj(pn, () => put(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /XObject << /I${i} ${im} 0 R >> >> /Contents ${cn} 0 R >>`));
+    obj(im, () => { put(`<< /Type /XObject /Subtype /Image /Width ${pg.w} /Height ${pg.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${pg.data.length} >>\nstream\n`); put(pg.data); put('\nendstream'); });
+    const cs = `q ${w.toFixed(2)} 0 0 ${h.toFixed(2)} ${x.toFixed(2)} ${y.toFixed(2)} cm /I${i} Do Q`;
+    obj(cn, () => put(`<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`));
+  });
+  const n = 3 + N * 3, xref = len;
+  put(`xref\n0 ${n}\n0000000000 65535 f \n` + offs.slice(1, n).map(o => String(o).padStart(10, '0') + ' 00000 n \n').join(''));
+  put(`trailer\n<< /Size ${n} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
+  return new Blob(parts, { type: 'application/pdf' });
+}
+async function docPdf(html, name, land) {
+  try { dlBlob(await docPdfBlob(html, land), safeName(name) + '.pdf'); }
+  catch (e) { toast('ما قدرنا نطلع PDF على هذا الجهاز — جرّب الطباعة', true); }
 }
 async function docPng(html, name, land) {
   try { const b = await docPngBlob(html, land); if (!b) throw new Error('png'); dlBlob(b, safeName(name) + '.png'); }
@@ -133,7 +171,7 @@ async function orgSave(blob, { cat, title, ym, ext, note }) {
   return path;
 }
 async function docArchive(html, meta) {
-  try { await orgSave(new Blob([html], { type: 'text/html' }), Object.assign({ ext: 'html' }, meta)); toast(`انحفظ في الأرشيف ← ${ORG_CATS[meta.cat]} (${meta.ym || rYM()})`); return true; }
+  try { const pdf = meta.cat === 'timesheets'; await orgSave(pdf ? await docPdfBlob(html, meta.land) : new Blob([html], { type: 'text/html' }), Object.assign({ ext: pdf ? 'pdf' : 'html' }, meta)); toast(`انحفظ في الأرشيف ← ${ORG_CATS[meta.cat]} (${meta.ym || rYM()})`); return true; }
   catch (e) { toast(friendly(e), true); return false; }
 }
 
@@ -142,7 +180,7 @@ async function docArchive(html, meta) {
 function docShow(d) {
   const el = document.createElement('div'); el.className = 'docov';
   el.innerHTML = `<div class="dtool"><button class="icb" id="dx" aria-label="إغلاق">✕</button><b>${esc(d.title)}</b>
-    <div class="dbtn"><button class="btn xs" id="dp">PDF / طباعة</button><button class="ghost xs" id="dw">وورد</button><button class="ghost xs" id="di">صورة</button>
+    <div class="dbtn">${d.cat === 'timesheets' ? `<button class="btn xs" id="dpf">⬇ PDF</button><button class="ghost xs" id="di">⬇ PNG</button>${S.kind === 'worker' ? '' : '<button class="ghost xs" id="dp" aria-label="print">🖨</button>'}` : `<button class="btn xs" id="dp">PDF / طباعة</button><button class="ghost xs" id="dw">وورد</button><button class="ghost xs" id="di">صورة</button>`}
     ${d.cat && canOrgW() && !d.archived ? `<button class="ghost xs" id="da">حفظ في الأرشيف</button>` : ''}</div></div>
     <div class="dwrap"><iframe title="معاينة"></iframe></div>`;
   document.body.append(el);
@@ -157,11 +195,12 @@ function docShow(d) {
   addEventListener('resize', fit);
   el.close = () => { removeEventListener('resize', fit); el.remove(); if (typeof P !== 'undefined' && !P.org && A.tab === 'org' && S.kind !== 'worker') aRender(true); };
   el.querySelector('#dx').onclick = () => el.close();
-  el.querySelector('#dp').onclick = () => docPrint(d.html);
-  el.querySelector('#dw').onclick = () => docWord(d.html, d.name || d.title);
+  const dp = el.querySelector('#dp'); if (dp) dp.onclick = () => docPrint(d.html);
+  const dw = el.querySelector('#dw'); if (dw) dw.onclick = () => docWord(d.html, d.name || d.title);
+  const dpf = el.querySelector('#dpf'); if (dpf) dpf.onclick = async () => { dpf.disabled = true; await docPdf(d.html, d.name || d.title, d.land); dpf.disabled = false; };
   el.querySelector('#di').onclick = async e => { const b = e.target; b.disabled = true; await docPng(d.html, d.name || d.title, d.land); b.disabled = false; };
   const a = el.querySelector('#da');
-  if (a) a.onclick = async () => { a.disabled = true; if (await docArchive(d.html, { cat: d.cat, title: d.title, ym: d.ym })) a.remove(); else a.disabled = false; };
+  if (a) a.onclick = async () => { a.disabled = true; if (await docArchive(d.html, { cat: d.cat, title: d.title, ym: d.ym, land: d.land })) a.remove(); else a.disabled = false; };
   if (window.navPushOverlay) navPushOverlay(el);
   return el;
 }
