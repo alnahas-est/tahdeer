@@ -203,6 +203,47 @@ function tsBody(c, p, ym, extra = {}) {
   <p>ملاحظة: توقيع فورمين الشركة يؤكد ساعات العمل ورقم القلاب المدوّن لذلك اليوم. إذا عمل السائق على قلاب آخر يُكتب رقمه في خانة التاريخ.</p></div>
   <table class="sig" dir="ltr"><tr><td><b>Field Supervisor<br>مشرف الميدان</b><i></i></td><td><b>Institution Supervisor<br>مشرف المؤسسة</b><i></i></td><td><b>General Manager<br>المدير العام</b><i></i></td></tr></table>`;
 }
+/* ---------- تمشيط المؤسسة الفاضي (نفس نموذج المؤسسة) — العامل يطبعه ويعبّيه بخط يده ---------- */
+const PLATE_EN = { 'ا': 'A', 'أ': 'A', 'إ': 'A', 'آ': 'A', 'ب': 'B', 'ح': 'J', 'د': 'D', 'ر': 'R', 'س': 'S', 'ص': 'X', 'ط': 'T', 'ع': 'E', 'ق': 'G', 'ك': 'K', 'ل': 'L', 'م': 'Z', 'ن': 'N', 'ه': 'H', 'ة': 'H', 'و': 'U', 'ى': 'V', 'ي': 'V' };
+function plateEn(pl) {
+  const s = toLatin(pl || ''); if (!/[؀-ۿ]/.test(s)) return s.trim();
+  const d = (s.match(/\d+/g) || []).join(''), L = [...s].map(ch => PLATE_EN[ch]).filter(Boolean).join(' ');
+  return [d, L].filter(Boolean).join(' ');
+}
+const TSF_CSS = `.tsf{font-family:Arial,Helvetica,sans-serif;color:#000}
+.tsf .t1{text-align:center;font:bold 15px 'Times New Roman',Times,serif;margin:14px 0 0}
+.tsf .cr{text-align:center;font:bold 12px Arial,sans-serif;margin:1px 0 0}
+.tsf .t2{font:bold 15px 'Times New Roman',Times,serif;margin:2px 0 10px 4px}
+.tsf table{border-collapse:collapse}
+.tsf .ib{width:92%;margin:0 auto 10px}.tsf .ib td{border:1.5px solid #000;padding:3px 8px;text-align:center;font-weight:bold;font-size:13px}
+.tsf .ib td:first-child{text-align:left}.tsf .ib td:last-child{font-family:'Times New Roman',serif;font-size:14px}
+.tsf .gt{width:100%}.tsf .gt th,.tsf .gt td{border:1px solid #000;font-size:12px;line-height:1.15}
+.tsf .gt th{font-weight:bold;padding:2px 3px;vertical-align:top;text-align:center;font-size:13px}
+.tsf .gt th small{display:block;font-size:9px}
+.tsf .gt td{height:19.5px;padding:0 3px}.tsf .gt td.d{font-weight:bold;white-space:nowrap;text-align:left;width:22%}
+.tsf .gt td.d.f span{background:#ffff00}.tsf .gt tr.tt td{font-weight:bold;text-align:left;padding-left:16%}
+.tsf .nt{font-size:10.5px;font-weight:bold;margin:6px 0 0;line-height:1.5}.tsf .nt p{margin:0 4px}
+.tsf .sg{width:100%;margin-top:10px}.tsf .sg td{font-weight:bold;font-size:13px;width:33%;padding:2px 4px}`;
+function tsFormBody(c, ym, extra = {}) {
+  const nd = daysIn(ym), P = extra.project || {}, eq = (extra.eq || []).find(e => e.id === c.equipment_id) || {};
+  const dd = i => `${pad(i)}/${ym.slice(5)}/${ym.slice(0, 4)}`;
+  const rows = Array.from({ length: nd }, (_, k) => { const i = k + 1, fri = isFri(`${ym}-${pad(i)}`);
+    return `<tr><td class="d${fri ? ' f' : ''}"><span>${dd(i)} /Truck:</span></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>`; }).join('');
+  const client = P.client_name || P.name || 'Modern Building Leaders';
+  return `<div class="tsf" dir="ltr">
+  <div class="t1">((((${esc(client)}))))</div>${P.client_cr ? `<div class="cr">C.R: ${esc(P.client_cr)}</div>` : ''}
+  <div class="t2">TIMESHEET : From the date ${dd(1)} To date&nbsp; ${dd(nd)}</div>
+  <table class="ib"><tr><td>${esc(c.name_en || c.name || '')}</td><td>${esc(c.iqama_no || '')}</td><td>${esc(plateEn(eq.plate) || c.equipment_id || '')}</td></tr></table>
+  <table class="gt"><tr><th style="width:22%">date</th><th>Time<br>Start</th><th>Time<br>End</th><th>Duty<br>Break<br>Hrs</th><th>Regular<br>Working<br>Hrs</th><th>Over<br>Time<br>Hrs</th><th>Total<br>Using<br>Hrs</th><th>Driver<br>Signature</th><th>Client<br>Foreman<br>Signature<small dir="rtl">توقيع فورمين الشركة</small></th></tr>
+  ${rows}<tr class="tt"><td colspan="9">TOTAL</td></tr></table>
+  <div class="nt"><p>Note: The Client Foreman signature confirms the hours and the Truck No. stated for that day. If the driver worked on a different truck, write its number in the date box.</p>
+  <p dir="rtl">ملاحظة: توقيع فورمين الشركة يؤكد ساعات العمل ورقم القلاب المدوّن لذلك اليوم. إذا عمل السائق على قلاب آخر يُكتب رقمه في خانة التاريخ.</p></div>
+  <table class="sg"><tr><td>Field Supervisor:</td><td style="text-align:center">Institution Supervisor:</td><td style="text-align:right">General Manager:</td></tr></table></div>`;
+}
+async function tsFormDoc(c, ym, extra) {
+  const title = `Timesheet ${c.name_en || c.name || c.code} ${ym}`;
+  return { title, name: title, land: false, cat: 'timesheets', ym, html: await docWrap(title, tsFormBody(c, ym, extra), { css: TSF_CSS }) };
+}
 // كل يوم يتبع المشروع اللي سجّل فيه العامل؛ الأيام بدون تسجيل تتبع آخر مشروع قبلها
 function tsSplit(c, p) {
   let cur = (p.days.find(d => d.a?.project_id) || {}).a?.project_id ?? c.project_id ?? null;

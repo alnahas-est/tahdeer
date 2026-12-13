@@ -430,7 +430,8 @@ function aSlip(code) {
       : `<form data-f="slipSave" data-c="${code}" class="frm"><label>مبلغ نهائي يدوي (اتركه فاضي لحساب النظام)<input name="fa" type="number" step="0.01" value="${s.final_amount ?? ''}" dir="ltr"></label><label>تبرير المبلغ اليدوي<input name="fr" value="${esc(s.final_reason || '')}"></label>
         <label>تقييم العامل للشهر<select name="rt">${['', 'ممتاز', 'جيد جداً', 'جيد', 'مقبول', 'ضعيف'].map(x => `<option ${(s.rating || p.grade) === x ? 'selected' : ''}>${x}</option>`).join('')}</select></label>
         <button class="btn" name="go" value="save">حفظ</button><button class="btn green" name="go" value="approve">حفظ واعتماد التمشيط</button></form>`}
-      <div class="row2"><button class="btn" data-a="slipDoc" data-c="${code}">📄 التمشيط بالكليشة (PDF · وورد · صورة)</button><button class="ghost" data-a="slipPrint" data-c="${code}">🖨 ورقة الحساب</button></div></section>
+      <div class="row2"><button class="btn" data-a="slipDoc" data-c="${code}">📄 التمشيط بالكليشة (PDF · وورد · صورة)</button><button class="ghost" data-a="slipPrint" data-c="${code}">🖨 ورقة الحساب</button></div>
+      <button class="ghost wide" style="margin-top:8px" data-a="slipForm" data-c="${code}">📄 تمشيط فاضي للطباعة (نموذج المؤسسة — نفس اللي يوصل العامل)</button></section>
     <section class="card">${dayTable(c, p, true)}</section>`;
 }
 
@@ -642,6 +643,7 @@ async function aAct(act, d, el, ev) {
     }
     case 'slipUnapprove': return run(sb.from('payslips').update({ status: 'draft', approved_by: null, approved_at: null }).eq('code', d.c).eq('month', A.ym), 'أُلغي الاعتماد');
     case 'slipPrint': return printSlip(d.c);
+    case 'slipForm': { const c = cOf(d.c), pr = D_().projects.find(x => x.id === c.project_id); return docShow(await tsFormDoc(c, A.ym, { eq: D_().equipment, project: pr || {} })); }
     case 'slipDoc': { const c = cOf(d.c), pr = D_().projects.find(x => x.id === c.project_id); return docShow(await tsDoc(c, payOf(c), A.ym, { eq: D_().equipment, proj: pr?.name, projects: D_().projects })); }
     case 'projAdd': return run(sb.from('projects').insert({ name: el.n.value.trim(), radius_m: +el.r.value || 300 }), 'أُضيف المشروع');
     case 'projLoc': { toast('جاري تحديد موقعك…'); const p = await getLoc(); if (!p) return toast('شغّل الموقع واسمح للمتصفح', true); return run(sb.from('projects').update({ lat: p.lat, lng: p.lng }).eq('id', d.id), `تم حفظ الموقع (دقة ${Math.round(p.acc)} م)`); }

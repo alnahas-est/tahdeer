@@ -329,7 +329,7 @@ function wMonth(v, sh) {
     <div class="li"><span>${esc(T.hourly)}</span><b>${money(p.hourly)}</b></div>
     <div class="li"><span>${esc(T.otRate)}</span><b>${money(s.ot_rate)}</b></div>
     <div class="li tot"><span>${esc(T.due)}</span><b>${money(p.base + p.otAmt + p.settle)} ${esc(T.sar)}</b></div></section>
-  ${ym < rYM() ? `<button class="btn wide" style="margin:8px 0" onclick="wTsOpen('${ym}')">📄 ${esc(tsT().btn)}</button>` : ''}
+  <button class="btn wide" style="margin:8px 0" onclick="wTsOpen('${ym}')">📄 ${esc(tsT().btn)}</button>
   <p class="mut sm">${esc(T.legend)}</p>
   <section class="card days">${rows || `<p class="mut">${esc(T.none)}</p>`}</section>${helpBtn('month')}`;
 }
@@ -560,23 +560,19 @@ const QRETRY = { ar: 'أعد الإرسال', en: 'Send again', ur: 'دوبار�
 
 /* ---------- تمشيط الشهر للعامل: يجهز تلقائياً أول الشهر الجديد ---------- */
 const TS_T = {
-  ar: { card: 'تمشيط شهر {m} جاهز', sub: 'اضغط عشان تفتحه، وحمّله PDF أو صورة واطبعه', btn: 'تمشيط الشهر (للطباعة)' },
-  en: { card: 'Your timesheet for {m} is ready', sub: 'Tap to open it, download as PDF or image and print it', btn: 'Monthly timesheet (to print)' },
-  ur: { card: '{m} کی ٹائم شیٹ تیار ہے', sub: 'کھولنے کے لیے دبائیں، PDF یا تصویر ڈاؤن لوڈ کر کے پرنٹ کریں', btn: 'مہینے کی ٹائم شیٹ (پرنٹ کے لیے)' },
-  ps: { card: 'د {m} میاشتې ټایم شیټ چمتو دی', sub: 'د خلاصولو لپاره کېکاږئ، PDF یا عکس یې ښکته کړئ او چاپ یې کړئ', btn: 'د میاشتې ټایم شیټ (د چاپ لپاره)' }
+  ar: { card: 'تمشيط شهر {m} جاهز للطباعة', sub: 'حمّله واطبعه وخلّه معك في القلاب، وخلّ فورمين الشركة يوقّع كل يوم', btn: 'تمشيط الشهر (للطباعة)' },
+  en: { card: 'Timesheet for {m} is ready to print', sub: 'Download it, print it and keep it in the truck. The client foreman signs it every day', btn: 'Monthly timesheet (to print)' },
+  ur: { card: '{m} کی ٹائم شیٹ پرنٹ کے لیے تیار ہے', sub: 'ڈاؤن لوڈ کر کے پرنٹ کریں اور گاڑی میں رکھیں۔ کمپنی کا فورمین ہر روز دستخط کرے', btn: 'مہینے کی ٹائم شیٹ (پرنٹ کے لیے)' },
+  ps: { card: 'د {m} میاشتې ټایم شیټ د چاپ لپاره چمتو دی', sub: 'ښکته یې کړئ، چاپ یې کړئ او په موټر کې یې وساتئ. د شرکت فورمین دې هره ورځ لاسلیک وکړي', btn: 'د میاشتې ټایم شیټ (د چاپ لپاره)' }
 };
 const tsT = () => TS_T[S.lang] || TS_T.ar;
+// من يوم 25: تمشيط الشهر الجاي · من 1 إلى 10: تمشيط الشهر الحالي
 function wTsCard(today = rDate()) {
-  const me = S.me; if (+today.slice(8) > 10) return '';
-  const ym = addDays(today.slice(0, 8) + '01', -1).slice(0, 7);
-  if (me.start_date && me.start_date > ym + '-31') return '';
-  if (!W.att.some(a => a.day.startsWith(ym))) return '';
+  const d = +today.slice(8), cur = today.slice(0, 7);
+  const ym = d >= 25 ? addDays(cur + '-28', 7).slice(0, 7) : d <= 10 ? cur : null;
+  if (!ym || S.me.status !== 'active') return '';
   return `<button class="card rcptc" onclick="wTsOpen('${ym}')"><b>📄 ${esc(tsT().card.replace('{m}', ym))}</b><span>${esc(tsT().sub)}</span></button>`;
 }
 async function wTsOpen(ym) {
-  const v = wView();
-  const p = payCalc(S.me, ym, { att: v.att, stops: v.stops, excuses: v.excuses, leaves: v.leaves, shifts: W.shifts, wins: W.wins, advs: [], items: [], warns: W.warns });
-  let projects = W.proj ? [W.proj] : [];
-  try { const r = await sb.from('projects').select('*'); if (!r.error && r.data) projects = r.data; } catch (_) { }
-  docShow(await tsDoc(S.me, p, ym, { eq: W.eqs, proj: W.proj?.name, projects }));
+  docShow(await tsFormDoc(S.me, ym, { eq: W.eqs, project: W.proj || {} }));
 }
