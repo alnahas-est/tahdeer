@@ -236,4 +236,6 @@ begin
     limit 20000;
 end $$;
 
+notify pgrst, 'reload schema';
+
 select 'تم التحديث الثاني عشر بنجاح ✅ — المسامحة، جدول الرواتب، سند الاستلام، أرشيف المؤسسة' as result;

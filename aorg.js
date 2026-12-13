@@ -17,7 +17,7 @@ async function payLoad(force) {
       sb.from('salary_receipts').select('*').eq('month', A.ym).order('issued_at')]);
     const bad = [x, xm, rc].find(r => r.error); if (bad) throw bad.error;
     P.extra = x.data || []; P.xm = xm.data || []; P.rc = rc.data || [];
-  } catch (e) { P.err = /relation|does not exist|schema cache/i.test(errMsg(e)) ? 'شغّل تحديث قاعدة البيانات الثاني عشر (fix12) أولاً' : friendly(e); }
+  } catch (e) { P.err = /relation|does not exist|schema cache/i.test(errMsg(e)) ? 'شغّل تحديث قاعدة البيانات الثاني عشر (fix12) أولاً — ' + errMsg(e) : friendly(e); }
   P.busy = false;
 }
 const payReady = () => { if (P.ym !== A.ym) { P.ym = A.ym; P.busy = true; payLoad(true).then(() => (A.tab === 'pay' || A.tab === 'org') && aRender(true)); } return !P.busy; };
@@ -306,7 +306,7 @@ function wRcptSign(id) {
 async function orgLoad() {
   const ym = A.ym; P.org = { ym, busy: true, files: [] };
   const r = await sb.from('org_files').select('*').eq('month', ym).eq('removed', false).order('created_at', { ascending: false });
-  P.org = { ym, files: r.data || [], err: r.error ? (/relation|does not exist|schema cache/i.test(errMsg(r.error)) ? 'شغّل تحديث قاعدة البيانات الثاني عشر (fix12) أولاً' : friendly(r.error)) : '' };
+  P.org = { ym, files: r.data || [], err: r.error ? (/relation|does not exist|schema cache/i.test(errMsg(r.error)) ? 'شغّل تحديث قاعدة البيانات الثاني عشر (fix12) أولاً — ' + errMsg(r.error) : friendly(r.error)) : '' };
   if (A.tab === 'org') aRender(true);
 }
 function aOrg() {

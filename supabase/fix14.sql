@@ -134,4 +134,6 @@ begin
   end loop;
 end $$;
 
+notify pgrst, 'reload schema';
+
 select 'تم التحديث الرابع عشر بنجاح ✅ — صورة الشهر، العملاء والمستحقات' as result;

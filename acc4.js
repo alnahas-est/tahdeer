@@ -13,7 +13,7 @@ async function cliLoad() {
     sb.from('acc_invoices').select('*').order('inv_day').order('id'),
     sb.from('acc_receipts').select('*').order('day').order('id')]);
   const bad = q.find(r => r.error);
-  CL.err = bad ? (/relation|does not exist|schema cache/i.test(errMsg(bad.error)) ? 'شغّل تحديث قاعدة البيانات الرابع عشر (fix14) أولاً' : errMsg(bad.error)) : '';
+  CL.err = bad ? (/relation|does not exist|schema cache/i.test(errMsg(bad.error)) ? 'شغّل تحديث قاعدة البيانات الرابع عشر (fix14) أولاً — ' + errMsg(bad.error) : errMsg(bad.error)) : '';
   AC.d.cli = q[0].data || []; AC.d.inv = q[1].data || []; AC.d.rcv = q[2].data || [];
 }
 const cliOf = id => (AC.d.cli || []).find(c => c.id === id) || {};
