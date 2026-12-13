@@ -191,6 +191,7 @@ async function flush() {
 }
 async function up(path, dataUrl) {
   const blob = dataURLtoBlob(dataUrl);
+  if (!/^(image\/(jpeg|png|webp)|application\/pdf|audio\/|video\/)/.test(blob.type)) throw new Error('نوع الملف غير مسموح: ' + blob.type);
   const { error } = await sb.storage.from('media').upload(path, blob, { contentType: blob.type, upsert: false });
   if (error && !/exists|Duplicate/i.test(errMsg(error))) throw error;
   return path;
@@ -295,15 +296,31 @@ function capture(mode = 'selfie') {
     } catch (e) { fallback(); }
   });
 }
-/* اختيار صورة من الكاميرا أو المعرض (للوثائق والتقارير) */
+/* اختيار صورة من الكاميرا أو المعرض (للوثائق والتقارير) — المسموح فقط: PDF أو صورة (PNG/JPG). وورد وغيره ممنوع */
+const PICK_T = {
+  ar: { bad: 'الملف غير مسموح. أرسل PDF أو صورة فقط (ممنوع وورد)', big: 'الملف كبير، أقصى حجم 8 ميقا' },
+  en: { bad: 'File not allowed. Send a PDF or a photo only (no Word files)', big: 'File too large, max 8 MB' },
+  ur: { bad: 'یہ فائل قبول نہیں۔ صرف PDF یا تصویر بھیجیں (ورڈ فائل منع ہے)', big: 'فائل بہت بڑی ہے، زیادہ سے زیادہ 8 MB' },
+  ps: { bad: 'دا فایل نه منل کېږي. یوازې PDF یا عکس ولېږئ (ورډ فایل منع دی)', big: 'فایل ډېر لوی دی، تر 8 MB پورې' } };
+const pickOk = f => { const n = (f.name || '').toLowerCase(), t = (f.type || '').toLowerCase();
+  if (t === 'application/pdf' || /\.pdf$/.test(n)) return 'pdf';
+  if (/^image\/(png|jpe?g|webp|heic|heif)$/.test(t) || (!t && /\.(png|jpe?g|webp|heic|heif)$/.test(n))) return 'img';
+  return null; };
 function pickImage() {
+  const T = PICK_T[S.lang] || PICK_T.ar, no = m => { toast(m, 1); return null; };
   return new Promise(res => {
-    const f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*,application/pdf';
+    const f = document.createElement('input'); f.type = 'file'; f.accept = 'application/pdf,.pdf,image/png,image/jpeg,.png,.jpg,.jpeg';
     f.onchange = async () => {
       const file = f.files[0]; if (!file) return res(null);
-      if (file.type === 'application/pdf') return res(file.size > 8e6 ? null : await blobToDataURL(file));
+      const k = pickOk(file); if (!k) return res(no(T.bad));
+      if (file.size > 8e6) return res(no(T.big));
+      if (k === 'pdf') { /* نتأكد إنه PDF حقيقي مو ملف وورد اسمه .pdf */
+        const head = new Uint8Array(await file.slice(0, 5).arrayBuffer());
+        if (String.fromCharCode(...head) !== '%PDF-') return res(no(T.bad));
+        const d = await blobToDataURL(file); return res(d.replace(/^data:[^;,]*/, 'data:application/pdf'));
+      }
       const im = new Image(); im.onload = () => { const c = document.createElement('canvas'), w = Math.min(1400, im.width), h = Math.round(w * im.height / im.width); c.width = w; c.height = h; c.getContext('2d').drawImage(im, 0, 0, w, h); res(c.toDataURL('image/jpeg', 0.75)); };
-      im.onerror = () => res(null); im.src = URL.createObjectURL(file);
+      im.onerror = () => res(no(T.bad)); im.src = URL.createObjectURL(file);
     };
     f.click();
   });
