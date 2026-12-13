@@ -225,6 +225,7 @@ function alerts() {
     D.att.filter(x => x.code === c.code && x.in_at && !x.out_at && Date.now() > +shiftEnd(x.day, shiftOf(c, D.shifts)) + 2 * H).forEach(x => out.push(['forgot', `${c.name}: دوام منسي يوم ${x.day} (لم يسجل النهاية)`, c.code]));
     const p = D.projects.find(p => p.id === a?.project_id);
     if (a && a.in_dist != null && p && a.in_dist > (p.radius_m || 300)) out.push(['far', `${c.name} سجل خارج نطاق المشروع (${a.in_dist} م)`, c.code]);
+    if (a && a.in_at && a.in_lat == null) out.push(['far', `${c.name} سجل الحضور بدون موقع (الـGPS مقفل أو ما سمح للتطبيق)`, c.code]);
     [['iqama_exp', 'الإقامة'], ['license_exp', 'الرخصة']].forEach(([k, l]) => { if (c[k] && daysTo(c[k]) <= 30) out.push(['doc', `${l} — ${c.name}: ${daysTo(c[k]) < 0 ? 'منتهية' : 'تنتهي خلال ' + daysTo(c[k]) + ' يوم'}`, c.code]); });
     if (c.sponsored && c.start_date) { const yrs = Math.floor(daysTo(c.start_date) / -365); if (yrs >= 1 && !D.leaves.some(l => l.code === c.code && l.kind === 'annual' && l.from_day >= addDays(c.start_date, yrs * 365 - 30))) { const due = addDays(c.start_date, yrs * 365); if (daysTo(due) <= 0 && daysTo(due) > -60) out.push(['leave', `${c.name}: استحق إجازة سنوية (${due})`, c.code]); } }
   });

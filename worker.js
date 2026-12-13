@@ -440,6 +440,32 @@ function absentSheet() {
   });
 }
 
+
+/* بعد الصورة: انتظار الموقع برسالة واضحة (بحد أقصى 12 ثانية) */
+async function locWait(loc) {
+  let el = null; const tm = setTimeout(() => { el = sheet(`<div class="center" style="padding:18px 0"><div class="spin" style="margin:0 auto 12px"></div><p class="big2">📍 ${esc(t().gps)}</p></div>`, t().dir); }, 300);
+  const p = await Promise.race([loc, new Promise(r => setTimeout(() => r(null), 12000))]);
+  clearTimeout(tm); if (el) el.close();
+  return p;
+}
+/* رسالة تأكيد تبقى ظاهرة لين يقفلها العامل، وتتحدث لما توصل البيانات للإدارة */
+function doneSheet(title, warns, op) {
+  return new Promise(res => {
+    const T = t();
+    const el = sheet(`<div class="center"><div id="dsI" style="font-size:56px;line-height:1.2">✅</div><h3 id="dsT">${esc(title)}</h3><p class="big2" dir="ltr">${fT(op.at)}</p>
+      ${warns.map(w => `<p class="err">⚠ ${esc(w)}</p>`).join('')}
+      <p id="dsS" class="mut">⏳ ${esc(navigator.onLine ? T.sending : T.offl)}</p>
+      <button class="btn wide" id="dsO">${esc(T.close || 'OK')}</button></div>`, T.dir);
+    const iv = setInterval(() => {
+      const q = QCACHE.find(o => o.id === op.id), m = el.q('#dsS'); if (!m) return clearInterval(iv);
+      if (!q) { clearInterval(iv); m.textContent = '✅ ' + T.sent; m.className = 'green'; }
+      else if (q.err) { m.textContent = '⚠ ' + q.err; m.className = 'err'; el.q('#dsI').textContent = '⚠️'; el.q('#dsT').textContent = QFAIL[S.lang] || QFAIL.ar; }
+      else if (!navigator.onLine) m.textContent = '⏳ ' + T.offl;
+    }, 600);
+    el.q('#dsO').onclick = () => { clearInterval(iv); el.close(); res(); };
+  });
+}
+
 async function wAct(act, d) {
   const T = t(), me = S.me, sh = shiftOf(me, W.shifts), ds = shiftDay(sh), s = st();
   if (act === 'in') {
@@ -452,20 +478,21 @@ async function wAct(act, d) {
     const photo = await capture('selfie'); if (!photo) return;
     let checklist = null;
     if (useEq) { checklist = await checklistSheet(eq.id); if (!checklist) return; }
-    const p = await loc;
-    if (p && W.proj?.lat != null) { const dd = distM(p.lat, p.lng, W.proj.lat, W.proj.lng); if (dd > (W.proj.radius_m || 300)) toast(T.outside.replace('{d}', dd), true); } else if (!p) toast(T.noGps, true);
-    await enqueue({ t: 'in', day: ds, at: new Date().toISOString(), lat: p?.lat ?? null, lng: p?.lng ?? null, meter, files: { photo }, checklist });
-    toast(T.checkedIn); wRender();
+    const at = new Date().toISOString(), p = await locWait(loc), warns = [];
+    if (p && W.proj?.lat != null) { const dd = distM(p.lat, p.lng, W.proj.lat, W.proj.lng); if (dd > (W.proj.radius_m || 300)) warns.push(T.outside.replace('{d}', dd)); } else if (!p) warns.push(T.noGps);
+    const op = { t: 'in', day: ds, at, lat: p?.lat ?? null, lng: p?.lng ?? null, meter, files: { photo }, checklist };
+    await enqueue(op);
+    wRender(); doneSheet(T.checkedIn, warns, op);
   } else if (act === 'out') {
     const day = d.day || ds, v = wView(), a = v.att.find(x => x.day === day);
     const loc = getLoc();
     let meter = null;
     if (a && a.meter_in != null) { meter = await numSheet(T.meterOut, +a.meter_in); if (meter == null) return; }
     const photo = await capture('selfie'); if (!photo) return;
-    const p = await loc;
-    const now = new Date().toISOString();
-    await enqueue({ t: 'out', day, at: now, lat: p?.lat ?? null, lng: p?.lng ?? null, meter, files: { photo } });
-    toast(T.checkedOut);
+    const now = new Date().toISOString(), p = await locWait(loc);
+    const op = { t: 'out', day, at: now, lat: p?.lat ?? null, lng: p?.lng ?? null, meter, files: { photo } };
+    await enqueue(op);
+    wRender(); await doneSheet(T.checkedOut, p ? [] : [T.noGps], op);
     const wk = netMs({ ...a, out_at: now }, sh, v.stops);
     if (!isFri(day) && wk < s.std_hours * H - 5 * 6e4) await shortExcuse(day, wk);
     wRender();
