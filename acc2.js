@@ -181,7 +181,7 @@ function vMore() {
   return shell('المزيد', `<div class="card">
     ${I('cli', '🏢', 'العملاء والمستحقات', 'الفواتير الضريبية لكل شهر، والتحويلات، ومين متأخر')}
     ${I('snap', '📸', 'صور الأشهر', 'افتح الحسابات زي ما كانت في شهر سابق، ونسخة احتياطية')}
-    ${I('proj', '🏗', 'المشاريع والأسعار', 'سعر كل مشروع: بالساعة أو بالرد، والضريبة والزكاة، واللي على صاحب المشروع')}
+    ${I('proj', '🏗', 'المشاريع والأسعار', 'سعر كل مشروع، وفواتيره الضريبية وكم باقي لنا فيه')}
     ${I('stock', '🗄', 'المخزون', 'الكفرات والزيت: المشترى، والمصروف لكل قلاب، والباقي')}
     ${I('cats', '🏷', 'أنواع المصاريف', 'الأنواع وتحت أي بند تنحسب')}
     </div>
@@ -209,7 +209,8 @@ function vProject(id) {
     ${x.on_client?.length ? `<p class="sm" style="margin:4px 0 0">على صاحب المشروع: ${x.on_client.map(k => ON_CLIENT[k] || k).join('، ')}</p>` : ''}
     ${x.note ? `<p class="sm mut" style="margin:4px 0 0">${esc(x.note)}</p>` : ''}</div>`;
   return shell(p.name, `${isMgrA() ? `<button class="btn wide" style="margin-bottom:12px" onclick="priceForm(${id})">＋ ${L.length ? 'سعر جديد (تغيّر السعر)' : 'تحديد السعر'}</button>` : ''}
-    ${L.map(row).join('') || '<p class="empty2">ما تحدد سعر لهذا المشروع</p>'}`, true);
+    ${L.map(row).join('') || '<p class="empty2">ما تحدد سعر لهذا المشروع</p>'}
+    ${typeof cliProjCard === 'function' ? cliProjCard(id) : ''}`, true);
 }
 function priceForm(pid) {
   if (!isMgrA()) return;
