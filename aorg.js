@@ -367,7 +367,7 @@ async function orgZip() {
     for (const c of ws) {
       say(`التماشيط ${++i}/${ws.length}`);
       const pr = D.projects.find(x => x.id === c.project_id), d = await tsDoc(c, payOf(c), ym, { eq: D.equipment, proj: pr?.name, projects: D.projects });
-      out.push({ name: `${DIR.timesheets}/${fn((c.name || c.code) + ' ' + c.code)}.html`, data: enc.encode(d.html) });
+      out.push({ name: `${DIR.timesheets}/${fn((c.name || c.code) + ' ' + c.code)}.pdf`, data: new Uint8Array(await (await docPdfBlob(d.html, d.land)).arrayBuffer()) });
     }
     // ٢) الرواتب
     say('جدول الرواتب');
