@@ -103,7 +103,7 @@ const EMO = {
   '🩺': 'health', '📍': 'pin', '📄': 'file', '✅': 'checkc', '🚨': 'siren', '🗄': 'archive', '🖨': 'printer', '👍': 'thumb', '⛽': 'fuel',
   '⏰': 'alarm', '🚦': 'signal', '🚛': 'truck', '🚚': 'truck', '📦': 'box', '💳': 'card', '🔢': 'hash', '🔊': 'volume', '📞': 'phone', '☎': 'phone',
   '🔔': 'bell', '🔒': 'lock', '🔓': 'unlock', '📥': 'down', '⬇': 'down', '📤': 'up', '❔': 'help', '❓': 'help', '🏗': 'crane', '📝': 'pen', '✏': 'pen',
-  '✎': 'pen', '📎': 'clip', '👤': 'user', '👷': 'hard', '🧾': 'receipt', '📑': 'file', '⏸': 'pause', '⏹': 'stop', '💵': 'cash', '💰': 'cash', '💬': 'chat',
+  '✎': 'pen', '✍': 'pen', '📎': 'clip', '👤': 'user', '👷': 'hard', '🧾': 'receipt', '📑': 'file', '⏸': 'pause', '⏹': 'stop', '💵': 'cash', '💰': 'cash', '💬': 'chat',
   '☀': 'sun', '⭐': 'star', '☆': 'star', '👑': 'crown', '🎤': 'mic', '🗑': 'trash', '🎥': 'video', '🏢': 'build', '🔁': 'refresh', '🔄': 'refresh',
   '🏠': 'home', '🚙': 'car', '🚗': 'car', '🏷': 'tag', '💾': 'save', '📋': 'clipb', '📊': 'chart', '🔎': 'search', '🔑': 'key', '🕘': 'clock',
   '📨': 'send', '📱': 'mobile', '🛢': 'drum', '⚖': 'scale', '↩': 'undo', '📈': 'chart', '🗓': 'cal', '📅': 'cal', '⛺': 'home', '⎋': 'logout'
