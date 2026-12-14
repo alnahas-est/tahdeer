@@ -374,16 +374,21 @@ async function orgZip() {
     out.push({ name: `${DIR.payroll}/رواتب ${ym}.xlsx`, data: new Uint8Array(await payXlsxBlob(payRows(), ym).arrayBuffer()) });
     // ٣) سندات الاستلام
     const rs = P.rc.filter(r => r.status === 'signed'); i = 0;
-    for (const r of rs) { say(`سندات الاستلام ${++i}/${rs.length}`); const d = await rcptDoc(r); out.push({ name: `${DIR.receipts}/${fn(cName(r.code) + ' ' + r.code)}.html`, data: enc.encode(d.html) }); }
+    const asPdf = async (html, land) => { try { return { ext: 'pdf', data: new Uint8Array(await (await docPdfBlob(html, land)).arrayBuffer()) }; } catch (e) { return { ext: 'html', data: enc.encode(html) }; } };
+    for (const r of rs) { say(`سندات الاستلام ${++i}/${rs.length}`); const d = await rcptDoc(r), pf = await asPdf(d.html, d.land); out.push({ name: `${DIR.receipts}/${fn(cName(r.code) + ' ' + r.code)}.${pf.ext}`, data: pf.data }); }
     // ٤) ملفات الأرشيف المرفوعة
     i = 0;
     for (const x of P.org.files) {
       say(`ملفات الأرشيف ${++i}/${P.org.files.length}`);
       const { data, error } = await sb.storage.from('media').download(x.path); if (error) continue;
-      const ext = x.path.split('.').pop(), snap = ['timesheets', 'payroll', 'receipts'].includes(x.cat) ? 'نسخ محفوظة/' : '';
-      out.push({ name: `${DIR[x.cat] || '08-أخرى'}/${snap}${fn(x.title)}-${x.id}.${ext}`, data: new Uint8Array(await data.arrayBuffer()), date: new Date(x.created_at) });
+      let ext = x.path.split('.').pop().toLowerCase(), bytes = new Uint8Array(await data.arrayBuffer());
+      if (ext === 'html' || ext === 'htm') { const pf = await asPdf(new TextDecoder().decode(bytes), /class="pg land|\bland\b/.test(new TextDecoder().decode(bytes.slice(0, 4000)))); ext = pf.ext; bytes = pf.data; }
+      const snap = ['timesheets', 'payroll', 'receipts'].includes(x.cat) ? 'نسخ محفوظة/' : '';
+      out.push({ name: `${DIR[x.cat] || '08-أخرى'}/${snap}${fn(x.title)}-${x.id}.${ext}`, data: bytes, date: new Date(x.created_at), title: x.title });
     }
     say('تجهيز الملف');
+    const idx = out.map(f => { const [dir, ...rest] = f.name.split('/'); const nm = rest.join('/'); return [dir.replace(/^\d+-/, ''), nm.startsWith('نسخ محفوظة/') ? 'نسخة محفوظة' : 'من التطبيق', nm.replace(/^نسخ محفوظة\//, ''), (nm.split('.').pop() || '').toUpperCase(), Math.round(f.data.length / 1024)]; });
+    out.unshift({ name: `00-فهرس الأرشيف ${ym}.xlsx`, data: new Uint8Array(await xlsxBlob({ name: 'فهرس الأرشيف', title: `فهرس أرشيف ${st().company || 'المؤسسة'} — ${ymAr(ym)}`, sub: `${out.length} ملف`, head: ['القسم', 'المصدر', 'اسم الملف', 'النوع', 'الحجم (كيلوبايت)'], rows: idx, sum: [4] }).arrayBuffer()) });
     dlBlob(makeZip(out), `أرشيف ${st().company || 'المؤسسة'} ${ym}.zip`);
     toast(`تم ✅ ${out.length} ملف`);
   } catch (e) { toast(friendly(e), true); }

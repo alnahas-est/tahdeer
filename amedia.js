@@ -43,32 +43,17 @@ function aMediaBox() {
   return h + '</section>';
 }
 
-/* ---------- كاتب ZIP بسيط (بدون ضغط؛ الصور أصلاً مضغوطة) ---------- */
-const CRC_T = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
-function crc32(u8) { let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = CRC_T[(c ^ u8[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
-function makeZip(files) { // files: [{name, data:Uint8Array, date:Date}]
-  const enc = new TextEncoder(), parts = [], central = []; let off = 0;
-  for (const f of files) {
-    const nm = enc.encode(f.name), d = f.date || new Date(), crc = crc32(f.data), sz = f.data.length;
-    const time = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1);
-    const date = ((Math.max(1980, d.getFullYear()) - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
-    const lh = new DataView(new ArrayBuffer(30));
-    lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint16(8, 0, true);
-    lh.setUint16(10, time, true); lh.setUint16(12, date, true); lh.setUint32(14, crc, true); lh.setUint32(18, sz, true); lh.setUint32(22, sz, true);
-    lh.setUint16(26, nm.length, true); lh.setUint16(28, 0, true);
-    parts.push(lh.buffer, nm, f.data);
-    const ch = new DataView(new ArrayBuffer(46));
-    ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true); ch.setUint16(10, 0, true);
-    ch.setUint16(12, time, true); ch.setUint16(14, date, true); ch.setUint32(16, crc, true); ch.setUint32(20, sz, true); ch.setUint32(24, sz, true);
-    ch.setUint16(28, nm.length, true); ch.setUint32(42, off, true);
-    central.push(ch.buffer, nm);
-    off += 30 + nm.length + sz;
-  }
-  const cdSize = central.reduce((s, p) => s + (p.byteLength ?? p.length), 0);
-  const end = new DataView(new ArrayBuffer(22));
-  end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true);
-  end.setUint32(12, cdSize, true); end.setUint32(16, off, true);
-  return new Blob([...parts, ...central, end.buffer], { type: 'application/zip' });
+/* اسم مفهوم لكل ملف في أرشيف الصور: مجلد العامل + نوع الملف بالعربي */
+const MED_K = { photo: 'صورة', selfie: 'سيلفي', meter: 'صورة العداد', voice: 'رسالة صوتية', media: 'صورة أو مقطع', receipt: 'إيصال', sign: 'توقيع', ack: 'سيلفي استلام إنذار', iqama: 'الإقامة', license: 'الرخصة', passport: 'الجواز', photo2: 'صورة' };
+function medMeta(path, names) {
+  const p = String(path).split('/'), code = p[0], file = p[p.length - 1], ext = (file.split('.').pop() || 'bin').toLowerCase();
+  const k = (file.replace(/\.[^.]+$/, '').split('-').pop() || '').toLowerCase();
+  const area = { jobs: 'طلب بنشري', docs: 'وثيقة', warn: 'إنذار', rcpt: 'سند راتب' }[p[1]] || '';
+  const kind = [area, MED_K[k] || (area ? '' : 'ملف')].filter(Boolean).join(' - ');
+  if (code === 'admin') return { code: '', who: 'الإدارة', folder: 'ملفات الإدارة', kind: kind || 'ملف', ext };
+  if (code === 'org') return { code: '', who: 'أرشيف المؤسسة', folder: 'أرشيف المؤسسة', kind: kind || 'ملف', ext };
+  const who = names[code] || '';
+  return { code, who: who || code, folder: who ? `${who} - ${code}` : code, kind: kind || 'ملف', ext };
 }
 
 /* ---------- الإجراءات ---------- */
@@ -90,18 +75,21 @@ aActField = async function (act, d, el, ev, run) {
       const x = MED.months?.[d.m]; if (!x) return;
       const D = D_(), names = {}; (D.codes || []).forEach(c => names[c.code] = c.name || '');
       const files = [], fails = [];
-      const rows = [['الملف', 'الرمز', 'العامل', 'التاريخ', 'الحجم']];
+      const rows = [], seen = {};
       for (let i = 0; i < x.files.length; i++) {
         MED.busy = `جاري التنزيل ${i + 1} من ${x.files.length}…`; if (i % 10 === 0) aRender(true);
         const f = x.files[i];
         const r = await sb.storage.from('media').download(f.name);
         if (r.error || !r.data) { fails.push(f.name); continue; }
-        files.push({ name: f.name, data: new Uint8Array(await r.data.arrayBuffer()), date: new Date(f.created_at) });
-        const c = f.name.split('/')[0];
-        rows.push([f.name, c, names[c] || (c === 'admin' ? 'الإدارة' : ''), String(f.created_at).replace('T', ' ').slice(0, 16), f.size]);
+        const m = medMeta(f.name, names), at = new Date(f.created_at), dt = rDate(at), tm = fT(at);
+        // مجلد لكل عامل، واسم الملف: التاريخ والوقت ونوع الصورة
+        let nm = `${m.folder}/${dt} ${tm.replace(':', '.')} ${m.kind}.${m.ext}`.replace(/[\\:*?"<>|]/g, '-');
+        if (seen[nm]) nm = nm.replace(/(\.[^.]+)$/, ` (${++seen[nm]})$1`); else seen[nm] = 1;
+        files.push({ name: nm, data: new Uint8Array(await r.data.arrayBuffer()), date: at });
+        rows.push([m.who, m.code, m.kind, dt, tm, nm, Math.round((+f.size || 0) / 1024), f.name]);
       }
-      const csv = '﻿' + rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\r\n');
-      files.push({ name: 'فهرس-الملفات.csv', data: new TextEncoder().encode(csv), date: new Date() });
+      rows.sort((a, b) => (a[1] + a[3] + a[4]).localeCompare(b[1] + b[3] + b[4]));
+      files.push({ name: `فهرس الملفات ${d.m}.xlsx`, data: new Uint8Array(await xlsxBlob({ name: 'فهرس الملفات', title: `فهرس ملفات الأرشيف — ${ymAr(d.m)}`, sub: `${rows.length} ملف`, head: ['العامل', 'الرمز', 'النوع', 'التاريخ', 'الوقت', 'اسم الملف في الأرشيف', 'الحجم (كيلوبايت)', 'المسار الأصلي'], rows, sum: [6] }).arrayBuffer()), date: new Date() });
       MED.busy = 'جاري تجهيز الملف…'; aRender(true);
       const blob = makeZip(files);
       const fname = `tahdeer-media-${d.m}.zip`;

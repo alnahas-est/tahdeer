@@ -544,10 +544,7 @@ function aOwner() {
 }
 
 /* ---------- ملفات Excel ---------- */
-function csvDownload(name, rows) {
-  const s = '﻿' + rows.map(r => r.map(v => { v = String(v ?? ''); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(',')).join('\r\n');
-  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([s], { type: 'text/csv;charset=utf-8' })); a.download = name; a.click();
-}
+function csvDownload(name, rows, title, sum) { rowsXlsx(name.replace(/\.csv$/, '.xlsx'), title || name.replace(/\.csv$/, ''), rows, { sum, sub: A.ym ? 'شهر ' + ymAr(A.ym) : '' }); }
 async function uploadAdmin(dataUrl) { return up(`admin/${rYM()}/${Date.now()}-${Math.random().toString(36).slice(2, 6)}.${extOf(dataUrl)}`, dataUrl); }
 
 /* ---------- الإجراءات ---------- */
@@ -724,12 +721,12 @@ async function aAct(act, d, el, ev) {
         const p = payOf(c), b = D.bank.find(x => x.code === c.code) || {}, s = D.slips.find(x => x.code === c.code);
         rows.push([c.code, c.name, c.name_en, c.iqama_no, c.nationality, c.profession, ...(act === 'csvMudad' ? [b.bank, b.iban] : []), c.salary, p.present, p.short, p.abs, p.lvDays, Math.round(hNum(p.ms) * 100) / 100, p.base, p.otH, p.otAmt, p.settle, p.bonus, p.ded, p.adv, p.system, p.final, s?.rating || p.grade, s?.status === 'approved' ? 'معتمد' : 'غير معتمد']);
       });
-      return csvDownload(`${act === 'csvMudad' ? 'مدد' : 'رواتب'}-${A.ym}.csv`, rows);
+      return csvDownload(`${act === 'csvMudad' ? 'مدد' : 'رواتب'}-${A.ym}.csv`, rows, act === 'csvMudad' ? 'كشف تجهيز مدد (البنوك والرواتب)' : 'كشف رواتب العمال', ['الراتب', 'الأساسي', 'أوفر تايم (ساعات)', 'أوفر تايم (مبلغ)', 'تسوية الشهر', 'مكافآت', 'خصومات', 'سلف', 'حساب النظام', 'المبلغ النهائي']);
     }
     case 'csvDays': case 'csvDaysExc': {
       const rows = [['التاريخ', 'الرمز', 'العامل', 'الحالة', 'البداية', 'النهاية', 'المعدة', 'العداد بداية', 'العداد نهاية', 'الساعات', 'أوفر تايم', 'العذر', 'قرار العذر']];
-      activeCodes().forEach(c => payOf(c).days.filter(x => x.kind !== 'na' && x.kind !== 'pre' && (act === 'csvDays' || x.e)).forEach(x => rows.push([x.ds, c.code, c.name, { full: 'كامل', short: 'ناقص', none: 'بدون تسجيل', abs: 'غياب', sick: 'مرض', leave: 'إجازة', fri: 'جمعة', live: 'جاري', today: 'اليوم', susp: 'موقوف (جزاء)' }[x.kind] || x.kind, x.a?.in_at ? fT(x.a.in_at) : '', x.a?.out_at ? fT(x.a.out_at) : '', x.a?.equipment_id || '', x.a?.meter_in ?? '', x.a?.meter_out ?? '', hNum(x.h), hNum(x.ot), x.e?.text || '', x.e ? x.e.decision : ''])));
-      return csvDownload(`أيام-${A.ym}${act === 'csvDaysExc' ? '-أعذار' : ''}.csv`, rows);
+      activeCodes().forEach(c => payOf(c).days.filter(x => x.kind !== 'na' && x.kind !== 'pre' && (act === 'csvDays' || x.e)).forEach(x => rows.push([x.ds, c.code, c.name, { full: 'كامل', short: 'ناقص', none: 'بدون تسجيل', abs: 'غياب', sick: 'مرض', leave: 'إجازة', fri: 'جمعة', live: 'جاري', today: 'اليوم', susp: 'موقوف (جزاء)' }[x.kind] || x.kind, x.a?.in_at ? fT(x.a.in_at) : '', x.a?.out_at ? fT(x.a.out_at) : '', x.a?.equipment_id || '', x.a?.meter_in ?? '', x.a?.meter_out ?? '', hNum(x.h) || '', hNum(x.ot) || '', x.e?.text || '', x.e ? ({ pending: 'بانتظار القرار', reject: 'مرفوض', full: 'يوم كامل', p75: '75%', half: 'نصف يوم', custom: 'مبلغ محدد' }[x.e.decision] || x.e.decision) + (x.e.forgiven_at ? ' (سومح)' : '') : ''])));
+      return csvDownload(`أيام-${A.ym}${act === 'csvDaysExc' ? '-أعذار' : ''}.csv`, rows, act === 'csvDaysExc' ? 'الأيام التي فيها أعذار' : 'سجل أيام العمل');
     }
     default: return aActField(act, d, el, ev, run);
     case 'backup': {

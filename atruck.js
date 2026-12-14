@@ -87,7 +87,7 @@ aActField = async function (act, d, el, ev, run) {
   if (act !== 'csvTrucks') return _aActTruck(act, d, el, ev, run);
   const rows = [['القلاب', 'اللوحة', 'أيام شغل', 'أيام بدون شغل', 'شفتات', 'ساعات تشغيل', 'العداد بداية', 'العداد نهاية', 'المقطوع', 'عدد التوقفات', 'مدة التوقف (ساعة)', 'أعطال/بنشر', 'أسباب التوقف', 'ديزل لتر', 'ديزل ريال', 'لتر/ساعة', 'صيانة ريال', 'مخالفات', 'مبلغ المخالفات', 'حوادث', 'مجموع المصاريف', 'السائقين']];
   D_().equipment.map(e => truckMonth(e, A.ym)).forEach(r => rows.push([r.e.id, r.e.plate || '', r.days, r.idle, r.shifts, h1(r.ms), r.m0 ?? '', r.m1 ?? '', r.dist ?? '', r.stops.length, h1(r.stopMs), r.brk, Object.entries(r.byR).map(([k, v]) => RS_AR(k) + ' ' + v.n).join('، '), Math.round(r.lit), r2(r.fuelAmt), r.lph ?? '', r2(r.maintAmt), r.viol, r2(r.violAmt), r.acc, r2(r.cost), Object.keys(r.drivers).map(cName).join('، ')]));
-  return csvDownload(`القلابات-${A.ym}.csv`, rows);
+  return csvDownload(`القلابات-${A.ym}.csv`, rows, 'تقرير القلابات الشهري');
 };
 
 /* المدير التنفيذي: التقرير الشهري يشمل القلابات */

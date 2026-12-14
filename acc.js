@@ -254,14 +254,11 @@ function reverseAsk(tbl, id, what) {
     el.close(); toast('تم إلغاء القيد ✓'); await accLoad(); render();
   };
 }
-function csvDown(name, rows) {
-  const s = '﻿' + rows.map(r => r.map(v => { v = v == null ? '' : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(',')).join('\r\n');
-  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([s], { type: 'text/csv;charset=utf-8' })); a.download = name; a.click();
-}
+function csvDown(name, rows, title, sum) { rowsXlsx(name.replace(/\.csv$/, '.xlsx'), title || name.replace(/\.csv$/, ''), rows, { sum, sub: AC.ym ? 'شهر ' + ymLabel(AC.ym) : '' }); }
 function expCsv() {
   const rows = [['رقم القيد', 'التاريخ', 'البيان', 'النوع', 'يُحسب تحت', 'على', 'القلابات', 'الشخص', 'بدون ضريبة', 'الضريبة', 'الإجمالي', 'المورد', 'رقم الفاتورة', 'الدفع', 'ملاحظات', 'إلغاء لقيد', 'سجّله']];
   [...AC.d.exp].reverse().forEach(e => rows.push([e.id, e.day, e.descr, AC.d.catById[e.cat_id]?.name, AC.d.catById[e.cat_id]?.grp, TGT[e.target], (e.acc_exp_eq || []).map(s => s.eq_id + ':' + s.amount).join(' + '), e.person, e.net, e.vat, e.total, e.vendor, e.inv_no, e.pay, e.note, e.rev_of, e.by_name]));
-  csvDown(`مصاريف-${AC.ym}.csv`, rows);
+  csvDown(`مصاريف-${AC.ym}.csv`, rows, 'سجل المصاريف', ['بدون ضريبة', 'الضريبة', 'الإجمالي']);
 }
 
 /* ---------- إدخال مصروف ---------- */
