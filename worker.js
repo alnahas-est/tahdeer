@@ -197,7 +197,7 @@ function wView() {
   for (const op of QCACHE) {
     if (op.t === 'in' && !att.some(a => a.day === op.day)) att.push({ day: op.day, in_at: op.at, status: 'present', meter_in: op.meter, project_id: S.me.project_id, pend: 1, ot_claim: false });
     if (op.t === 'out') { const a = att.find(a => a.day === op.day); if (a && !a.out_at) { a.out_at = op.at; a.meter_out = op.meter; a.pend = 1; } }
-    if (op.t === 'ot') { const a = att.find(a => a.day === op.day); if (a) a.ot_claim = op.v; }
+    if (op.t === 'ot') { const a = att.find(a => a.day === op.day); if (a) { a.ot_claim = op.v; if (op.reason !== undefined) a.ot_reason = op.v ? op.reason : null; } }
     if (op.t === 'stop') stops.push({ day: op.day, started_at: op.at, reason: op.reason, pend: 1 });
     if (op.t === 'stopEnd') { const s = stops.find(s => (op.sid && s.id === op.sid) || s.started_at === op.start); if (s) s.ended_at = op.at; }
     if (op.t === 'excuse') { const e = excuses.find(e => e.day === op.day); if (e) Object.assign(e, { text: op.text, pend: 1 }); else excuses.push({ day: op.day, kind: op.kind, text: op.text, decision: 'pending', report_path: op.files?.report ? 'pending' : null, pend: 1 }); }
@@ -240,7 +240,11 @@ function wRender() {
   $('#lo').onclick = logout;
   app().querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { W.tab = b.dataset.tab; wRender(); window.scrollTo(0, 0); });
   app().querySelectorAll('[data-act]').forEach(b => b.onclick = () => wAct(b.dataset.act, b.dataset));
-  const ot = $('#otc'); if (ot) ot.onchange = () => { enqueue({ t: 'ot', day: ot.dataset.day, v: ot.checked }); setTimeout(wRender, 50); };
+  const ot = $('#otc'); if (ot) ot.onchange = async () => {
+    if (!ot.checked) { enqueue({ t: 'ot', day: ot.dataset.day, v: false, reason: null }); return setTimeout(wRender, 50); }
+    const why = await otReasonSheet(); if (!why) { ot.checked = false; return; }
+    enqueue({ t: 'ot', day: ot.dataset.day, v: true, reason: why }); setTimeout(wRender, 50);
+  };
   if (W.tab === 'inbox') bindInbox();
   bindField();
   signMedia(app());
@@ -288,7 +292,7 @@ function wHome(v, sh, eq) {
       ${!a.out_at ? `<div class="prog"><i style="width:${Math.min(100, wk / std * 100)}%"></i></div>` : ''}
     </section>`;
     if (!F && (!a.out_at || a.ot_claim)) html += `<label class="card otbox"><input type="checkbox" id="otc" data-day="${ds}" ${a.ot_claim ? 'checked' : ''} ${a.out_at ? 'disabled' : ''}> <b>🌙 ${esc(T.otToggle)}</b>
-      ${a.ot_claim && ex > 0 ? `<div class="otc">${esc(T.otNow.replace('{h}', hT(ex, lg)).replace('{sar}', money(hNum(ex) * s.ot_rate)))}</div>` : ''}</label>`;
+      ${a.ot_claim && a.ot_reason ? `<div class="mut sm">📝 ${esc(a.ot_reason)}</div>` : ''}${a.ot_claim && ex > 0 ? `<div class="otc">${esc(T.otNow.replace('{h}', hT(ex, lg)).replace('{sar}', money(hNum(ex) * s.ot_rate)))}</div>` : ''}</label>`;
     if (F && wk > 0) html += `<div class="card otbox"><b>☆🌙 ${esc(T.otNow.replace('{h}', hT(wk, lg)).replace('{sar}', money(hNum(wk) * s.ot_rate)))}</b></div>`;
     if (!a.out_at) {
       if (open) html += `<div class="card warnc"><b>${esc(T.openStop)} ${fT(open.started_at, lg)}</b> — ${esc(T.r[open.reason] || open.reason)}
@@ -575,4 +579,27 @@ function wTsCard(today = rDate()) {
 }
 async function wTsOpen(ym) {
   docShow(await tsFormDoc(S.me, ym, { eq: W.eqs, project: W.proj || {} }));
+}
+
+/* سبب الأوفر تايم: يختار سبب (ويكتب تفاصيل إذا "سبب آخر") — يُحفظ بالعربي للإدارة */
+const OTR = {
+  ar: { t: 'سبب الأوفر تايم', ph: 'اكتب السبب', k: { client: 'طلب المشرف / العميل', finish: 'إكمال شغل اليوم', extra: 'نقلات إضافية', other: 'سبب آخر' } },
+  en: { t: 'Overtime reason', ph: 'Write the reason', k: { client: 'Supervisor / client request', finish: "Finish today's work", extra: 'Extra trips', other: 'Other reason' } },
+  ur: { t: 'اوور ٹائم کی وجہ', ph: 'وجہ لکھیں', k: { client: 'سپروائزر / کلائنٹ کی درخواست', finish: 'آج کا کام مکمل کرنا', extra: 'اضافی چکر', other: 'کوئی اور وجہ' } },
+  ps: { t: 'د اوور ټایم لامل', ph: 'لامل ولیکئ', k: { client: 'د سپروایزر / پېرودونکي غوښتنه', finish: 'د نن کار بشپړول', extra: 'اضافي سفرونه', other: 'بل لامل' } }
+};
+function otReasonSheet() {
+  return new Promise(res => {
+    const T = t(), R = OTR[S.lang] || OTR.ar; let k = null;
+    const el = sheet(`<h3>🌙 ${esc(R.t)}</h3><div class="chips otr">${Object.entries(R.k).map(([x, v]) => `<button type="button" data-k="${x}">${esc(v)}</button>`).join('')}</div>
+      <textarea id="otn" rows="2" class="bigtext" placeholder="${esc(R.ph)}"></textarea>
+      <div class="row2"><button class="ghost" id="otx">${esc(T.cancel)}</button><button class="btn" id="oto" disabled>${esc(T.confirm)}</button></div>`, T.dir);
+    let out = null; const c0 = el.close; el.close = () => { c0(); res(out); };
+    const ok = el.q('#oto'), n = el.q('#otn');
+    const chk = () => ok.disabled = !k || (k === 'other' && !n.value.trim());
+    el.querySelectorAll('.otr [data-k]').forEach(b => b.onclick = () => { k = b.dataset.k; el.querySelectorAll('.otr [data-k]').forEach(x => x.classList.toggle('on', x === b)); chk(); });
+    n.oninput = chk;
+    el.q('#otx').onclick = () => el.close();
+    ok.onclick = () => { out = OTR.ar.k[k] + (n.value.trim() ? ' — ' + n.value.trim() : ''); el.close(); };
+  });
 }

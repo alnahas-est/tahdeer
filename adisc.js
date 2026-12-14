@@ -39,6 +39,13 @@ const suspOn = (warns, ds) => (warns || []).find(w => isActiveW(w) && w.suspend_
 const hijri = ds => { try { return new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura', { day: 'numeric', month: 'long', year: 'numeric' }).format(at(ds, '12:00')); } catch (e) { return ''; } };
 const refOf = w => w.ref_no || ('W-' + w.id);
 
+/* إقرار الاستلام الإلكتروني: يغني عن توقيع الورق */
+const ackSig = (w, what) => w.ack_at ? `<div class="eack"><b>إقرار استلام العامل (إلكتروني)</b><span>أقر بأنني استلمت ${what} واطلعت عليه.</span>
+  <span>✓ تم الإقرار من حساب العامل في تطبيق المؤسسة (الرمز <b dir="ltr">${esc(w.code)}</b>)${w.ack_selfie ? ' مع التحقق بصورة شخصية' : ''}.</span>
+  <span>التاريخ والوقت: <b dir="ltr">${esc(fDT(w.ack_at))}</b></span>${w.ack_lat != null ? `<span>الموقع: <span dir="ltr">${(+w.ack_lat).toFixed(5)}, ${(+w.ack_lng).toFixed(5)}</span></span>` : ''}
+  ${w.ack_selfie ? `<img class="acksf" data-path="${esc(w.ack_selfie)}" alt="">` : ''}</div>`
+  : `<div><b>إقرار استلام العامل</b><span>أقر بأنني استلمت نسخة من ${what}.</span><span>التوقيع: ..................</span><span>التاريخ: ..................</span></div>`;
+const objBlock = w => w.obj_at ? `<div class="lobj"><b>تظلّم العامل</b> <small dir="ltr">${esc(fDT(w.obj_at))}</small><p>«${esc(w.obj_text || '')}»</p>${w.obj_reply ? `<b>رد المنشأة على التظلم</b> <small dir="ltr">${esc(fDT(w.obj_reply_at))}</small><p>«${esc(w.obj_reply)}»</p>` : ''}</div>` : '';
 /* ---------- الخطاب الرسمي ---------- */
 function discLetter(w, c) {
   const s = st(), lv = LVL_AR[w.level] || w.level, sd = suspDays(w), day = w.day || rDate();
@@ -59,11 +66,12 @@ function discLetter(w, c) {
     <p>وعليه، واستناداً إلى المادة (66) من نظام العمل ولائحة تنظيم العمل المعتمدة في المنشأة، تقرر إيقاع ما يلي:</p>
     <ol class="lp">${pen.join('')}</ol>
     ${w.level === 'final' ? '<p class="lwarn">ونلفت انتباهكم إلى أن هذا الإنذار نهائي، وأن تكرار المخالفة أو ارتكاب مخالفة مماثلة سيعرّضكم لجزاءات أشد قد تصل إلى الفصل من العمل وفقاً لأحكام نظام العمل.</p>' : '<p>ونأمل منكم الالتزام وعدم تكرار المخالفة، علماً بأن تكرارها يعرّضكم لجزاءات أشد وفقاً لنظام العمل ولائحة تنظيم العمل.</p>'}
-    <p class="mut2">يحق لكم التظلم من هذا الجزاء كتابياً لدى إدارة المنشأة.</p>
+    <p class="mut2">يحق لكم التظلم من هذا الجزاء كتابياً لدى صاحب العمل خلال (30) يوماً من تاريخ إبلاغكم به، ويمكن تقديمه عبر تطبيق المؤسسة. وإذا رُفض التظلم أو لم يُبت فيه خلال (15) يوماً من تقديمه، يحق لكم الاعتراض أمام المحكمة العمالية، وفقاً للمادة (72) من نظام العمل.</p>
+    ${objBlock(w)}
     ${!isActiveW(w) ? `<p class="lwarn">⚠ هذا الجزاء ملغى${w.cancel_note ? ': ' + esc(w.cancel_note) : ''}</p>` : ''}
     <div class="lsig"><div><b>صاحب العمل / المفوض</b><span>الاسم: ${esc(s.signer || w.issued_name || '')}</span><span>الصفة: ${esc(s.signer_job || '')}</span><span>التوقيع: ..................</span><span>الختم:</span></div>
-      <div><b>إقرار استلام العامل</b><span>أقر بأنني استلمت نسخة من هذا الإشعار.</span><span>التوقيع: ..................</span><span>التاريخ: ${w.ack_at ? esc(fDT(w.ack_at)) + ' (اطلع عليه في التطبيق)' : '..................'}</span></div></div>
-    <p class="mut2">في حال رفض العامل الاستلام: الشاهد ...................... التوقيع ............</p>
+      ${ackSig(w, 'هذا الإشعار')}</div>
+    ${w.ack_at ? '' : '<p class="mut2">في حال رفض العامل الاستلام: الشاهد ...................... التوقيع ............</p>'}
     <div class="lur" dir="rtl" lang="ur"><b>خلاصہ (اردو):</b> ${esc(urSum)}</div>
     ${letterFoot()}</div>`;
 }
@@ -96,8 +104,9 @@ function dismissLetter(w, c) {
     <p class="mut2">يحق لكم الاعتراض على هذا القرار لدى الجهات المختصة وفقاً لنظام العمل.</p>
     ${!isActiveW(w) ? `<p class="lwarn">⚠ هذا القرار ملغى${w.cancel_note ? ': ' + esc(w.cancel_note) : ''}</p>` : ''}
     <div class="lsig"><div><b>صاحب العمل / المفوض</b><span>الاسم: ${esc(s.signer || w.issued_name || '')}</span><span>الصفة: ${esc(s.signer_job || '')}</span><span>التوقيع: ..................</span><span>الختم:</span></div>
-      <div><b>إقرار استلام العامل</b><span>أقر بأنني استلمت نسخة من هذا ${a80 ? 'القرار' : 'الإشعار'}.</span><span>التوقيع: ..................</span><span>التاريخ: ${w.ack_at ? esc(fDT(w.ack_at)) + ' (اطلع عليه في التطبيق)' : '..................'}</span></div></div>
-    <p class="mut2">في حال رفض العامل الاستلام: الشاهد الأول ................ الشاهد الثاني ................</p>
+      ${ackSig(w, a80 ? 'هذا القرار' : 'هذا الإشعار')}</div>
+    ${w.ack_at ? '' : '<p class="mut2">في حال رفض العامل الاستلام: الشاهد الأول ................ الشاهد الثاني ................</p>'}
+    ${objBlock(w)}
     <div class="lur" dir="rtl" lang="ur"><b>خلاصہ (اردو):</b> ${esc(urSum)}</div>
     ${letterFoot()}</div>`;
 }
@@ -109,6 +118,8 @@ function showLetter(w, c) {
   el.close = close; el.q = s => el.querySelector(s);
   el.q('#lcl').onclick = () => el.close();
   el.q('#lpr').onclick = () => window.print();
+  if (S.kind === 'worker') wAckPanel(el, w);
+  signMedia(el);
   if (window.navPushOverlay) navPushOverlay(el);
   return el;
 }
@@ -117,12 +128,14 @@ function showLetter(w, c) {
 fWarns = function () {
   const D = D_(), list = D.warns.slice().sort((a, b) => (b.created_at || b.day) > (a.created_at || a.day) ? 1 : -1);
   const actv = list.filter(isActiveW), today = rDate(), susNow = D.codes.filter(c => suspOn(D.warns.filter(w => w.code === c.code), today));
-  return `<div class="kpis"><div><small>جزاءات هذا الشهر</small><b>${actv.filter(w => (w.day || '').slice(0, 7) === rYM()).length}</b></div><div><small>موقوفين اليوم</small><b class="${susNow.length ? 'red' : ''}">${susNow.length}</b></div><div><small>ما اطلعوا</small><b>${actv.filter(w => !w.ack_at).length}</b></div></div>
+  return `<div class="kpis"><div><small>جزاءات هذا الشهر</small><b>${actv.filter(w => (w.day || '').slice(0, 7) === rYM()).length}</b></div><div><small>موقوفين اليوم</small><b class="${susNow.length ? 'red' : ''}">${susNow.length}</b></div><div><small>ما استلموا</small><b>${actv.filter(w => !w.ack_at).length}</b></div><div><small>تظلمات بلا رد</small><b class="${actv.some(w => w.obj_at && !w.obj_reply) ? 'red' : ''}">${actv.filter(w => w.obj_at && !w.obj_reply).length}</b></div></div>
     <button class="btn big" data-a="discNew">＋ إنذار / جزاء رسمي</button>
     ${susNow.length ? `<div class="bar warn">⛔ موقوفين اليوم: ${susNow.map(c => esc(c.name || c.code)).join('، ')}</div>` : ''}
     ${list.map(w => { const sd = suspDays(w); return `<div class="card sm dcard ${isActiveW(w) ? '' : 'off'}"><div class="sp"><b><span class="tag ${w.level === 'final' || w.level === 'dismiss' ? 'red' : w.level === 'notice' || w.level === 'verbal' ? '' : 'amber'}">${LVL_AR[w.level] || w.level}</span> <button class="lnk" data-w="${w.code}">${esc(cName(w.code))}</button></b><small dir="ltr">${esc(refOf(w))}</small></div>
       <p>${esc(w.kind ? dkName(w.kind) : '')}${w.kind && (w.details || w.reason) ? ' — ' : ''}${esc(w.details || w.reason || '')}</p>
       <div class="chips">${w.level === 'dismiss' ? `<span class="tag red">${w.end_kind === 'art80' ? 'المادة 80 فقرة ' + w.art80_case : 'إشعار ' + (w.notice_days || '') + ' يوم'} · آخر يوم ${w.last_day}</span>` : ''}${sd ? `<span class="tag red">⛔ إيقاف ${sd} يوم: ${w.suspend_from} ← ${w.suspend_to}</span>` : ''}${+w.deduct_days ? `<span class="tag red">حسم ${+w.deduct_days} يوم</span>` : ''}${+w.amount ? `<span class="tag red">−${money(w.amount)}</span>` : ''}${!isActiveW(w) ? '<span class="tag">ملغى</span>' : ''}<span class="tag ${w.ack_at ? 'green' : ''}">${w.ack_at ? '✓ اطلع ' + fDT(w.ack_at) : '⏳ ما اطلع'}</span></div>
+      <div class="chips">${w.ack_at ? `<span class="tag green">✓ استلم إلكترونياً ${esc(fDT(w.ack_at))}</span>` : '<span class="tag amber">⏳ ما استلم بعد</span>'}</div>
+      ${w.obj_at ? `<div class="lobj sm"><b>✋ تظلّم العامل</b> <small>${esc(fDT(w.obj_at))}</small><p>${esc(w.obj_text || '')}</p>${w.obj_reply ? `<b>ردكم:</b> ${esc(w.obj_reply)}` : `<button class="btn xs" data-a="discReply" data-id="${w.id}">الرد على التظلم</button> <small class="mut">لقبول التظلم: ألغِ الجزاء</small>`}</div>` : ''}
       <div class="row3"><small class="mut">${w.day}${w.issued_name ? ' · ' + esc(w.issued_name) : ''}</small>${w.proof_path ? thumb(w.proof_path, 'th sm') : ''}<span><button class="ghost xs" data-a="discLetter" data-id="${w.id}">📄 الخطاب</button>${isOwnerR() && isActiveW(w) ? ` <button class="ghost xs red" data-a="discCancel" data-id="${w.id}">إلغاء</button>` : ''}</span></div></div>`; }).join('') || '<p class="mut">لا يوجد</p>'}`;
 };
 
@@ -221,6 +234,12 @@ aActField = async function (act, d, el, ev, run) {
   const D = D_();
   switch (act) {
     case 'discNew': return discForm();
+    case 'discReply': {
+      const w = D.warns.find(x => String(x.id) === String(d.id)); if (!w) return;
+      const n = prompt(`الرد على تظلم ${cName(w.code)} (${refOf(w)}):\n«${w.obj_text || ''}»\n\nاكتب ردكم (يظهر للعامل ويُكتب في الخطاب):`); if (n == null) return;
+      if (!n.trim()) return toast('اكتب الرد', true);
+      return run(sb.rpc('warn_obj_reply', { p_id: w.id, p_text: n.trim() }), 'تم إرسال الرد');
+    }
     case 'discLetter': { const w = D.warns.find(x => String(x.id) === String(d.id)); if (w) showLetter(w, cOf(w.code)); return; }
     case 'discCancel': {
       const w = D.warns.find(x => String(x.id) === String(d.id)); if (!w) return;
@@ -240,7 +259,13 @@ const WT = {
   en: { suspended: '⛔ You are suspended from work from {a} to {b}. You cannot check in.', letter: '📄 View letter', susp: 'Suspension', ded: 'Salary deduction', days: 'days' },
   ur: { suspended: '⛔ آپ {a} سے {b} تک کام سے معطل ہیں۔ آپ حاضری نہیں لگا سکتے۔', letter: '📄 خط دیکھیں', susp: 'کام سے معطلی', ded: 'تنخواہ سے کٹوتی', days: 'دن' }
 };
+WT.ps = { suspended: '⛔ تاسو له {a} څخه تر {b} پورې له کار څخه ځنډول شوي یاست. حاضري نه شئ لګولای.', letter: '📄 لیک وګورئ', susp: 'له کار ځنډول', ded: 'له معاش کمول', days: 'ورځې' };
+Object.assign(WT.ar, { read: '📄 اقرأ الخطاب واستلمه', ackT: 'إقرار استلام', ackTxt: 'أقر بأنني استلمت هذا الإشعار واطلعت عليه.', ackNote: 'الاستلام لا يعني موافقتك. إذا عندك اعتراض، لك حق التظلم خلال 30 يوماً من هنا.', ackBtn: '✍ استلمت — صوّر وجهك', ackOk: 'تم تسجيل استلامك', acked: '✓ استلمت في {t}', obj: '✋ تظلّم', objT: 'التظلم من الجزاء', objPh: 'اكتب سبب اعتراضك…', objSent: 'تم إرسال تظلمك للإدارة', objMine: 'تظلمك', reply: 'رد الإدارة', objWait: 'بانتظار رد الإدارة', objLeft: 'باقي {n} يوم للتظلم', net: 'لازم إنترنت', send: 'إرسال', upd: 'حدّث التطبيق — الإدارة لم تفعّل هذه الخدمة بعد' });
+Object.assign(WT.en, { read: '📄 Read the letter & confirm receipt', ackT: 'Confirm receipt', ackTxt: 'I confirm that I have received and read this notice.', ackNote: 'Confirming receipt does not mean you agree. If you object, you can file a grievance here within 30 days.', ackBtn: '✍ Received — take a selfie', ackOk: 'Receipt recorded', acked: '✓ Received on {t}', obj: '✋ File a grievance', objT: 'Grievance', objPh: 'Write why you object…', objSent: 'Your grievance was sent to management', objMine: 'Your grievance', reply: "Management's reply", objWait: 'Waiting for management reply', objLeft: '{n} days left to file a grievance', net: 'Internet required', send: 'Send', upd: 'Not available yet — management must update the system' });
+Object.assign(WT.ur, { read: '📄 خط پڑھیں اور وصولی کی تصدیق کریں', ackT: 'وصولی کی تصدیق', ackTxt: 'میں تصدیق کرتا ہوں کہ مجھے یہ نوٹس مل گیا ہے اور میں نے اسے پڑھ لیا ہے۔', ackNote: 'وصولی کا مطلب یہ نہیں کہ آپ متفق ہیں۔ اعتراض ہو تو 30 دن کے اندر یہیں سے شکایت کر سکتے ہیں۔', ackBtn: '✍ وصول ہو گیا — سیلفی لیں', ackOk: 'آپ کی وصولی درج ہو گئی', acked: '✓ {t} کو وصول کیا', obj: '✋ شکایت کریں', objT: 'سزا پر شکایت', objPh: 'اعتراض کی وجہ لکھیں…', objSent: 'آپ کی شکایت انتظامیہ کو بھیج دی گئی', objMine: 'آپ کی شکایت', reply: 'انتظامیہ کا جواب', objWait: 'انتظامیہ کے جواب کا انتظار', objLeft: 'شکایت کے لیے {n} دن باقی', net: 'انٹرنیٹ ضروری ہے', send: 'بھیجیں', upd: 'ابھی دستیاب نہیں' });
+Object.assign(WT.ps, { read: '📄 لیک ولولئ او ترلاسه کول تایید کړئ', ackT: 'د ترلاسه کولو تایید', ackTxt: 'زه تاییدوم چې دا خبرتیا مې ترلاسه کړه او لوستلې مې ده.', ackNote: 'ترلاسه کول دا معنا نه لري چې تاسو موافق یاست. که اعتراض لرئ، تر 30 ورځو پورې له همدې ځایه شکایت کولای شئ.', ackBtn: '✍ ترلاسه شو — سیلفي واخلئ', ackOk: 'ستاسو ترلاسه کول ثبت شول', acked: '✓ په {t} ترلاسه شو', obj: '✋ شکایت وکړئ', objT: 'په سزا شکایت', objPh: 'د اعتراض لامل ولیکئ…', objSent: 'ستاسو شکایت مدیریت ته ولېږل شو', objMine: 'ستاسو شکایت', reply: 'د مدیریت ځواب', objWait: 'د مدیریت ځواب ته انتظار', objLeft: 'د شکایت لپاره {n} ورځې پاتې', net: 'انټرنیټ اړین دی', send: 'ولېږئ', upd: 'لا شتون نه لري' });
 const wt = () => WT[S.lang] || WT.ar;
+const objDaysLeft = w => w.ack_at ? Math.ceil((new Date(w.ack_at).getTime() + 30 * 864e5 - Date.now()) / 864e5) : 30;
 const wLvl = l => S.lang === 'ps' && window.WL_PS ? WL_PS[l] : S.lang === 'ur' ? WL_UR[l] : S.lang === 'en' ? WL_EN[l] : LVL_AR[l];
 const kindI = () => S.lang === 'ps' ? 3 : S.lang === 'ur' ? 1 : S.lang === 'en' ? 2 : 0;
 
@@ -253,7 +278,9 @@ wInboxField = function () {
       ${w.kind ? `<p><b>${esc(dkName(w.kind, kindI()))}</b></p>` : ''}<p>${esc(w.details || w.reason || '')}</p>
       ${sd ? `<p class="red">⛔ ${esc(X.susp)}: ${sd} ${esc(X.days)} (${w.suspend_from} → ${w.suspend_to})</p>` : ''}
       ${+w.amount ? `<p class="red">${esc(X.ded)}: −${money(w.amount)} ${esc(T.sar)}</p>` : ''}
-      <div class="row3"><button class="ghost xs" data-act="discLetter" data-id="${w.id}">${esc(X.letter)}</button>${acked ? '<small class="mut">✓</small>' : `<button class="btn xs" data-act="warnAck" data-id="${w.id}">${esc(T.ack)}</button>`}</div></div>`;
+      ${acked ? `<div class="row3"><button class="ghost xs" data-act="discLetter" data-id="${w.id}">${esc(X.letter)}</button><small class="mut">${esc(X.acked.replace('{t}', w.ack_at ? fDT(w.ack_at) : '⏳'))}</small></div>
+        ${w.obj_at ? `<p class="sm"><b>${esc(X.objMine)}:</b> ${esc(w.obj_text || '')}<br>${w.obj_reply ? `<b>${esc(X.reply)}:</b> ${esc(w.obj_reply)}` : `<span class="mut">⏳ ${esc(X.objWait)}</span>`}</p>` : ''}`
+      : `<button class="btn wide" data-act="discLetter" data-id="${w.id}">${esc(X.read)}</button>`}</div>`;
   }).join('')}</section>`;
 };
 const _wHomeDisc = wHomeField;
@@ -266,3 +293,46 @@ wActField = async function (act, d) {
   if (act === 'discLetter') { const w = (W.warns || []).find(x => String(x.id) === String(d.id)); if (w) showLetter(w, S.me); return; }
   return _wActDisc(act, d);
 };
+
+/* ---------- العامل: استلام الإنذار إلكترونياً + التظلم ---------- */
+function wAckPanel(el, w) {
+  const X = wt(), box = document.createElement('div'); box.className = 'ackpanel'; box.dir = t().dir;
+  const left = objDaysLeft(w);
+  if (!w.ack_at) box.innerHTML = `<h3>${esc(X.ackT)}</h3><p class="big2">${esc(X.ackTxt)}</p><p class="mut sm">${esc(X.ackNote)}</p><button class="btn green big wide" id="wka">${esc(X.ackBtn)}</button>`;
+  else box.innerHTML = `<p class="ok">${esc(X.acked.replace('{t}', fDT(w.ack_at)))}</p>
+    ${w.obj_at ? `<p><b>${esc(X.objMine)}:</b> ${esc(w.obj_text || '')}</p>${w.obj_reply ? `<p><b>${esc(X.reply)}:</b> ${esc(w.obj_reply)}</p>` : `<p class="mut">⏳ ${esc(X.objWait)}</p>`}`
+      : left > 0 && w.status !== 'cancelled' ? `<p class="mut sm">${esc(X.objLeft.replace('{n}', left))}</p><button class="ghost wide" id="wko">${esc(X.obj)}</button>` : ''}`;
+  el.querySelector('.ltool').after(box);
+  const a = box.querySelector('#wka'); if (a) a.onclick = () => wWarnAck(el, w, a);
+  const o = box.querySelector('#wko'); if (o) o.onclick = () => wWarnObj(el, w);
+}
+async function wWarnAck(el, w, btn) {
+  const X = wt();
+  if (!navigator.onLine) return toast(X.net, true);
+  el.close();
+  const selfie = await capture('selfie'); if (!selfie) return showLetter(w, S.me);
+  try {
+    const loc = await getLoc();
+    const path = await up(`${S.me.code}/warn/${w.id}-${Date.now()}-ack.${extOf(selfie)}`, selfie);
+    const r = await sb.rpc('warn_ack2', { p_id: w.id, p_selfie: path, p_lat: loc?.lat ?? null, p_lng: loc?.lng ?? null, p_ua: navigator.userAgent });
+    if (r.error) throw r.error;
+    Object.assign(w, { ack_at: new Date().toISOString(), ack_selfie: path, ack_lat: loc?.lat ?? null, ack_lng: loc?.lng ?? null });
+    toast(X.ackOk); wRender(); showLetter(w, S.me);
+  } catch (e) { showLetter(w, S.me); toast(/warn_ack2|function|schema/i.test(errMsg(e)) ? X.upd : errMsg(e), true); }
+}
+function wWarnObj(el, w) {
+  const X = wt(); el.close();
+  const s = sheet(`<h3>${esc(X.objT)}</h3><p class="mut sm">${esc(X.objLeft.replace('{n}', objDaysLeft(w)))}</p><textarea id="wot" rows="5" class="bigtext" placeholder="${esc(X.objPh)}"></textarea>
+    <div class="row2"><button class="ghost" id="woc">${esc(t().cancel)}</button><button class="btn" id="wos">${esc(X.send)}</button></div>`, t().dir);
+  let sent = false; const c0 = s.close; s.close = () => { c0(); if (!sent) showLetter(w, S.me); };
+  s.q('#woc').onclick = () => s.close();
+  s.q('#wos').onclick = async () => {
+    const v = s.q('#wot').value.trim(); if (!v) return;
+    if (!navigator.onLine) return toast(X.net, true);
+    s.q('#wos').disabled = true;
+    const r = await sb.rpc('warn_obj', { p_id: w.id, p_text: v });
+    if (r.error) { s.q('#wos').disabled = false; return toast(/warn_obj|function|schema/i.test(errMsg(r.error)) ? X.upd : errMsg(r.error), true); }
+    Object.assign(w, { obj_text: v, obj_at: new Date().toISOString() });
+    sent = true; s.close(); toast(X.objSent); wRender(); showLetter(w, S.me);
+  };
+}

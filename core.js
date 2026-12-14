@@ -205,7 +205,12 @@ async function runOp(op) {
   switch (op.t) {
     case 'in': r = await T('attendance').insert({ code: c, day: op.day, in_at: op.at, in_photo: f.photo, in_lat: op.lat, in_lng: op.lng, meter_in: op.meter, checklist: op.checklist || null }); if (r.error?.code === '23505') r.error = null; break;
     case 'out': r = await T('attendance').update({ out_at: op.at, out_photo: f.photo || null, out_lat: op.lat, out_lng: op.lng, meter_out: op.meter ?? null, out_reason: op.reason || null }).eq('code', c).eq('day', op.day); break;
-    case 'ot': r = await T('attendance').update({ ot_claim: op.v }).eq('code', c).eq('day', op.day); break;
+    case 'ot': {
+      const row = { ot_claim: op.v }; if (op.reason !== undefined) row.ot_reason = op.v ? op.reason || null : null;
+      r = await T('attendance').update(row).eq('code', c).eq('day', op.day);
+      if (r.error && 'ot_reason' in row && /ot_reason/.test(errMsg(r.error))) r = await T('attendance').update({ ot_claim: op.v }).eq('code', c).eq('day', op.day);
+      break;
+    }
     case 'stop': r = await T('stops').insert({ code: c, day: op.day, reason: op.reason, note: op.note || null, started_at: op.at, voice_path: f.voice || null, media_path: f.media || null }); break;
     case 'stopEnd': { let q = T('stops').update({ ended_at: op.at }).eq('code', c).is('ended_at', null); r = op.sid ? await q.eq('id', op.sid) : await q.eq('started_at', op.start); break; }
     case 'excuse': {
