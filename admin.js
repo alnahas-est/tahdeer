@@ -381,7 +381,7 @@ function aExc() {
     const reg = Math.min(d.h || 0, st().std_hours * H), hours = hNum(reg), rejAmt = e.kind === 'short' ? r2(hours * p.hourly) : 0;
     const opts = [['full', 'يوم كامل', p.daily], ['p75', '75%', r2(p.daily * .75)], ['half', 'نصف يوم', r2(p.daily / 2)]];
     return `<div class="card sm"><div class="sp"><b><button class="lnk" data-w="${e.code}">${esc(c.name)}</button> — ${e.day}</b>${excTag(e)}</div>
-      <small class="mut">${{ short: `يوم ناقص: ${hT(d.h || 0)} من ${st().std_hours} ساعات`, absent: 'غياب', sick: '🩺 مرض' }[e.kind]}</small>
+      <small class="mut">${{ short: `يوم ناقص: ${hT(d.h || 0)} من ${st().std_hours} ساعات`, absent: 'غياب', sick: '🩺 مرض' }[e.kind] || ''}</small>
       ${e.text ? `<p class="bigtext2">${esc(e.text)}</p>` : ''}${e.voice_path ? `<audio controls preload="none" data-path="${esc(e.voice_path)}"></audio>` : ''}
       ${e.kind === 'sick' ? (e.report_path ? `<div>التقرير الطبي: ${thumb(e.report_path)}</div>` : '<p class="red">🩺 التقرير الطبي لم يُرفق بعد</p>') : ''}
       ${e.note ? `<p class="note">ملاحظة القرار: ${esc(e.note)}</p>` : ''}${e.forgiven_at ? `<p class="note">🤝 مسامحة بعد الرفض (${rDate(e.forgiven_at)}): ${esc(e.forgive_note || '')}</p>` : ''}${e.proof_path ? thumb(e.proof_path) : ''}
@@ -483,7 +483,7 @@ function aMsgs() {
 /* ---------- المشاريع والشفتات والأوفر تايم المعتمد ---------- */
 function aProj() {
   const D = D_();
-  return `<h2>المشاريع</h2>${D.projects.map(p => `<section class="card"><div class="sp"><b>${esc(p.name)}</b><small class="mut">${p.client_name ? esc(p.client_name) + (p.client_cr ? ' · س.ت ' + esc(p.client_cr) : '') + ' · ' : ''}نطاق ${p.radius_m} م${p.lat == null ? ' · <span class="red">بدون موقع</span>' : ''}</small></div>
+  return `<h2>المشاريع</h2>${D.projects.map(p => `<section class="card"><div class="sp"><b>${esc(p.name)}</b><small class="mut">${p.client_name ? esc(p.client_name) + (p.client_cr ? ' · س.ت ' + esc(p.client_cr) : '') + ' · ' : ''}نطاق ${p.radius_m ?? 300} م${p.lat == null ? ' · <span class="red">بدون موقع</span>' : ''}</small></div>
     <div class="acts"><button class="ghost xs" data-a="projLoc" data-id="${p.id}">📍 موقعي الحالي هو موقع المشروع</button><button class="ghost xs" data-a="projEdit" data-id="${p.id}">تعديل</button></div>
     <h3>الشفتات</h3>${D.shifts.filter(s => s.project_id === p.id).map(s => `<div class="li"><span>${s.kind === 'night' ? '🌙' : '☀'} <b>${esc(s.name)}</b> ${t5(s.start_t)}–${t5(s.end_t)} · آخر تسجيل ${t5(s.last_in)}${s.break_from ? ` · استراحة ${t5(s.break_from)}–${t5(s.break_to)}` : ''}</span><button class="ghost xs" data-a="shiftEdit" data-id="${s.id}">تعديل</button></div>`).join('') || '<p class="mut sm">يستخدم الشفت الافتراضي من الإعدادات</p>'}
     <button class="ghost xs" data-a="shiftEdit" data-p="${p.id}">+ إضافة شفت</button>
