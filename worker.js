@@ -268,7 +268,7 @@ function wHome(v, sh, eq) {
   else if (!a) {
     const okWin = inWindow(sh) || me.late_ok_day === ds;
     if (eq && eq.status === 'broken' && !(me.temp_day === ds)) html += `<div class="bar bad">🔧 ${esc(T.truckBroken)}</div>`;
-    else if (!eq) html += `<div class="bar warn">${esc(T.noTruck)}</div>`;
+    else if (!eq && !me.is_tech) html += `<div class="bar warn">${esc(T.noTruck)}</div>`;
     if (exToday) html += `<section class="card state done"><div class="pill">${exToday.kind === 'sick' ? '🩺' : '✕'} ${esc(T.absT)}</div><p>${esc(exToday.text || '')}</p>${exStatus(exToday)}</section>`;
     else if (okWin) html += `<section class="hero2"><button class="ring" data-act="in">${ICON.cam}<span>${esc(T.checkIn)}</span></button><p class="mut">${esc(T.tapIn)}</p></section>`;
     else html += `<section class="card state done"><div class="pill">🔒 ${esc(T.closed)}</div><p>${esc(T.opensAt.replace('{a}', fTT(openAt(sh), lg)).replace('{b}', fTT(sh.last_in, lg)))}</p><p class="mut sm">${esc(T.viewOnly)}</p></section>`;
