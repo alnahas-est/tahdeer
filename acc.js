@@ -54,7 +54,7 @@ async function accBoot() {
     await sb.auth.signOut();
     return accLogin(error ? errMsg(error) : !me ? 'هذا الحساب غير مسجل في الإدارة' : me.active === false ? 'حسابك موقوف' : 'الحسابات للرئيس والشريك والمحاسب والمدير التنفيذي فقط');
   }
-  S.me = me; S.kind = 'staff';
+  S.me = me; S.kind = 'staff'; staffPing(true);
   await accLoad();
   go(location.hash.slice(2) || 'home', true);
 }

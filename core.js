@@ -497,3 +497,14 @@ const ICON = {
   doc: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 2h8l6 6v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2m7 1.5V9h5.5zM8 13v2h8v-2zm0 4v2h5v-2z"/></svg>',
   truck: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 5h11v9h1.5l2-4H21v6h-1a2.5 2.5 0 0 1-5 0H9a2.5 2.5 0 0 1-5 0H3zm3.5 10a1 1 0 1 0 0 2 1 1 0 0 0 0-2m11 0a1 1 0 1 0 0 2 1 1 0 0 0 0-2"/></svg>'
 };
+
+/* تسجيل إن الشخص فاتح لوحة الإدارة أو المحاسبة: عند الفتح وكل ٥ دقائق وهو فاتحها */
+let _pingAt = 0;
+function staffPing(force) {
+  if (S.kind !== 'staff' || !navigator.onLine || document.visibilityState !== 'visible') return;
+  if (!force && Date.now() - _pingAt < 5 * 6e4) return;
+  _pingAt = Date.now();
+  sb.rpc('staff_ping', { p_ua: navigator.userAgent }).then(() => {}, () => {});
+}
+setInterval(() => staffPing(), 6e4);
+document.addEventListener('visibilitychange', () => staffPing());

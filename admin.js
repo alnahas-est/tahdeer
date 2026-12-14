@@ -42,7 +42,7 @@ function adminLogin(err, mode = 'in') {
 async function aStart() {
   const { data, error } = await sb.from('staff').select('*').eq('id', S.session.user.id).maybeSingle();
   if (!data || data.active === false) { await sb.auth.signOut(); S.session = null; return adminLogin(error ? 'خطأ في قاعدة البيانات: ' + errMsg(error) : data ? 'حسابك موقوف' : 'هذا الحساب غير مسجل في الإدارة'); }
-  S.me = data; A.ym = rYM(); A.day = rDate(); A.wend = rDate();
+  S.me = data; staffPing(true); A.ym = rYM(); A.day = rDate(); A.wend = rDate();
   if (role() === 'accountant') A.tab = 'slips';
   if (role() === 'exec') A.tab = 'xw';
   await aLoad(); aRender();
@@ -130,8 +130,8 @@ function aRender(silent) {
   document.documentElement.dir = 'rtl'; document.documentElement.lang = 'ar';
   const al = alerts();
   const pendExc = D_().excuses.filter(e => e.decision === 'pending').length;
-  const all = [['today', 'الرئيسية'], ['alerts', 'التنبيهات', al.length], ['workers', 'العمال'], ['field', 'الميدان', fieldBadge()], ['trucks', 'المعدات'], ['exc', 'الأعذار', pendExc], ['slips', 'التماشيط'], ['pay', 'الرواتب والسندات'], ['org', 'أرشيف المؤسسة'], ['reports', 'التقارير'], ['archive', 'الأرشيف'], ['msgs', 'الرسائل والسلف'], ['proj', 'المشاريع والشفتات'], ['set', 'الإعدادات'], ['audit', 'سجل التعديلات'], ['owner', 'مدد (خاص)']];
-  const allow = { owner: all.map(x => x[0]), exec: all.map(x => x[0]).filter(x => x !== 'owner'), supervisor: ['today', 'alerts', 'trucks', 'workers', 'exc', 'field', 'archive', 'reports', 'msgs'], accountant: ['today', 'slips', 'pay', 'org', 'reports', 'exc', 'field', 'archive', 'msgs'] }[role()] || ['today'];
+  const all = [['today', 'الرئيسية'], ['alerts', 'التنبيهات', al.length], ['workers', 'العمال'], ['field', 'الميدان', fieldBadge()], ['trucks', 'المعدات'], ['exc', 'الأعذار', pendExc], ['slips', 'التماشيط'], ['pay', 'الرواتب والسندات'], ['org', 'أرشيف المؤسسة'], ['reports', 'التقارير'], ['archive', 'الأرشيف'], ['msgs', 'الرسائل والسلف'], ['proj', 'المشاريع والشفتات'], ['set', 'الإعدادات'], ['audit', 'سجل التعديلات'], ['staffmon', 'متابعة الإدارة'], ['owner', 'مدد (خاص)']];
+  const allow = { owner: all.map(x => x[0]), exec: all.map(x => x[0]).filter(x => x !== 'owner' && x !== 'staffmon'), supervisor: ['today', 'alerts', 'trucks', 'workers', 'exc', 'field', 'archive', 'reports', 'msgs'], accountant: ['today', 'slips', 'pay', 'org', 'reports', 'exc', 'field', 'archive', 'msgs'] }[role()] || ['today'];
   const tabs = all.filter(x => allow.includes(x[0]));
   if (A.tab !== 'more' && !allow.includes(A.tab)) A.tab = allow[0];
   const primK = (role() === 'accountant' ? ['today', 'slips', 'exc', 'field'] : ['today', 'alerts', 'workers', 'field']).filter(k => allow.includes(k));
@@ -139,7 +139,7 @@ function aRender(silent) {
   const restBadge = rest.reduce((n, x) => n + (x[2] || 0), 0);
   const cur = tabs.find(x => x[0] === A.tab);
   const sub = A.view || A.slip;
-  const body = A.view ? aManage(A.view) : A.slip ? aSlip(A.slip) : A.tab === 'more' ? aMore(rest) : ({ today: aToday, alerts: () => aAlerts(al), trucks: aTrucks, workers: aWorkers, exc: aExc, slips: aSlips, reports: () => aReports() + aReportsField(), field: aField, archive: aArchive, pay: aPay, org: aOrg, msgs: aMsgs, proj: aProj, set: aSet, audit: aAudit, owner: aOwner }[A.tab])();
+  const body = A.view ? aManage(A.view) : A.slip ? aSlip(A.slip) : A.tab === 'more' ? aMore(rest) : ({ today: aToday, alerts: () => aAlerts(al), trucks: aTrucks, workers: aWorkers, exc: aExc, slips: aSlips, reports: () => aReports() + aReportsField(), field: aField, archive: aArchive, pay: aPay, org: aOrg, msgs: aMsgs, proj: aProj, set: aSet, audit: aAudit, staffmon: aStaffMon, owner: aOwner }[A.tab])();
   const y = window.scrollY;
   const moreOn = A.tab === 'more' || !primK.includes(A.tab);
   app().innerHTML = `<div class="adm">${brandStripe()}
@@ -153,7 +153,7 @@ function aRender(silent) {
   $('#rf').onclick = async () => { await aLoad(); aRender(true); toast('تم التحديث'); };
   app().querySelectorAll('[data-back]').forEach(b => b.onclick = () => history.back());
   const lo = $('#lo'); if (lo) lo.onclick = logout;
-  app().querySelectorAll('[data-t]').forEach(b => b.onclick = () => { A.tab = b.dataset.t; A.view = null; A.slip = null; aRender(); window.scrollTo(0, 0); });
+  app().querySelectorAll('[data-t]').forEach(b => b.onclick = () => { A.tab = b.dataset.t; A.smUid = null; A.view = null; A.slip = null; aRender(); window.scrollTo(0, 0); });
   app().querySelectorAll('[data-w]').forEach(b => b.onclick = () => { A.view = b.dataset.w; A.slip = null; A.sec = 'data'; aRender(); window.scrollTo(0, 0); });
   app().querySelectorAll('[data-s]').forEach(b => b.onclick = () => { A.slip = b.dataset.s; A.view = null; aRender(); window.scrollTo(0, 0); });
   app().querySelectorAll('img[data-zoom]').forEach(b => b.onclick = () => { const s = sheet(`<img class="zoom" src="${b.src}" alt=""><button class="btn" style="width:100%" data-cancel>إغلاق</button>`, 'rtl'); s.q('button').onclick = s.close; });
