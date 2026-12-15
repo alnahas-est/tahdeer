@@ -288,7 +288,7 @@ function aWorkers() {
 
 function aManage(code) {
   const D = D_(), c = D.codes.find(x => x.code === code); if (!c) { A.view = null; return aToday(); }
-  const secs = [['data', 'البيانات والوثائق'], ['assign', 'المشروع والمعدة'], ['leaves', 'الإجازات'], ['code', 'الكود والجهاز'], ['month', 'دوام الشهر'], ['file', 'الملف الكامل'], ['field', 'العهد والإنذارات'], ['stop', 'الإيقاف / العودة']];
+  const secs = [['data', 'البيانات والوثائق'], ['assign', 'المشروع والمعدة'], ['leaves', 'الإجازات'], ['code', 'الكود والجهاز'], ['month', 'دوام الشهر'], ['file', 'الملف الكامل'], ['field', 'العهد والإنذارات'], ['stop', 'إنهاء العمل والمخالصة']];
   const docs = D.docs.filter(d => d.code === code);
   const firstPh = D.att.filter(a => a.code === code && a.in_photo).sort((a, b) => a.day < b.day ? -1 : 1)[0];
   let body = '';
@@ -354,8 +354,8 @@ function aManage(code) {
   } else if (A.sec === 'field') { body = aWorkerField(c);
   } else if (A.sec === 'stop') {
     body = isMgr() ? `<section class="card">${c.stop_date ? `<p>موقوف عن العمل من <b>${c.stop_date}</b> — ${esc(c.stop_reason || '')}</p>
-      <form data-f="reinstate" data-c="${code}" class="send wrap"><label>تاريخ المباشرة الجديدة<input type="date" name="d" value="${rDate()}" required></label><button class="btn green">إعادة للعمل</button></form>`
-      : `<form data-f="stopWork" data-c="${code}" class="frm"><label>آخر يوم عمل<input type="date" name="d" value="${rDate()}" required></label><label>السبب<input name="r" required></label><button class="btn red">إيقاف عن العمل</button></form><p class="hint">الإيقاف يقفل الكود ويخلي المعدة شاغرة، والأرشيف يبقى.</p>`}</section>` : '<p class="mut">للرئيس والمدير التنفيذي فقط</p>';
+      <form data-f="reinstate" data-c="${code}" class="send wrap"><label>تاريخ المباشرة الجديدة<input type="date" name="d" value="${rDate()}" required></label><button class="btn green">إعادة للعمل</button></form>${finalBox(c)}`
+      : `<form data-f="stopWork" data-c="${code}" class="frm"><label>آخر يوم عمل<input type="date" name="d" value="${rDate()}" required></label><label>السبب<input name="r" required></label><button class="btn red">إيقاف عن العمل</button></form><p class="hint">الإيقاف يقفل الكود ويخلي المعدة شاغرة، والأرشيف يبقى. بعد الإيقاف يطلع لك زر «تصفية آخر راتب» عشان ترسل للعامل المخالصة يوقّع عليها.</p>`}</section>` : '<p class="mut">للرئيس والمدير التنفيذي فقط</p>';
   }
   return `<button class="ghost sm" data-a="back">→ رجوع</button>
     <section class="card prof">${thumb(firstPh?.in_photo, 'av')}<div><h2>${esc(c.name || 'غير معيّن')}</h2><small class="mut" dir="ltr">#${c.code}</small>

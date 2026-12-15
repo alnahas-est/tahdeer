@@ -62,6 +62,7 @@ async function wStart() {
     const k = JSON.parse(localStorage.getItem('tz-me') || 'null');
     if (k) { S.me = k.me; S.st = k.st; Object.assign(W, JSON.parse(localStorage.getItem('tz-wcache') || '{}')); await qLoad(); return wRoute(); }
   }
+  if (c.data?.status === 'locked') return wFinal(c.data, s.data);
   if (!c.data || c.data.status !== 'active') { await sb.auth.signOut(); S.session = null; return workerLogin(t().locked); }
   S.me = c.data; S.st = s.data;
   if (S.me.lang && !localStorage.getItem('tz-lang')) S.lang = S.me.lang;
@@ -99,6 +100,7 @@ async function wRefresh(first) {
     ]);
     const bad = rs.find(r => r.error); if (bad) throw bad.error;
     if (rs[0].data) S.me = rs[0].data;
+    if (S.me.status === 'locked') return wFinal(S.me);
     if (S.me.status !== 'active') { await sb.auth.signOut(); S.session = null; return workerLogin(t().locked); }
     [, W.att, W.stops, W.excuses, W.leaves, W.msgs, W.advs, W.docs, W.shifts, W.wins, W.eqs] = rs.map(r => r.data || []);
     wRcptLoad();
