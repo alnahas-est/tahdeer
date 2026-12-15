@@ -161,7 +161,8 @@ function aRender(silent) {
   app().querySelectorAll('[data-a]').forEach(b => b.onclick = e => busy(b, () => aAct(b.dataset.a, b.dataset, b, e)));
   app().querySelectorAll('form[data-f]').forEach(f => f.onsubmit = e => { e.preventDefault(); const sb2 = f.querySelector('.btn:not([type=button])') || f; busy(sb2, () => aAct(f.dataset.f, f.dataset, f, e)); });
   app().querySelectorAll('[data-ch]').forEach(i => i.onchange = async () => { A[i.dataset.ch] = i.value; if (['ym', 'day', 'wend'].includes(i.dataset.ch)) await aLoad(); aRender(true); });
-  signMedia(app());
+  app().querySelectorAll('[data-go]').forEach(b => b.onclick = () => aGo(b.dataset.go));
+  signMedia(app()); aFlash();
 }
 function aMore(rest) {
   return `<div class="tiles">${rest.map(([k, l, n]) => `<button data-t="${k}" class="tile">${aic(k)}<span>${l}</span>${n ? `<b class="dot">${n}</b>` : ''}</button>`).join('')}</div>
@@ -190,7 +191,8 @@ function aToday() {
     const far = a && a.in_dist != null && p && a.in_dist > (p.radius_m || 300);
     const lateMin = a?.in_at ? Math.round((new Date(a.in_at) - at(ds, sh.start)) / 6e4) : 0;
     const ended = a && !a.out_at && Date.now() > +shiftEnd(ds, sh) + 2 * H;
-    return `<div class="wcard k-${k}">
+    const bad = a?.checklist ? Object.entries(a.checklist).filter(x => x[1] === 'bad').map(x => L.ar.ci[x[0]] || x[0]) : [];
+    return `<div class="wcard k-${k}" data-hl="w-${c.code}">
       <div class="wtop"><div class="ph2">${thumb(a?.in_photo)}${a?.out_photo ? thumb(a.out_photo) : ''}</div>
         <div class="grow"><button class="lnk" data-w="${c.code}">${esc(c.name || c.code)}</button>
           <small class="mut">${esc(a?.equipment_id || c.equipment_id || 'بدون معدة')} · ${esc(p?.name || '—')} · ${esc(sh.name)} ${fTT(sh.start)}</small>
@@ -199,12 +201,13 @@ function aToday() {
           ${a ? `<small>${a.in_dist != null ? `📍 <span class="${far ? 'red b' : ''}">${a.in_dist} م${far ? ' — خارج نطاق المشروع' : ''}</span>` : '<span class="red">📍 بدون موقع</span>'}</small>` : ''}
         </div><div class="end">${stt}</div></div>
       ${stops.map(s => `<div class="sline">⛔ ${esc(L.ar.r[s.reason] || s.reason)} ${fT(s.started_at)}–${s.ended_at ? fT(s.ended_at) : '…'} ${s.note ? '· ' + esc(s.note) : ''} ${s.media_path ? thumb(s.media_path, 'th sm') : ''} ${s.voice_path ? `<audio controls preload="none" data-path="${esc(s.voice_path)}"></audio>` : ''}</div>`).join('')}
+      ${bad.length ? `<div class="sline"><b class="red">🔍 فحص المعدة ${esc(a.equipment_id || '')} — فيه مشكلة في: ${esc(bad.join('، '))}</b> <button class="ghost xs" data-a="jobFromChk" data-c="${c.code}" data-e="${esc(a.equipment_id || '')}" data-n="${esc(bad.join('، '))}">🔧 أرسل للبنشري</button></div>` : ''}
       ${ex ? `<div class="sline">📝 ${esc(ex.text || '')} ${ex.voice_path ? `<audio controls preload="none" data-path="${esc(ex.voice_path)}"></audio>` : ''} ${excTag(ex)}</div>` : ''}
-      ${a?.ot_claim ? `<div class="sline">🌙 العامل سجل أوفر تايم${a.ot_reason ? ` — <b>السبب:</b> ${esc(a.ot_reason)}` : ''} ${a.ot_status === 'approved' ? '<span class="tag green">معتمد</span>' : a.ot_status === 'rejected' ? '<span class="tag red">مرفوض</span>' : otWindowFor(D.wins, a.project_id, ds) ? '<span class="tag green">ضمن الأوفر تايم المعتمد</span>' : isMgr() ? `<button class="btn green xs" data-a="ot" data-id="${a.id}" data-v="approved">اعتماد</button> <button class="btn red xs" data-a="ot" data-id="${a.id}" data-v="rejected">رفض</button>` : '<span class="tag amber">بانتظار الاعتماد</span>'}</div>` : ''}
+      ${a?.ot_claim ? `<div class="sline">🌙 العامل سجل أوفر تايم${a.ot_reason ? ` — <b>السبب:</b> ${esc(a.ot_reason)}` : ''} ${a.ot_status === 'approved' ? `<span class="tag green">معتمد</span>${isMgr() ? `<button class="ghost xs" data-a="undo" data-k="ot" data-id="${a.id}">↺ تراجع</button>` : ''}` : a.ot_status === 'rejected' ? `<span class="tag red">مرفوض</span>${isMgr() ? `<button class="ghost xs" data-a="undo" data-k="ot" data-id="${a.id}">↺ تراجع</button>` : ''}` : otWindowFor(D.wins, a.project_id, ds) ? '<span class="tag green">ضمن الأوفر تايم المعتمد</span>' : isMgr() ? `<button class="btn green xs" data-a="ot" data-id="${a.id}" data-v="approved">اعتماد</button> <button class="btn red xs" data-a="ot" data-id="${a.id}" data-v="rejected">رفض</button>` : '<span class="tag amber">بانتظار الاعتماد</span>'}</div>` : ''}
       <div class="acts">
-        ${a?.in_photo && a.photo_ok == null ? `<button class="ghost xs" data-a="photo" data-id="${a.id}" data-v="1">✓ الصورة مطابقة</button><button class="ghost xs red" data-a="photo" data-id="${a.id}" data-v="0">✗ غير مطابقة</button>` : a?.photo_ok === false ? '<span class="tag red">صورة مرفوضة</span>' : ''}
+        ${a?.in_photo && a.photo_ok == null ? `<button class="ghost xs" data-a="photo" data-id="${a.id}" data-v="1">✓ الصورة مطابقة</button><button class="ghost xs red" data-a="photo" data-id="${a.id}" data-v="0">✗ غير مطابقة</button>` : a?.photo_ok != null ? `<span class="tag ${a.photo_ok ? 'green' : 'red'}">${a.photo_ok ? '✓ الصورة مطابقة' : 'صورة مرفوضة'}</span><button class="ghost xs" data-a="undo" data-k="photo" data-id="${a.id}">↺ تراجع</button>` : a?.photo_ok === false ? '<span class="tag red">صورة مرفوضة</span>' : ''}
         ${ended ? `<button class="ghost xs" data-a="closeShift" data-id="${a.id}" data-c="${c.code}" data-d="${ds}">⏹ إغلاق حسب الجدول</button>` : ''}
-        ${!a && !lv && ds === rDate() ? (c.late_ok_day === ds ? '<span class="tag green">مسموح له بالتأخير اليوم</span>' : `<button class="ghost xs" data-a="lateOk" data-c="${c.code}">⏰ السماح بالتسجيل المتأخر اليوم</button>`) : ''}
+        ${!a && !lv && ds === rDate() ? (c.late_ok_day === ds ? `<span class="tag green">مسموح له بالتأخير اليوم</span><button class="ghost xs" data-a="undo" data-k="late" data-c="${c.code}">↺ تراجع</button>` : `<button class="ghost xs" data-a="lateOk" data-c="${c.code}">⏰ السماح بالتسجيل المتأخر اليوم</button>`) : ''}
       </div></div>`;
   }).join('');
   return `<div class="sp"><h2>الحضور</h2><div class="hr"><input type="date" data-ch="day" value="${A.day}" class="auto">${projSel()}</div></div>
@@ -220,36 +223,78 @@ function alerts() {
   activeCodes().forEach(c => {
     const sh = shiftOf(c, D.shifts), sday = sh.kind === 'night' && rHour() < 12 ? addDays(ds, -1) : ds, a = attOf(c.code, sday);
     const lv = leaveOn(D.leaves.filter(l => l.code === c.code), sday);
-    if (!lv && !a && !isFri(sday) && Date.now() > +at(sday, sh.start) + s.late_grace * 6e4 && !D.excuses.some(e => e.code === c.code && e.day === sday)) out.push(['late', `${c.name} لم يسجل بداية الدوام (متأخر أكثر من ${s.late_grace} دقيقة)`, c.code]);
-    D.att.filter(x => x.code === c.code && x.day >= addDays(rDate(), -2) && /خارج وقت التسجيل/.test(x.note || '')).forEach(x => out.push(['late', `${c.name}: ${x.note} (${x.day})`, c.code]));
-    D.att.filter(x => x.code === c.code && x.in_at && !x.out_at && Date.now() > +shiftEnd(x.day, shiftOf(c, D.shifts)) + 2 * H).forEach(x => out.push(['forgot', `${c.name}: دوام منسي يوم ${x.day} (لم يسجل النهاية)`, c.code]));
+    if (!lv && !a && !isFri(sday) && Date.now() > +at(sday, sh.start) + s.late_grace * 6e4 && !D.excuses.some(e => e.code === c.code && e.day === sday)) out.push(['late', `${c.name} لم يسجل بداية الدوام (متأخر أكثر من ${s.late_grace} دقيقة)`, c.code, `day|${c.code}|${sday}`]);
+    D.att.filter(x => x.code === c.code && x.day >= addDays(rDate(), -2) && /خارج وقت التسجيل/.test(x.note || '')).forEach(x => out.push(['late', `${c.name}: ${x.note} (${x.day})`, c.code, `day|${c.code}|${x.day}`]));
+    D.att.filter(x => x.code === c.code && x.in_at && !x.out_at && Date.now() > +shiftEnd(x.day, shiftOf(c, D.shifts)) + 2 * H).forEach(x => out.push(['forgot', `${c.name}: دوام منسي يوم ${x.day} (لم يسجل النهاية)`, c.code, `day|${c.code}|${x.day}`]));
     const p = D.projects.find(p => p.id === a?.project_id);
-    if (a && a.in_dist != null && p && a.in_dist > (p.radius_m || 300)) out.push(['far', `${c.name} سجل خارج نطاق المشروع (${a.in_dist} م)`, c.code]);
-    if (!c.name_en) out.push(['doc', `${c.name}: الاسم بالإنجليزي غير مسجل (التمشيط يطلع بالعربي)`, c.code]);
-    if (a && a.in_at && a.in_lat == null) out.push(['far', `${c.name} سجل الحضور بدون موقع (الـGPS مقفل أو ما سمح للتطبيق)`, c.code]);
-    [['iqama_exp', 'الإقامة'], ['license_exp', 'الرخصة']].forEach(([k, l]) => { if (c[k] && daysTo(c[k]) <= 30) out.push(['doc', `${l} — ${c.name}: ${daysTo(c[k]) < 0 ? 'منتهية' : 'تنتهي خلال ' + daysTo(c[k]) + ' يوم'}`, c.code]); });
-    if (c.sponsored && c.start_date) { const yrs = Math.floor(daysTo(c.start_date) / -365); if (yrs >= 1 && !D.leaves.some(l => l.code === c.code && l.kind === 'annual' && l.from_day >= addDays(c.start_date, yrs * 365 - 30))) { const due = addDays(c.start_date, yrs * 365); if (daysTo(due) <= 0 && daysTo(due) > -60) out.push(['leave', `${c.name}: استحق إجازة سنوية (${due})`, c.code]); } }
+    if (a && a.in_dist != null && p && a.in_dist > (p.radius_m || 300)) out.push(['far', `${c.name} سجل خارج نطاق المشروع (${a.in_dist} م)`, c.code, `day|${c.code}|${a.day}`]);
+    if (!c.name_en) out.push(['doc', `${c.name}: الاسم بالإنجليزي غير مسجل (التمشيط يطلع بالعربي)`, c.code, `w|${c.code}|data`]);
+    if (a && a.in_at && a.in_lat == null) out.push(['far', `${c.name} سجل الحضور بدون موقع (الـGPS مقفل أو ما سمح للتطبيق)`, c.code, `day|${c.code}|${a.day}`]);
+    [['iqama_exp', 'الإقامة'], ['license_exp', 'الرخصة'], ['driver_card_exp', 'بطاقة السائق']].forEach(([k, l]) => { const t_ = expTier(c[k]); if (t_) out.push(['doc', `${l} — ${c.name}: ${t_}`, c.code, `w|${c.code}|data|docs`]); });
+    if (c.sponsored && c.start_date) { const yrs = Math.floor(daysTo(c.start_date) / -365); if (yrs >= 1 && !D.leaves.some(l => l.code === c.code && l.kind === 'annual' && l.from_day >= addDays(c.start_date, yrs * 365 - 30))) { const due = addDays(c.start_date, yrs * 365); if (daysTo(due) <= 0 && daysTo(due) > -60) out.push(['leave', `${c.name}: استحق إجازة سنوية (${due})`, c.code, `w|${c.code}|leaves`]); } }
   });
-  D.equipment.forEach(e => [['istimara_exp', 'الاستمارة'], ['insurance_exp', 'التأمين'], ['inspection_exp', 'الفحص الدوري'], ['opcard_exp', 'كرت التشغيل']].forEach(([k, l]) => { if (e[k] && daysTo(e[k]) <= 30) out.push(['doc', `${l} — ${e.id}: ${daysTo(e[k]) < 0 ? 'منتهي' : 'ينتهي خلال ' + daysTo(e[k]) + ' يوم'}`]); }));
-  D.excuses.filter(e => e.decision === 'pending').forEach(e => out.push(['exc', `عذر ${cName(e.code)} يوم ${e.day} بانتظار القرار`, e.code]));
-  D.excuses.filter(e => e.kind === 'sick' && !e.report_path).forEach(e => out.push(['med', `${cName(e.code)}: تقرير طبي ناقص (${e.day})`, e.code]));
-  D.att.filter(a => a.ot_claim && !a.ot_status && !otWindowFor(D.wins, a.project_id, a.day)).forEach(a => out.push(['ot', `${cName(a.code)}: أوفر تايم بدون اعتماد (${a.day})${a.ot_reason ? ' — ' + a.ot_reason : ''}`, a.code]));
-  (D.warns || []).filter(w => w.obj_at && !w.obj_reply && w.status !== 'cancelled').forEach(w => out.push(['exc', `${cName(w.code)}: تظلّم من جزاء ${w.day} بانتظار ردكم`, w.code]));
+  D.equipment.forEach(e => [['istimara_exp', 'الاستمارة'], ['insurance_exp', 'التأمين'], ['inspection_exp', 'الفحص الدوري'], ['opcard_exp', 'كرت التشغيل (بطاقة التشغيل)']].forEach(([k, l]) => { const t_ = expTier(e[k]); if (t_) out.push(['doc', `${l} — ${e.id}: ${t_}`, null, `eq|${e.id}`]); }));
+  D.excuses.filter(e => e.decision === 'pending').forEach(e => out.push(['exc', `عذر ${cName(e.code)} يوم ${e.day} بانتظار القرار`, e.code, `exc|${e.id}`]));
+  D.excuses.filter(e => e.kind === 'sick' && !e.report_path).forEach(e => out.push(['med', `${cName(e.code)}: تقرير طبي ناقص (${e.day})`, e.code, `exc|${e.id}`]));
+  D.att.filter(a => a.ot_claim && !a.ot_status && !otWindowFor(D.wins, a.project_id, a.day)).forEach(a => out.push(['ot', `${cName(a.code)}: أوفر تايم بدون اعتماد (${a.day})${a.ot_reason ? ' — ' + a.ot_reason : ''}`, a.code, `day|${a.code}|${a.day}`]));
+  (D.warns || []).filter(w => w.obj_at && !w.obj_reply && w.status !== 'cancelled').forEach(w => out.push(['exc', `${cName(w.code)}: تظلّم من جزاء ${w.day} بانتظار ردكم`, w.code, `warn|${w.id}`]));
   // اختلاف العداد: بداية اليوم أقل من نهاية آخر دوام على نفس المعدة
-  const byEq = {}; D.att.filter(a => a.equipment_id && a.meter_in != null).sort((a, b) => a.in_at < b.in_at ? -1 : 1).forEach(a => { const prev = byEq[a.equipment_id]; if (prev && prev.meter_out != null && Math.abs(a.meter_in - prev.meter_out) > 1) out.push(['meter', `عداد ${a.equipment_id}: بداية ${cName(a.code)} (${a.meter_in}) لا تطابق نهاية ${cName(prev.code)} (${prev.meter_out}) — ${a.day}`, a.code]); byEq[a.equipment_id] = a; });
-  D.stops.filter(s => ['brk', 'flat'].includes(s.reason) && s.day >= addDays(ds, -2)).forEach(s => out.push(['brk', `بلاغ ${L.ar.r[s.reason]}: ${cName(s.code)} — ${s.day} ${fT(s.started_at)}`, s.code]));
-  D.att.filter(a => a.checklist && Object.values(a.checklist).includes('bad') && a.day >= addDays(ds, -1)).forEach(a => out.push(['brk', `فحص المعدة ${a.equipment_id || ''} (${cName(a.code)}): ${Object.entries(a.checklist).filter(x => x[1] === 'bad').map(x => L.ar.ci[x[0]] || x[0]).join('، ')}`, a.code]));
-  D.leaves.filter(l => l.status === 'requested').forEach(l => out.push(['leave', `${cName(l.code)} طلب إجازة سنوية من ${l.from_day}`, l.code]));
-  if (canMoney()) { const pa = D.advs.filter(a => a.status === 'requested').length; if (pa) out.push(['adv', `${pa} طلب سلفة بانتظار الموافقة`]); }
+  const byEq = {}; D.att.filter(a => a.equipment_id && a.meter_in != null).sort((a, b) => a.in_at < b.in_at ? -1 : 1).forEach(a => { const prev = byEq[a.equipment_id]; if (prev && prev.meter_out != null && Math.abs(a.meter_in - prev.meter_out) > 1) out.push(['meter', `عداد ${a.equipment_id}: بداية ${cName(a.code)} (${a.meter_in}) لا تطابق نهاية ${cName(prev.code)} (${prev.meter_out}) — ${a.day}`, a.code, `day|${a.code}|${a.day}`]); byEq[a.equipment_id] = a; });
+  D.stops.filter(s => ['brk', 'flat'].includes(s.reason) && s.day >= addDays(ds, -2)).forEach(s => out.push(['brk', `بلاغ ${L.ar.r[s.reason]}: ${cName(s.code)} — ${s.day} ${fT(s.started_at)}`, s.code, `day|${s.code}|${s.day}`]));
+  D.att.filter(a => a.checklist && Object.values(a.checklist).includes('bad') && a.day >= addDays(ds, -1)).forEach(a => out.push(['brk', `فحص المعدة ${a.equipment_id || ''} (${cName(a.code)}): ${Object.entries(a.checklist).filter(x => x[1] === 'bad').map(x => L.ar.ci[x[0]] || x[0]).join('، ')}`, a.code, `day|${a.code}|${a.day}`]));
+  D.leaves.filter(l => l.status === 'requested').forEach(l => out.push(['leave', `${cName(l.code)} طلب إجازة سنوية من ${l.from_day}`, l.code, `w|${l.code}|leaves`]));
+  if (canMoney()) { const pa = D.advs.filter(a => a.status === 'requested').length; if (pa) out.push(['adv', `${pa} طلب سلفة بانتظار الموافقة`, null, 'msgs']); }
   alertsField(out);
-  const um = D.msgs.filter(m => !m.from_staff && !m.read_at).length; if (um) out.push(['msg', `${um} رسالة جديدة من العمال`]);
+  const um = D.msgs.filter(m => !m.from_staff && !m.read_at).length; if (um) out.push(['msg', `${um} رسالة جديدة من العمال`, null, 'msgs']);
   return out;
+}
+/* تنبيه الوثائق: منتهية، أو باقي شهر، أو باقي ٣ شهور، أو باقي ٦ شهور */
+function expTier(d) {
+  if (!d) return null; const n = daysTo(d);
+  if (n < 0) return `منتهية من ${-n} يوم`;
+  if (n <= 30) return `تنتهي خلال ${n} يوم (${d})`;
+  if (n > 60 && n <= 90) return `باقي عليها ٣ شهور تقريباً (${d})`;
+  if (n > 150 && n <= 180) return `باقي عليها ٦ شهور تقريباً (${d})`;
+  return null;
+}
+/* «متابعة» من التنبيه: يفتح الشي نفسه ويلوّنه */
+async function aGo(go) {
+  const [t, a, b, h] = go.split('|');
+  A.view = null; A.slip = null; A.smUid = null;
+  if (t === 'day') { A.tab = 'today'; A.proj = ''; if (A.day !== b) { A.day = b; await aLoad(); } A.hl = 'w-' + a; }
+  else if (t === 'w') { A.view = a; A.sec = b || 'data'; A.hl = h || 'sec'; }
+  else if (t === 'exc') { A.tab = 'exc'; A.excF = 'all'; A.hl = 'exc-' + a; }
+  else if (t === 'warn') { A.tab = 'field'; A.fsec = 'warns'; A.hl = 'warn-' + a; }
+  else if (t === 'job') { A.tab = 'field'; A.fsec = 'jobs'; A.hl = 'job-' + a; }
+  else if (t === 'acc') { A.tab = 'field'; A.fsec = 'accs'; A.hl = 'acc-' + a; }
+  else if (t === 'viol') { A.tab = 'field'; A.fsec = 'viols'; A.hl = 'viol-' + a; }
+  else if (t === 'maint') { A.tab = 'trucks'; A.tsec = 'maint'; A.hl = 'm-' + a; }
+  else if (t === 'eq') { A.tab = 'trucks'; A.tsec = 'drivers'; A.hl = 'eq-' + a; }
+  else if (t === 'msgs') { A.tab = 'msgs'; }
+  aRender(); window.scrollTo(0, 0);
+  if (t === 'eq') setTimeout(() => aAct('eqEdit', { id: a }), 350);
+}
+function aFlash() {
+  if (!A.hl) return; const k = A.hl; A.hl = null;
+  const el = k === 'sec' ? app().querySelector('[data-a=sec]')?.parentElement?.nextElementSibling : app().querySelector(`[data-hl="${CSS.escape(k)}"]`);
+  if (!el) return toast('هذا الشي ما عاد موجود أو انحل', true);
+  setTimeout(() => { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 2600); }, 80);
+}
+const DOC_AR = { iqama: 'إقامة', license: 'رخصة', driver_card: 'بطاقة سائق', medical: 'تقرير طبي', other: 'أخرى' };
+const DOC_EXP = { iqama: 'iqama_exp', license: 'license_exp', driver_card: 'driver_card_exp' };
+async function docRemove(id) {
+  const x = D_().docs.find(z => z.id === id);
+  const r = await sb.from('documents').delete().eq('id', id).select();
+  if (r.error) return /policy|permission|violates/i.test(errMsg(r.error)) ? 'شغّل التحديث رقم 19 في Supabase أولاً' : friendly(r.error);
+  if (!r.data?.length) return 'ما انحذفت. شغّل التحديث رقم 19 في Supabase أولاً';
+  if (x?.path) sb.storage.from('media').remove([x.path]).then(() => {}, () => {});   // الملف نفسه (للرئيس فقط، وإذا ما انحذف ما يضر)
+  return null;
 }
 function aAlerts(al) {
   const ic = { job: '🔧', acc: '🚨', viol: '🚦', oil: '🛢', late: '⏰', forgot: '⏳', far: '📍', doc: '📄', exc: '📝', med: '🩺', ot: '🌙', meter: '🔢', brk: '🔧', leave: '🌴', adv: '💵', msg: '💬' };
   const ttl = { job: 'طلبات البنشري', acc: 'حوادث', viol: 'مخالفات', oil: 'صيانة', late: 'التأخير', forgot: 'دوام منسي', far: 'خارج النطاق', doc: 'وثائق', exc: 'أعذار', med: 'تقارير طبية', ot: 'أوفر تايم', meter: 'العداد', brk: 'أعطال', leave: 'إجازات', adv: 'سلف', msg: 'رسائل' };
   const g = {}; al.forEach(x => (g[x[0]] = g[x[0]] || []).push(x));
-  return `<h2>التنبيهات</h2>${isStaffW() ? orphBox() : ''}${Object.keys(g).map(k => `<section class="card"><h3>${ic[k]} ${ttl[k]} (${g[k].length})</h3>${g[k].map(([, m, c]) => `<div class="li"><span>${esc(m)}</span>${c ? `<button class="ghost xs" data-w="${c}">فتح</button>` : ''}</div>`).join('')}</section>`).join('') || '<p class="mut">لا توجد تنبيهات 👍</p>'}`;
+  return `<h2>التنبيهات</h2>${isStaffW() ? orphBox() : ''}${Object.keys(g).map(k => `<section class="card"><h3>${ic[k]} ${ttl[k]} (${g[k].length})</h3>${g[k].map(([, m, c, go]) => `<div class="li"><span>${esc(m)}</span><span class="alact">${go ? `<button class="btn xs" data-go="${esc(go)}">متابعة ←</button>` : ''}${c ? `<button class="ghost xs" data-w="${c}">${go ? 'ملف العامل' : 'متابعة ←'}</button>` : ''}</span></div>`).join('')}</section>`).join('') || '<p class="mut">لا توجد تنبيهات 👍</p>'}`;
 }
 
 /* ---------- المعدات (شاغر / ممتلئ) ---------- */
@@ -261,7 +306,7 @@ function aTrucks() {
   const cards = D.equipment.map(e => {
     const d = eqDrivers(e.id), n = (d.day ? 1 : 0) + (d.night ? 1 : 0); n === 2 ? full++ : n === 1 ? half++ : empty++;
     const slot = (w, l) => w ? `<div class="slot">${l}: <button class="lnk" data-w="${w.code}">${esc(w.name)}</button> <small class="mut">${esc(pName(w.project_id))}</small></div>` : `<div class="slot free">${l}: <b>شاغر</b></div>`;
-    return `<div class="truck ${e.status === 'broken' ? 'broken' : n === 0 ? 'empty' : n === 2 ? 'full' : ''}">
+    return `<div class="truck ${e.status === 'broken' ? 'broken' : n === 0 ? 'empty' : n === 2 ? 'full' : ''}" data-hl="eq-${esc(e.id)}">
       <div class="sp"><b dir="ltr">${ICON.truck} ${esc(e.id)}</b>${e.status === 'broken' ? '<span class="tag red">معطلة</span>' : n === 2 ? '<span class="tag">ممتلئ</span>' : n === 0 ? '<span class="tag green">شاغرة</span>' : '<span class="tag amber">فيها شفت شاغر</span>'}</div>
       <small class="mut">${esc(e.kind || '')} ${e.plate ? '· لوحة ' + esc(e.plate) : ''} · ${esc(pName(e.project_id))}</small>
       ${slot(d.day, '☀ نهار')}${slot(d.night, '🌙 ليل')}
@@ -299,15 +344,17 @@ function aManage(code) {
       <label>الاسم<input name="name" value="${v('name')}" ${ro}></label><label>الاسم بالإنجليزي<input name="name_en" value="${v('name_en')}" dir="ltr" ${ro}></label>
       <label>رقم الهوية/الإقامة<input name="iqama_no" value="${v('iqama_no')}" dir="ltr" inputmode="numeric" ${ro}></label><label>الجوال<input name="phone" value="${v('phone')}" dir="ltr" ${ro}></label>
       <label>الجنسية<input name="nationality" value="${v('nationality')}" ${ro}></label><label>المهنة<input name="profession" value="${v('profession')}" ${ro}></label>
-      <label>انتهاء الإقامة<input name="iqama_exp" type="date" value="${v('iqama_exp')}" ${ro}></label><label>انتهاء الرخصة<input name="license_exp" type="date" value="${v('license_exp')}" ${ro}></label>
+      <label>انتهاء الإقامة<input name="iqama_exp" type="date" value="${v('iqama_exp')}" ${ro}></label><label>انتهاء الرخصة<input name="license_exp" type="date" value="${v('license_exp')}" ${ro}></label><label>انتهاء بطاقة السائق<input name="driver_card_exp" type="date" value="${v('driver_card_exp')}" ${ro}></label>
       <label>لغة التطبيق<select name="lang" ${ro}>${[['ar', 'عربي'], ['en', 'English'], ['ur', 'اردو'], ['ps', 'پښتو']].map(([k, l]) => `<option value="${k}" ${c.lang === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
       <label>الكفالة<select name="sponsored" ${ro}><option value="true" ${c.sponsored ? 'selected' : ''}>على الكفالة</option><option value="false" ${!c.sponsored ? 'selected' : ''}>خارج الكفالة</option></select></label>
       ${canMoney() ? `<label>الراتب الشهري<input name="salary" type="number" value="${v('salary')}" dir="ltr" ${isMgr() ? '' : 'disabled'}></label>` : ''}
       <label>البنشري (يستقبل طلبات الصيانة)<select name="is_tech" ${ro}><option value="false">لا</option><option value="true" ${c.is_tech ? 'selected' : ''}>نعم — بنشري</option></select></label>
       <label>أول يوم عمل فعلي<input name="start_date" type="date" value="${v('start_date')}" ${isMgr() ? '' : 'disabled'}></label>
       ${ro ? '' : '<button type="button" class="btn" data-a="saveData" data-c="' + code + '">حفظ البيانات</button>'}</form>
-      <section class="card"><div class="sp"><h3>أرشيف الوثائق</h3>${ro ? '' : `<button class="ghost xs" data-a="docAdd" data-c="${code}">+ إضافة وثيقة</button>`}</div>
-      <div class="docs">${docs.map(d => `<div class="docc">${thumb(d.path, 'docimg')}<small>${{ iqama: 'إقامة', license: 'رخصة', medical: 'تقرير طبي', other: 'أخرى' }[d.kind]}${d.expiry ? ' · ينتهي ' + d.expiry : ''}<br>${rDate(d.created_at)}</small></div>`).join('') || '<p class="mut">لا توجد وثائق</p>'}</div></section>`;
+      <section class="card" data-hl="docs"><div class="sp"><h3>أرشيف الوثائق</h3>${ro ? '' : `<button class="ghost xs" data-a="docAdd" data-c="${code}">+ إضافة وثيقة</button>`}</div>
+      <div class="docs">${docs.map(d => `<div class="docc">${thumb(d.path, 'docimg')}<small><b>${DOC_AR[d.kind] || d.kind}</b>${d.expiry ? ` · <span class="${daysTo(d.expiry) < 0 ? 'red' : ''}">${daysTo(d.expiry) < 0 ? 'انتهت' : 'تنتهي'} ${d.expiry}</span>` : ''}<br>أُضيفت ${rDate(d.created_at)}</small>
+        ${ro ? '' : `<div class="acts"><button class="ghost xs" data-a="docAdd" data-c="${code}" data-k="${d.kind}" data-old="${d.id}">↻ استبدال</button><button class="ghost xs red" data-a="docDel" data-id="${d.id}">🗑 حذف</button></div>`}</div>`).join('') || '<p class="mut">لا توجد وثائق</p>'}</div>
+      ${ro ? '' : '<p class="hint">إذا انتهت وثيقة (مثلاً الإقامة) اضغط «استبدال» وارفع الجديدة، والقديمة تنحذف تلقائياً. أو احذفها بزر «حذف».</p>'}</section>`;
   } else if (A.sec === 'assign') {
     const sh = shiftOf(c, D.shifts), pShifts = D.shifts.filter(s => s.project_id === c.project_id && s.active);
     body = `<section class="card frm" id="asg">
@@ -380,7 +427,7 @@ function aExc() {
     const c = cOf(e.code), p = payCalc(c, e.day.slice(0, 7), ctxFor(c)), d = p.days.find(x => x.ds === e.day) || {};
     const reg = Math.min(d.h || 0, st().std_hours * H), hours = hNum(reg), rejAmt = e.kind === 'short' ? r2(hours * p.hourly) : 0;
     const opts = [['full', 'يوم كامل', p.daily], ['p75', '75%', r2(p.daily * .75)], ['half', 'نصف يوم', r2(p.daily / 2)]];
-    return `<div class="card sm"><div class="sp"><b><button class="lnk" data-w="${e.code}">${esc(c.name)}</button> — ${e.day}</b>${excTag(e)}</div>
+    return `<div class="card sm" data-hl="exc-${e.id}"><div class="sp"><b><button class="lnk" data-w="${e.code}">${esc(c.name)}</button> — ${e.day}</b>${excTag(e)}</div>
       <small class="mut">${{ short: `يوم ناقص: ${hT(d.h || 0)} من ${st().std_hours} ساعات`, absent: 'غياب', sick: '🩺 مرض' }[e.kind] || ''}</small>
       ${e.text ? `<p class="bigtext2">${esc(e.text)}</p>` : ''}${e.voice_path ? `<audio controls preload="none" data-path="${esc(e.voice_path)}"></audio>` : ''}
       ${e.kind === 'sick' ? (e.report_path ? `<div>التقرير الطبي: ${thumb(e.report_path)}</div>` : '<p class="red">🩺 التقرير الطبي لم يُرفق بعد</p>') : ''}
@@ -472,7 +519,7 @@ function aMsgs() {
   const D = D_(), by = {}; D.msgs.forEach(m => (by[m.code] = by[m.code] || []).push(m));
   const sel = A.chat || Object.keys(by)[0] || activeCodes()[0]?.code;
   const thread = (by[sel] || []).slice().reverse().map(m => `<div class="msg ${m.from_staff ? 'me' : 'them'}">${esc(m.body || '')}${m.voice_path ? `<audio controls preload="none" data-path="${esc(m.voice_path)}"></audio>` : ''}<small>${rDate(m.created_at)} ${fT(m.created_at)}</small></div>`).join('');
-  const advs = D.advs.map(a => `<div class="li"><span>${esc(cName(a.code))} · <b>${money(a.amount)}</b> · ${a.month}</span>${a.status === 'requested' ? `<span><button class="btn green xs" data-a="adv" data-id="${a.id}" data-v="approved">موافقة</button> <button class="btn red xs" data-a="adv" data-id="${a.id}" data-v="rejected">رفض</button></span>` : `<span class="tag ${a.status === 'approved' ? 'green' : 'red'}">${a.status === 'approved' ? 'موافق' : 'مرفوض'}</span>`}</div>`).join('');
+  const advs = D.advs.map(a => `<div class="li"><span>${esc(cName(a.code))} · <b>${money(a.amount)}</b> · ${a.month}</span>${a.status === 'requested' ? `<span><button class="btn green xs" data-a="adv" data-id="${a.id}" data-v="approved">موافقة</button> <button class="btn red xs" data-a="adv" data-id="${a.id}" data-v="rejected">رفض</button></span>` : `<span><span class="tag ${a.status === 'approved' ? 'green' : 'red'}">${a.status === 'approved' ? 'موافق' : 'مرفوض'}</span> ${canMoney() ? `<button class="ghost xs" data-a="undo" data-k="adv" data-id="${a.id}">↺ تراجع</button>` : ''}</span>`}</div>`).join('');
   return `<h2>الرسائل</h2><select class="auto" onchange="A.chat=this.value;aRender()">${activeCodes().map(c => `<option value="${c.code}" ${c.code === sel ? 'selected' : ''}>${esc(c.name || c.code)}${(by[c.code] || []).some(m => !m.from_staff && !m.read_at) ? ' ●' : ''}</option>`).join('')}</select>
     <section class="card"><div class="chat">${thread || '<p class="mut">لا توجد رسائل</p>'}</div>
     <form data-f="msg" data-c="${sel || ''}" class="send"><input name="b" placeholder="اكتب رسالة للعامل…" required><button class="btn">إرسال</button></form>
@@ -584,14 +631,28 @@ async function aAct(act, d, el, ev) {
       if (o.phone) { o.phone = normPhone(o.phone); if (!/^05\d{8}$/.test(o.phone)) return toast('الجوال يبدأ بـ 05 (10 أرقام)', true); }
       return run(sb.from('codes').update(o).eq('code', d.c), 'تم الحفظ');
     }
+    case 'undo': {
+      const U = { ot: ['attendance', 'id', { ot_status: null }, 'يرجع الأوفر تايم بانتظار الاعتماد'], photo: ['attendance', 'id', { photo_ok: null }, 'ترجع الصورة بدون قرار'], late: ['codes', 'code', { late_ok_day: null }, 'يلغى السماح بالتأخير'],
+        adv: ['advances', 'id', { status: 'requested' }, 'ترجع السلفة بانتظار الموافقة'], cust: ['custody', 'id', { status: 'held', returned_day: null, return_note: null }, 'ترجع العهدة «عند العامل»'],
+        viol: ['violations', 'id', { status: 'open' }, 'ترجع المخالفة مفتوحة. إذا انضاف خصم في التمشيط احذفه من بنود التمشيط'], acc: ['accidents', 'id', { status: 'open' }, 'يرجع الحادث مفتوح'] }[d.k];
+      if (!U || !confirm('تراجع عن القرار؟\n' + U[3])) return;
+      return run(sb.from(U[0]).update(U[2]).eq(U[1], U[1] === 'code' ? d.c : +d.id), 'تم التراجع ↺');
+    }
+    case 'docDel': {
+      const x = D_().docs.find(z => z.id === +d.id); if (!x) return;
+      if (!confirm(`حذف ${DOC_AR[x.kind] || 'الوثيقة'}${x.expiry ? ' (تنتهي ' + x.expiry + ')' : ''}؟ ما يمكن ترجيعها.`)) return;
+      const e = await docRemove(x.id); if (e) return toast(e, true);
+      toast('انحذفت الوثيقة'); await aLoad(); return aRender(true);
+    }
     case 'docAdd': {
-      const s = sheet(`<h3>إضافة وثيقة</h3><div class="frm1"><label>النوع<select id="dk"><option value="iqama">إقامة</option><option value="license">رخصة</option><option value="medical">تقرير طبي</option><option value="other">أخرى</option></select></label><label>تاريخ الانتهاء<input type="date" id="dx"></label><button class="ghost" id="dp">📷 صورة الوثيقة</button><div id="dv"></div></div><div class="row2"><button class="ghost" id="dc">إلغاء</button><button class="btn" id="ds">حفظ</button></div>`, 'rtl');
+      const s = sheet(`<h3>${d.old ? 'استبدال وثيقة (القديمة تنحذف بعد الحفظ)' : 'إضافة وثيقة'}</h3><div class="frm1"><label>النوع<select id="dk">${Object.entries(DOC_AR).map(([k, l]) => `<option value="${k}" ${d.k === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label><label>تاريخ الانتهاء<input type="date" id="dx"></label><button class="ghost" id="dp">📷 صورة الوثيقة</button><div id="dv"></div></div><div class="row2"><button class="ghost" id="dc">إلغاء</button><button class="btn" id="ds">حفظ</button></div>`, 'rtl');
       let ph = null; s.q('#dc').onclick = s.close;
       s.q('#dp').onclick = async () => { ph = await pickImage(); if (ph) s.q('#dv').innerHTML = ph.startsWith('data:image') ? `<img src="${ph}" class="docimg">` : 'PDF ✓'; };
       s.q('#ds').onclick = async () => {
         const kind = s.q('#dk').value, exp = s.q('#dx').value || null; s.q('#ds').disabled = true;
         try { const path = ph ? await up(`${d.c}/docs/${Date.now()}-${kind}.${extOf(ph)}`, ph) : null; const r = await sb.from('documents').insert({ code: d.c, kind, path, expiry: exp }); if (r.error) throw r.error;
-          if (exp && (kind === 'iqama' || kind === 'license')) await sb.from('codes').update({ [kind === 'iqama' ? 'iqama_exp' : 'license_exp']: exp }).eq('code', d.c);
+          if (exp && DOC_EXP[kind]) await sb.from('codes').update({ [DOC_EXP[kind]]: exp }).eq('code', d.c);
+          if (d.old) await docRemove(+d.old);
           s.close(); toast('تم الحفظ'); await aLoad(); aRender(true); } catch (e) { toast(friendly(e), true); s.q('#ds').disabled = false; }
       };
       return;
@@ -690,7 +751,7 @@ async function aAct(act, d, el, ev) {
     case 'eqBroken': { const e = eqOf(d.id); if (e.status === 'broken') return run(sb.from('equipment').update({ status: 'ok', broken_note: null }).eq('id', d.id), 'المعدة سليمة'); const n = prompt('وصف العطل:'); if (n == null) return; return run(sb.from('equipment').update({ status: 'broken', broken_note: n }).eq('id', d.id), 'تم تعليم المعدة كمعطلة'); }
     case 'eqEdit': {
       const e = eqOf(d.id);
-      const s = sheet(`<h3>المعدة ${esc(e.id)}</h3><form class="frm1" id="ef"><label>رقم اللوحة<input name="plate" value="${esc(e.plate || '')}"></label><label>النوع<input name="kind" value="${esc(e.kind || '')}"></label><label>المشروع<select name="project_id"><option value="">—</option>${D.projects.map(p => `<option value="${p.id}" ${e.project_id === p.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select></label><label>انتهاء الاستمارة<input name="istimara_exp" type="date" value="${e.istimara_exp || ''}"></label><label>انتهاء التأمين<input name="insurance_exp" type="date" value="${e.insurance_exp || ''}"></label><label>الفحص الدوري ينتهي<input name="inspection_exp" type="date" value="${e.inspection_exp || ''}"></label><label>كرت التشغيل ينتهي<input name="opcard_exp" type="date" value="${e.opcard_exp || ''}"></label><label>ملاحظة<input name="note" value="${esc(e.note || '')}"></label></form><div class="row2"><button class="ghost" id="ex">إلغاء</button><button class="btn" id="es">حفظ</button></div>`, 'rtl');
+      const s = sheet(`<h3>المعدة ${esc(e.id)}</h3><form class="frm1" id="ef"><label>رقم اللوحة<input name="plate" value="${esc(e.plate || '')}"></label><label>النوع<input name="kind" value="${esc(e.kind || '')}"></label><label>المشروع<select name="project_id"><option value="">—</option>${D.projects.map(p => `<option value="${p.id}" ${e.project_id === p.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select></label><label>انتهاء الاستمارة<input name="istimara_exp" type="date" value="${e.istimara_exp || ''}"></label><label>انتهاء التأمين<input name="insurance_exp" type="date" value="${e.insurance_exp || ''}"></label><label>الفحص الدوري ينتهي<input name="inspection_exp" type="date" value="${e.inspection_exp || ''}"></label><label>انتهاء بطاقة التشغيل (كرت التشغيل)<input name="opcard_exp" type="date" value="${e.opcard_exp || ''}"></label><label>ملاحظة<input name="note" value="${esc(e.note || '')}"></label></form><div class="row2"><button class="ghost" id="ex">إلغاء</button><button class="btn" id="es">حفظ</button></div>`, 'rtl');
       s.q('#ex').onclick = s.close;
       s.q('#es').onclick = async () => { const o = {}; new FormData(s.q('#ef')).forEach((v, k) => o[k] = v || null); o.project_id = o.project_id ? +o.project_id : null; if (await run(sb.from('equipment').update(o).eq('id', e.id), 'تم')) s.close(); };
       return;

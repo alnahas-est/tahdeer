@@ -224,7 +224,7 @@ function wRender() {
   if (W.tab === 'jobs' && !me.is_tech) W.tab = 'home';
   const body = W.tab === 'month' ? wMonth(v, sh) : W.tab === 'inbox' ? wInboxField() + wInbox() : W.tab === 'docs' ? wDocs() + wDocsField() : W.tab === 'jobs' ? wJobs() : wHome(v, sh, eq);
   const unread = W.msgs.filter(m => m.from_staff && !m.read_at).length;
-  const expSoon = [me.iqama_exp, me.license_exp].some(d => d && daysTo(d) <= 30);
+  const expSoon = [me.iqama_exp, me.license_exp, me.driver_card_exp].some(d => d && daysTo(d) <= 30);
   app().innerHTML = `<div class="wk">
     ${brandStripe()}<header class="whead"><div><h2>${esc(T.hello)} ${esc((me.name || '').split(' ')[0])}</h2>
       <small>${esc(sh.name)} · ${fTT(sh.start, S.lang)} – ${fTT(sh.end, S.lang)}</small>
@@ -262,7 +262,7 @@ function wHome(v, sh, eq) {
   const std = s.std_hours * H, daily = r2(+(me.salary || s.salary) / 30);
   let html = wRcptCard() + wTsCard() + wHomeField();
   // تنبيهات الوثائق (أحمر يومي قبل 30 يوم)
-  [['iqama_exp', T.fIqExp], ['license_exp', T.fLicExp]].forEach(([k, l]) => { if (me[k] && daysTo(me[k]) <= 30) html += `<div class="bar bad">⚠ ${esc(l)}: ${daysTo(me[k]) < 0 ? esc(T.expd) : esc(T.expIn.replace('{n}', daysTo(me[k])))} <button class="ghost xs" data-tab-go="docs" onclick="W.tab='docs';wRender()">${esc(T.docUpd)}</button></div>`; });
+  [['iqama_exp', T.fIqExp], ['license_exp', T.fLicExp], ['driver_card_exp', T.fDcExp]].forEach(([k, l]) => { if (me[k] && daysTo(me[k]) <= 30) html += `<div class="bar bad">⚠ ${esc(l)}: ${daysTo(me[k]) < 0 ? esc(T.expd) : esc(T.expIn.replace('{n}', daysTo(me[k])))} <button class="ghost xs" data-tab-go="docs" onclick="W.tab='docs';wRender()">${esc(T.docUpd)}</button></div>`; });
   // تنبيه الأوفر تايم المعتمد
   const win = otWindowFor(W.wins, me.project_id, ds);
   if (win) html += `<div class="bar ok">🌙 ${esc(T.otUntil.replace('{t}', fTT(win.until_t, lg)))}${win.note ? '<br>' + esc(win.note) : ''}</div>`;
@@ -365,7 +365,7 @@ function wDocs() {
       ${last ? mediaTag(last.path, 'docimg') : ''}
       <button class="btn" data-act="doc" data-k="${k}" data-kind="${kind}">${esc(T.docUpd)}</button></section>`;
   };
-  return `<h3>${esc(T.docs)}</h3>${row('iqama_exp', 'iqama', T.fIqExp)}${row('license_exp', 'license', T.fLicExp)}
+  return `<h3>${esc(T.docs)}</h3>${row('iqama_exp', 'iqama', T.fIqExp)}${row('license_exp', 'license', T.fLicExp)}${me.is_tech ? '' : row('driver_card_exp', 'driver_card', T.fDcExp)}
     <section class="card sm"><div class="li"><span>${esc(T.fId)}</span><b dir="ltr">${esc(me.iqama_no || '—')}</b></div><div class="li"><span>${esc(T.fPhone)}</span><b dir="ltr">${esc(me.phone || '—')}</b></div></section>${helpBtn('docs')}`;
 }
 
@@ -532,7 +532,7 @@ async function wAct(act, d) {
     if (!await confirmSheet(T.annualQ)) return;
     await enqueue({ t: 'annual' }); toast(T.annualSent); wRender();
   } else if (act === 'doc') {
-    const el = sheet(`<h3>${esc(d.kind === 'iqama' ? T.fIqExp : T.fLicExp)}</h3><input type="date" id="de" value="${esc(me[d.k] || '')}"><button class="ghost wide" id="dp">📷 ${esc(T.pick)}</button><div id="dprev"></div><p class="err" hidden></p>
+    const el = sheet(`<h3>${esc({ iqama: T.fIqExp, license: T.fLicExp, driver_card: T.fDcExp }[d.kind] || '')}</h3><input type="date" id="de" value="${esc(me[d.k] || '')}"><button class="ghost wide" id="dp">📷 ${esc(T.pick)}</button><div id="dprev"></div><p class="err" hidden></p>
       <div class="row2"><button class="ghost" id="dc">${esc(T.cancel)}</button><button class="btn" id="ds">${esc(T.save)}</button></div>`, T.dir);
     let ph = null;
     el.q('#dp').onclick = async () => { ph = await pickImage(); if (ph) el.q('#dprev').innerHTML = ph.startsWith('data:image') ? `<img src="${ph}" class="docimg" alt="">` : '📄 ✓'; };

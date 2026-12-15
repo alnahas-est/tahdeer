@@ -18,12 +18,12 @@ const fieldBadge = () => { const D = D_(); return D ? D.jobs.filter(j => ['open'
 /* ---------- تنبيهات إضافية ---------- */
 function alertsField(out) {
   const D = D_(), now = Date.now(), s = st();
-  D.jobs.filter(j => j.status === 'open' && now - new Date(j.created_at) > 30 * 6e4).forEach(j => out.push(['job', `طلب ${JK[j.kind]} من ${j.req_name || cName(j.code)} (${j.equipment_id || ''}) ما استلمه أي بنشري من ${minTxt(mins(j.created_at, new Date()))}`, j.code]));
-  D.jobs.filter(j => j.status === 'taken' && now - new Date(j.taken_at) > 2 * H).forEach(j => out.push(['job', `${j.tech_name} استلم طلب ${j.req_name || ''} من ${minTxt(mins(j.taken_at, new Date()))} وما وصل`, j.tech_code]));
-  D.accs.filter(a => a.status === 'open').forEach(a => out.push(['acc', `حادث: ${cName(a.code)} — ${a.equipment_id || ''} — ${fDT(a.at)}${a.injuries ? ' — فيه إصابات!' : ''}`, a.code]));
-  D.viols.filter(v => v.status === 'open').forEach(v => out.push(['viol', `مخالفة ${v.equipment_id || ''} ${fDT(v.at)} ${v.amount ? money(v.amount) + ' ريال' : ''} — ${v.code ? cName(v.code) : 'السائق غير محدد'}`, v.code]));
-  D.mstat.filter(m => m.state === 'overdue').forEach(m => out.push(['oil', `${m.equipment_id}: ${MK[m.kind]} متأخر${m.due_day ? ' (موعده ' + m.due_day + ')' : ''}${m.due_meter != null ? ' (عند العداد ' + m.due_meter + '، الحين ' + (m.cur_meter ?? '—') + ')' : ''}`]));
-  D.mstat.filter(m => m.state === 'soon').forEach(m => out.push(['oil', `${m.equipment_id}: ${MK[m.kind]} قرّب موعده${m.due_day ? ' (' + m.due_day + ')' : ''}${m.due_meter != null ? ' (عند العداد ' + m.due_meter + ')' : ''}`]));
+  D.jobs.filter(j => j.status === 'open' && now - new Date(j.created_at) > 30 * 6e4).forEach(j => out.push(['job', `طلب ${JK[j.kind]} من ${j.req_name || cName(j.code)} (${j.equipment_id || ''}) ما استلمه أي بنشري من ${minTxt(mins(j.created_at, new Date()))}`, j.code, `job|${j.id}`]));
+  D.jobs.filter(j => j.status === 'taken' && now - new Date(j.taken_at) > 2 * H).forEach(j => out.push(['job', `${j.tech_name} استلم طلب ${j.req_name || ''} من ${minTxt(mins(j.taken_at, new Date()))} وما وصل`, j.tech_code, `job|${j.id}`]));
+  D.accs.filter(a => a.status === 'open').forEach(a => out.push(['acc', `حادث: ${cName(a.code)} — ${a.equipment_id || ''} — ${fDT(a.at)}${a.injuries ? ' — فيه إصابات!' : ''}`, a.code, `acc|${a.id}`]));
+  D.viols.filter(v => v.status === 'open').forEach(v => out.push(['viol', `مخالفة ${v.equipment_id || ''} ${fDT(v.at)} ${v.amount ? money(v.amount) + ' ريال' : ''} — ${v.code ? cName(v.code) : 'السائق غير محدد'}`, v.code, `viol|${v.id}`]));
+  D.mstat.filter(m => m.state === 'overdue').forEach(m => out.push(['oil', `${m.equipment_id}: ${MK[m.kind]} متأخر${m.due_day ? ' (موعده ' + m.due_day + ')' : ''}${m.due_meter != null ? ' (عند العداد ' + m.due_meter + '، الحين ' + (m.cur_meter ?? '—') + ')' : ''}`, null, `maint|${m.equipment_id}`]));
+  D.mstat.filter(m => m.state === 'soon').forEach(m => out.push(['oil', `${m.equipment_id}: ${MK[m.kind]} قرّب موعده${m.due_day ? ' (' + m.due_day + ')' : ''}${m.due_meter != null ? ' (عند العداد ' + m.due_meter + ')' : ''}`, null, `maint|${m.equipment_id}`]));
 }
 function lastService(eq) {
   const r = {}; D_().jobs.filter(j => j.equipment_id === eq && j.status === 'done').sort((a, b) => a.done_at < b.done_at ? 1 : -1).forEach(j => { if (!r[j.kind]) r[j.kind] = j; });
@@ -45,7 +45,7 @@ function aField() {
 }
 function jobCard(j) {
   const [sl, sc] = JS_AR[j.status];
-  return `<div class="card sm jobc st-${j.status}"><div class="sp"><b>🔧 ${JK[j.kind]} · <span dir="ltr">${esc(j.equipment_id || '—')}</span></b><span class="tag ${sc}">${sl}</span></div>
+  return `<div class="card sm jobc st-${j.status}" data-hl="job-${j.id}"><div class="sp"><b>🔧 ${JK[j.kind]} · <span dir="ltr">${esc(j.equipment_id || '—')}</span></b><span class="tag ${sc}">${sl}</span></div>
     <small>طلب: <button class="lnk" data-w="${j.code}">${esc(j.req_name || cName(j.code))}</button> · ${fDT(j.created_at)}${j.note ? ' · ' + esc(j.note) : ''}</small>
     ${j.tech_code ? `<small>البنشري: <button class="lnk" data-w="${j.tech_code}">${esc(j.tech_name || cName(j.tech_code))}</button>${j.taken_at ? ' · استلم ' + fT(j.taken_at) : ''}${j.arrive_at ? ' · وصل ' + fT(j.arrive_at) + ` (بعد ${minTxt(mins(j.created_at, j.arrive_at))})` : ''}${j.done_at ? ' · انتهى ' + fT(j.done_at) + ` · <b>مدة الشغل ${minTxt(mins(j.arrive_at, j.done_at))}</b>` : ''}</small>` : ''}
     ${j.work_note ? `<small>🛠 ${esc(j.work_note)}${j.meter != null ? ' · عداد ' + j.meter : ''}</small>` : ''}
@@ -64,7 +64,7 @@ function fCustody() {
   return `<form data-f="custAdd" class="card frm"><h3>تسليم عهدة</h3><label>العامل${wSel('c', '', false)}</label><label>الشيء<input name="i" required placeholder="جوال، جهاز، عدة…"></label><label>العدد<input name="q" type="number" value="1" min="1" dir="ltr"></label><label>الرقم التسلسلي<input name="s" dir="ltr"></label><label>تاريخ التسليم<input name="d" type="date" value="${rDate()}"></label><label class="chkl"><input type="checkbox" name="ph"> صورة</label><button class="btn">حفظ العهدة</button></form>
     <h3>عند العمال الآن (${held.length})</h3>${D.custody.map(c => `<div class="card sm"><div class="sp"><span>${c.photo_path ? thumb(c.photo_path, 'th sm') : ''} <b>${esc(c.item)}</b>${c.qty > 1 ? ' × ' + c.qty : ''} ${c.serial ? `<small dir="ltr">${esc(c.serial)}</small>` : ''}</span><span class="tag ${c.status === 'held' ? 'green' : c.status === 'returned' ? '' : 'red'}">${CS[c.status]}</span></div>
       <small><button class="lnk" data-w="${c.code}">${esc(cName(c.code))}</button> · سُلّمت ${c.given_day}${c.returned_day ? ' · رجعت ' + c.returned_day : ''}${c.return_note ? ' · ' + esc(c.return_note) : ''}</small>
-      ${c.status === 'held' ? `<div class="acts"><button class="ghost xs" data-a="custRet" data-id="${c.id}" data-v="returned">✓ استلمناها</button><button class="ghost xs red" data-a="custRet" data-id="${c.id}" data-v="damaged">تالفة</button><button class="ghost xs red" data-a="custRet" data-id="${c.id}" data-v="lost">مفقودة</button></div>` : ''}</div>`).join('') || '<p class="mut">لا يوجد</p>'}`;
+      ${c.status === 'held' ? `<div class="acts"><button class="ghost xs" data-a="custRet" data-id="${c.id}" data-v="returned">✓ استلمناها</button><button class="ghost xs red" data-a="custRet" data-id="${c.id}" data-v="damaged">تالفة</button><button class="ghost xs red" data-a="custRet" data-id="${c.id}" data-v="lost">مفقودة</button></div>` : `<div class="acts"><button class="ghost xs" data-a="undo" data-k="cust" data-id="${c.id}">↺ تراجع</button></div>`}</div>`).join('') || '<p class="mut">لا يوجد</p>'}`;
 }
 function fFuel() {
   const D = D_(), tot = D.fuel.reduce((n, f) => n + (+f.liters || 0), 0), amt = D.fuel.reduce((n, f) => n + (+f.amount || 0), 0);
@@ -83,17 +83,17 @@ function fViols() {
   return `<form data-f="violAdd" class="card frm" id="vf"><h3>مخالفة مرورية</h3><label>المعدة${eSel('e')}</label><label>وقت المخالفة<input type="datetime-local" name="t" required value="${dtLocal(new Date())}"></label>
     <button type="button" class="ghost" data-a="violFind">🔎 مين كان السائق وقتها؟</button><label>السائق${wSel('c')}</label><div id="vfound" class="hint" hidden></div>
     <label>رقم المخالفة<input name="r" dir="ltr"></label><label>نوع المخالفة<input name="k" placeholder="سرعة، وزن، إشارة…"></label><label>المبلغ<input name="a" type="number" step="0.01" dir="ltr"></label><label>المكان<input name="p"></label><label class="chkl"><input type="checkbox" name="ph"> صورة المخالفة</label><button class="btn">حفظ المخالفة</button></form>
-    ${D.viols.map(v => `<div class="card sm"><div class="sp"><b>🚦 <span dir="ltr">${esc(v.equipment_id || '—')}</span> · ${fDT(v.at)}</b><span class="tag ${VS[v.status][1]}">${VS[v.status][0]}</span></div>
+    ${D.viols.map(v => `<div class="card sm" data-hl="viol-${v.id}"><div class="sp"><b>🚦 <span dir="ltr">${esc(v.equipment_id || '—')}</span> · ${fDT(v.at)}</b><span class="tag ${VS[v.status][1]}">${VS[v.status][0]}</span></div>
       <small>${v.code ? `السائق: <button class="lnk" data-w="${v.code}">${esc(cName(v.code))}</button>` : '<span class="red">السائق غير محدد</span>'}${v.kind ? ' · ' + esc(v.kind) : ''}${v.amount ? ' · <b>' + money(v.amount) + ' ريال</b>' : ''}${v.ref_no ? ' · رقم ' + esc(v.ref_no) : ''}${v.place ? ' · ' + esc(v.place) : ''}</small>${v.photo_path ? thumb(v.photo_path, 'th sm') : ''}
-      ${v.status === 'open' ? `<div class="acts">${v.code ? `<button class="ghost xs red" data-a="violSt" data-id="${v.id}" data-v="charged">على السائق${canMoney() && v.amount ? ' (خصم من التمشيط)' : ''}</button>` : ''}<button class="ghost xs" data-a="violSt" data-id="${v.id}" data-v="company">على المؤسسة</button><button class="ghost xs" data-a="violSt" data-id="${v.id}" data-v="paid">مدفوعة</button></div>` : ''}</div>`).join('') || '<p class="mut">لا يوجد</p>'}`;
+      ${v.status === 'open' ? `<div class="acts">${v.code ? `<button class="ghost xs red" data-a="violSt" data-id="${v.id}" data-v="charged">على السائق${canMoney() && v.amount ? ' (خصم من التمشيط)' : ''}</button>` : ''}<button class="ghost xs" data-a="violSt" data-id="${v.id}" data-v="company">على المؤسسة</button><button class="ghost xs" data-a="violSt" data-id="${v.id}" data-v="paid">مدفوعة</button></div>` : `<div class="acts"><button class="ghost xs" data-a="undo" data-k="viol" data-id="${v.id}">↺ تراجع</button></div>`}</div>`).join('') || '<p class="mut">لا يوجد</p>'}`;
 }
 function fAccs() {
   const D = D_();
   return `<form data-f="accAdd" class="card frm"><h3>تسجيل حادث</h3><label>السائق${wSel('c')}</label><label>المعدة${eSel('e')}</label><label>الوقت<input type="datetime-local" name="t" value="${dtLocal(new Date())}"></label><label>المكان<input name="p"></label><label>رقم نجم / المرور<input name="n" dir="ltr"></label><label>إصابات<select name="i"><option value="false">لا</option><option value="true">نعم</option></select></label><label>الوصف<input name="d" required></label><label class="chkl"><input type="checkbox" name="ph"> صورة</label><button class="btn red">حفظ</button></form>
-    ${D.accs.map(a => `<div class="card sm"><div class="sp"><b>🚨 ${esc(cName(a.code))} · <span dir="ltr">${esc(a.equipment_id || '')}</span></b><span class="tag ${a.status === 'open' ? 'red' : ''}">${a.status === 'open' ? 'مفتوح' : 'مغلق'}</span></div>
+    ${D.accs.map(a => `<div class="card sm" data-hl="acc-${a.id}"><div class="sp"><b>🚨 ${esc(cName(a.code))} · <span dir="ltr">${esc(a.equipment_id || '')}</span></b><span class="tag ${a.status === 'open' ? 'red' : ''}">${a.status === 'open' ? 'مفتوح' : 'مغلق'}</span></div>
       <small>${fDT(a.at)}${a.place ? ' · ' + esc(a.place) : ''}${a.injuries ? ' · <b class="red">فيه إصابات</b>' : ''}${a.najm_no ? ' · نجم ' + esc(a.najm_no) : ''}</small>${a.description ? `<p>${esc(a.description)}</p>` : ''}
       <div class="ph2">${(a.media || []).map(m => thumb(m)).join('')}${a.voice_path ? `<audio controls preload="none" data-path="${esc(a.voice_path)}"></audio>` : ''}${a.lat ? `<a class="ghost xs" target="_blank" href="https://maps.google.com/?q=${a.lat},${a.lng}">📍 الموقع</a>` : ''}</div>
-      ${a.admin_note ? `<p class="note">${esc(a.admin_note)}</p>` : ''}${a.status === 'open' ? `<div class="acts"><button class="ghost xs" data-a="accClose" data-id="${a.id}">إغلاق مع ملاحظة</button></div>` : ''}</div>`).join('') || '<p class="mut">لا يوجد</p>'}`;
+      ${a.admin_note ? `<p class="note">${esc(a.admin_note)}</p>` : ''}${a.status === 'open' ? `<div class="acts"><button class="ghost xs" data-a="accClose" data-id="${a.id}">إغلاق مع ملاحظة</button></div>` : `<div class="acts"><button class="ghost xs" data-a="undo" data-k="acc" data-id="${a.id}">↺ تراجع</button> <small class="mut">يرجّع الحادث مفتوح</small></div>`}</div>`).join('') || '<p class="mut">لا يوجد</p>'}`;
 }
 
 /* ---------- صفحة العامل: العهد والإنذارات ---------- */
@@ -233,6 +233,7 @@ async function aActField(act, d, el, ev, run) {
     case 'fsec': A.fsec = d.v; return aRender();
     case 'fsecGo': A.view = null; A.tab = 'field'; A.fsec = d.v; return aRender();
     case 'fileF': A.fileF = d.v || null; return aRender(true);
+    case 'jobFromChk': if (!confirm(`إرسال طلب للبنشري على ${d.e || 'المعدة'}؟\nالمشكلة: ${d.n}`)) return; return run(sb.from('jobs').insert({ code: d.c, kind: 'other', equipment_id: d.e || null, note: 'فحص المعدة: ' + d.n }), 'انرسل الطلب للبنشري ✅');
     case 'jobNew': return run(sb.from('jobs').insert({ code: el.c.value, kind: el.k.value, equipment_id: el.e.value || null, tech_code: el.t.value || null, note: el.n.value || null }), 'تم إرسال الطلب');
     case 'jobAssign': { const t = $('#jt' + id).value; if (!t) return; const c = cOf(t); return run(sb.from('jobs').update({ tech_code: t, tech_name: c.name, tech_phone: c.phone, status: 'taken', taken_at: new Date().toISOString() }).eq('id', id), 'تم التكليف'); }
     case 'jobCancelA': if (!confirm('إلغاء الطلب؟')) return; return run(sb.rpc('job_cancel', { p_id: id, p_note: 'من الإدارة' }), 'أُلغي');
@@ -282,7 +283,7 @@ const SUGGESTED = [['oil', 90, 'تغيير زيت المكينة'], ['filter', 1
 function aMaint() {
   const D = D_(), st_ = D.mstat, f = A.mf || 'due';
   const docs = D.equipment.flatMap(e => [['istimara_exp', 'الاستمارة'], ['insurance_exp', 'التأمين'], ['inspection_exp', 'الفحص الدوري'], ['opcard_exp', 'كرت التشغيل']].filter(([k]) => e[k]).map(([k, l]) => ({ e: e.id, l, d: e[k], n: daysTo(e[k]) })));
-  const row = m => `<div class="li"><span><b>${MK[m.kind]}</b>${m.title ? ` <small class="mut">${esc(m.title)}</small>` : ''}<br><small class="mut">كل ${[m.every_days ? m.every_days + ' يوم' : '', m.every_meter ? m.every_meter + ' عداد' : ''].filter(Boolean).join(' أو ')} · آخر مرة: ${m.last_day || '—'}${m.last_meter != null ? ' (' + m.last_meter + ')' : ''} · الموعد: ${m.due_day || ''}${m.due_meter != null ? ' / عداد ' + m.due_meter : ''}${m.cur_meter != null ? ' · العداد الحين ' + m.cur_meter : ''}</small></span><span><span class="tag ${MS[m.state][1]}">${MS[m.state][0]}</span> <button class="ghost xs" data-a="mDone" data-e="${esc(m.equipment_id)}" data-k="${m.kind}">✓ تم</button></span></div>`;
+  const row = m => `<div class="li" data-hl="m-${esc(m.equipment_id)}"><span><b>${MK[m.kind]}</b>${m.title ? ` <small class="mut">${esc(m.title)}</small>` : ''}<br><small class="mut">كل ${[m.every_days ? m.every_days + ' يوم' : '', m.every_meter ? m.every_meter + ' عداد' : ''].filter(Boolean).join(' أو ')} · آخر مرة: ${m.last_day || '—'}${m.last_meter != null ? ' (' + m.last_meter + ')' : ''} · الموعد: ${m.due_day || ''}${m.due_meter != null ? ' / عداد ' + m.due_meter : ''}${m.cur_meter != null ? ' · العداد الحين ' + m.cur_meter : ''}</small></span><span><span class="tag ${MS[m.state][1]}">${MS[m.state][0]}</span> <button class="ghost xs" data-a="mDone" data-e="${esc(m.equipment_id)}" data-k="${m.kind}">✓ تم</button></span></div>`;
   const byEq = {}; st_.forEach(m => (byEq[m.equipment_id] = byEq[m.equipment_id] || []).push(m));
   const list = f === 'due' ? st_.filter(m => m.state === 'overdue' || m.state === 'soon') : st_;
   const n = s => st_.filter(m => m.state === s).length;
