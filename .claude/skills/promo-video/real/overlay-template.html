@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ar"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Cairo;font-weight:900;src:url(fs-cairo/files/cairo-arabic-900-normal.woff2)}
+@font-face{font-family:Cairo;font-weight:800;src:url(fs-cairo/files/cairo-arabic-800-normal.woff2)}
+@font-face{font-family:Cairo;font-weight:700;src:url(fs-cairo/files/cairo-arabic-700-normal.woff2)}
+@font-face{font-family:Plex;font-weight:600;src:url(plex600.woff2)}
+*{box-sizing:border-box}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:transparent}
+#stage{position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden;direction:rtl}
+.layer{position:absolute;inset:0}
+#scrim{position:absolute;inset:0;background:linear-gradient(rgba(8,11,24,.70) 0%,rgba(8,11,24,.38) 30%,rgba(8,11,24,0) 52%,rgba(8,11,24,0) 74%,rgba(8,11,24,.55) 100%)}
+.blk{position:absolute;left:70px;right:70px;text-align:center;display:none}
+.ln{display:block;font-family:Cairo;font-weight:900;color:#fff;line-height:1.28;white-space:nowrap;
+  text-shadow:0 2px 0 rgba(0,0,0,.25),0 6px 30px rgba(0,0,0,.55)}
+.ln>span{display:inline-block}
+.gold{color:#F5BC3A}
+.plate{display:inline-block;padding:2px 38px 12px;border-radius:16px;text-shadow:none;color:#fff}
+.kick{display:inline-flex;align-items:center;gap:16px;font-family:Plex;font-weight:600;font-size:34px;letter-spacing:.5px;color:#fff;
+  background:rgba(14,18,40,.62);padding:8px 26px;border-radius:999px;border:1.5px solid rgba(255,255,255,.22);margin-bottom:26px}
+.kick b{font-family:Plex;color:#F5BC3A;font-weight:600}
+.tag{position:absolute;left:0;right:0;text-align:center;top:1540px;display:none}
+.tag span{display:inline-flex;align-items:center;gap:14px;font-family:Cairo;font-weight:700;font-size:40px;color:#fff;background:rgba(14,18,40,.72);padding:10px 32px;border-radius:999px;border:1.5px solid rgba(255,255,255,.2)}
+.tag i{width:14px;height:14px;border-radius:50%;background:#F5BC3A;display:inline-block}
+#wipe{position:absolute;inset:-260px}
+#wipe i{position:absolute;top:0;bottom:0;width:1600px;transform:skewX(-14deg);display:none}
+#leak{position:absolute;inset:0;mix-blend-mode:screen;opacity:0}
+#flash{position:absolute;inset:0;background:#fff;opacity:0}
+#grain{position:absolute;inset:0;opacity:.09}
+#vig{position:absolute;inset:0;background:radial-gradient(ellipse 85% 75% at 50% 50%,transparent 58%,rgba(0,0,0,.45))}
+#end{position:absolute;inset:0;background:#fff;display:none;overflow:hidden}
+#end .glow{position:absolute;left:-200px;right:-200px;top:420px;height:900px;background:radial-gradient(ellipse at 50% 50%,rgba(245,188,58,.16),rgba(245,188,58,0) 60%)}
+#logo{position:absolute;left:140px;width:800px;top:520px;mix-blend-mode:multiply}
+#end .ln{color:#161b30;text-shadow:none}
+.rule{position:absolute;height:8px;border-radius:4px}
+</style></head><body><div id="stage">
+<div id="scrim"></div>
+<div class="layer" id="L"></div>
+<div class="tag" id="loc"><span><i></i>الرياض · المملكة العربية السعودية</span></div>
+<div id="end"><div class="glow"></div><img id="logo" src="logo.png"><div class="layer" id="E"></div></div>
+<div id="vig"></div>
+<div id="leak"></div>
+<canvas id="grain" width="540" height="960"></canvas>
+<div id="wipe"><i style="background:#F5BC3A"></i><i style="background:#5C8F6B"></i><i style="background:#26305e"></i></div>
+<div id="flash"></div>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const cl=(x,a,b)=>Math.min(1,Math.max(0,(x-a)/(b-a))),lerp=(a,b,k)=>a+(b-a)*k;
+const expoOut=x=>x>=1?1:1-Math.pow(2,-10*x),expoIO=x=>x<=0?0:x>=1?1:x<.5?Math.pow(2,20*x-10)/2:(2-Math.pow(2,-20*x+10))/2;
+const backOut=x=>{const c=1.6;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const L=$('#L'),E=$('#E');
+// block = several lines; each line: [html, size, inTime, style]
+function blk(top,lines,tout,par=L,kick=null){const d=document.createElement('div');d.className='blk';d.style.top=top+'px';
+  let h=kick?`<div><span class="kick">${kick}</span></div>`:'';
+  lines.forEach(([html,size])=>{h+=`<div class="ln" style="font-size:${size}px"><span>${html}</span></div>`});
+  d.innerHTML=h;par.appendChild(d);
+  return {d,lines,tout,kick:d.querySelector('.kick')}}
+const B=[];
+const add=(...a)=>{const b=blk(...a);B.push(b);return b};
+add(330,[['كل إنجاز كبير',128,.35],['<span class="gold">يبدأ من الأرض</span>',150,1.55]],3.86);
+add(330,[['من قلب المملكة',120,4.3],['<span class="gold">نبني معك</span>',176,5.75]],7.86);
+add(300,[['قلّابات',250,8.2],['<span class="plate" style="background:#F5BC3A;color:#161b30">تنقل</span>',150,8.95]],11.9,L,'<b>01</b> النقل');
+add(300,[['شيولات',250,12.2],['<span class="plate" style="background:#F5BC3A;color:#161b30">تحمّل</span>',150,12.95]],15.9,L,'<b>02</b> التحميل');
+add(300,[['فريق عمل',180,16.25],['<span class="gold">لا يعرف المستحيل</span>',112,17.25]],19.92,L,'<b>03</b> الفريق');
+add(280,[['<span class="plate" style="background:#F5BC3A;color:#161b30">لودرات</span>',150,20.3],['<span class="plate" style="background:#5C8F6B">حفّارات</span>',150,20.92],['<span class="plate" style="background:#26305e">جاهزة لمشروعك</span>',118,21.72]],23.95,L,'<b>04</b> المعدّات');
+add(1020,[['مؤسسة',70,24.35],['مروان إبراهيم النحاس',112,25.1],['<span class="gold">للمقاولات</span>',112,26.95]],28.0);
+// end card
+const en=blk(990,[['مؤسسة مروان إبراهيم النحاس',62,29.0],['للمقاولات',62,29.2]],99,E);B.push(en);
+const tg=blk(1230,[['<span class="plate" style="background:#26305e;padding:4px 46px 14px">شريكك في <span style="color:#F5BC3A">الإنجاز</span></span>',72,30.45]],99,E);B.push(tg);
+const rules=['#F5BC3A','#5C8F6B','#26305e'].map((c,i)=>{const r=document.createElement('div');r.className='rule';r.style.background=c;E.appendChild(r);return r});
+// fit every line to the safe width
+function fit(){$('#end').style.display='block';B.forEach(b=>{b.d.style.display='block';b.d.querySelectorAll('.ln').forEach(l=>{const s=l.firstElementChild;const max=b.d.clientWidth-10;const w=s.getBoundingClientRect().width;if(w>max){l.style.fontSize=(parseFloat(l.style.fontSize)*max/w)+'px'}});b.d.style.display='none'});$('#end').style.display='none'}
+function show(b,t){const on=t>=b.lines[0][2]-.02&&t<b.tout+.3;b.d.style.display=on?'block':'none';if(!on)return;
+  const out=expoIO(cl(t,b.tout,b.tout+.28));
+  if(b.kick){const k=expoOut(cl(t,b.lines[0][2]-.15,b.lines[0][2]+.35));b.kick.style.opacity=k*(1-out);b.kick.style.transform=`translateY(${(1-k)*30}px)`}
+  b.d.querySelectorAll('.ln').forEach((l,i)=>{const ti=b.lines[i][2];const k=cl(t,ti,ti+.45);const e=expoOut(k);const s=lerp(1.12,1,backOut(k));
+    const sp=l.firstElementChild;sp.style.opacity=Math.min(1,k*3.2)*(1-out);
+    sp.style.transform=`translateY(${(1-e)*60-out*40}px) scale(${s})`;sp.style.filter=k<1?`blur(${(1-e)*14}px)`:'none'})}
+const g=$('#grain').getContext('2d'),gi=g.createImageData(540,960);
+function grain(f){let s=f*9301+49297;for(let i=0;i<gi.data.length;i+=4){s=(s*16807)%2147483647;const v=s&255;gi.data[i]=gi.data[i+1]=gi.data[i+2]=v;gi.data[i+3]=Math.abs(v-128)}g.putImageData(gi,0,0)}
+const WIPES=[16.08,24.12];
+function wipe(t){const ws=[...$('#wipe').children];ws.forEach(e=>e.style.display='none');for(const t0 of WIPES){const a=t0-.4;if(t>a&&t<a+1.05){ws.forEach((e,i)=>{const k=expoIO(cl(t,a+i*.05,a+i*.05+.8));e.style.left=`${lerp(1800,-2000,k)}px`;e.style.display='block'})}}}
+const LEAKS=[[4.02,.7],[12.06,.55],[20.1,.6],[8.04,.5]];
+function leak(t){let o=0,c=0;LEAKS.forEach(([t0,a],i)=>{const k=cl(t,t0-.12,t0)*(1-cl(t,t0,t0+.45));if(k>o){o=k*a;c=i}});const el=$('#leak');el.style.opacity=o;
+  const x=[20,80,30,70][c];el.style.background=`radial-gradient(ellipse 70% 55% at ${x}% 40%,rgba(255,170,60,.95),rgba(255,90,20,.35) 45%,rgba(0,0,0,0) 75%)`}
+window.render=t=>{window.T=t;grain(Math.floor(t*30));
+  const vid=t<28.14;$('#scrim').style.display=vid?'block':'none';
+  B.forEach(b=>show(b,t));
+  const lk=expoOut(cl(t,4.5,5.0))*(1-cl(t,7.7,7.95));const loc=$('#loc');loc.style.display=lk>0?'block':'none';loc.style.opacity=lk;loc.style.transform=`translateY(${(1-lk)*40}px)`;
+  $('#flash').style.opacity=cl(t,7.92,8.04)*(1-cl(t,8.04,8.3))*.9+cl(t,32.1,32.16)*(1-cl(t,32.16,32.5))*.35;
+  leak(t);
+  $('#vig').style.opacity=vid?1:0.15;
+  const end=$('#end');if(t>=27.8){end.style.display='block';const k=expoIO(cl(t,27.8,28.4));end.style.clipPath=`circle(${k*150}% at 50% 50%)`;
+    const lo=$('#logo');const lk2=expoOut(cl(t,28.25,29.3));lo.style.transform=`scale(${lerp(.9,1,lk2)}) scale(${1+.03*expoOut(cl(t,32.16,32.4))*(1-cl(t,32.4,33.2))})`;lo.style.opacity=Math.min(1,cl(t,28.25,28.7));lo.style.filter=`blur(${(1-lk2)*10}px)`;
+    rules.forEach((r,i)=>{const kk=expoOut(cl(t,29.0+i*.1,29.8+i*.1));const w=[300,180,90][i]*kk;r.style.width=w+'px';r.style.left=(540-w/2)+'px';r.style.top=(1196+i*16)+'px'});
+  }else end.style.display='none';
+  wipe(t);};
+Promise.all(['900','800','700'].map(w=>document.fonts.load(w+' 100px Cairo','مؤسسة عربي')).concat([document.fonts.load('600 40px Plex','04 ab')])).then(()=>document.fonts.ready).then(()=>{fit();fit();window.ready=true});
+</script></body></html>

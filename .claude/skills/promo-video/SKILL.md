@@ -1,9 +1,13 @@
 ---
 name: promo-video
-description: Make a vertical promo or ad video for the company (ALNAHAS / مؤسسة مروان إبراهيم النحاس للمقاولات) entirely from code — 3D equipment scenes, kinetic Arabic typography, Arabic male narration, music and sound effects. Use when asked for a video, reel, ad, إعلان, مقطع, or motion graphics for the company.
+description: Make a vertical promo or ad video for the company (ALNAHAS / مؤسسة مروان إبراهيم النحاس للمقاولات) from real stock footage (preferred) or entirely from code — real Pexels shots cut to CC0 music or 3D equipment scenes, kinetic Arabic typography, Arabic male narration, music and sound effects. Use when asked for a video, reel, ad, إعلان, مقطع, or motion graphics for the company.
 ---
 
-# Promo video (code-only pipeline)
+# Promo video
+
+**Preferred route: real footage. Read `REAL-FOOTAGE.md` first.** It covers free stock footage, CC0 human-made music and recorded SFX, a livelier cloned voice and a transparent text layer. The owner approved this look (alnahas-ad-v6). The code-only 3D pipeline below is the fallback.
+
+## Code-only pipeline (fallback)
 
 Everything is generated from code: no stock footage, no paid services.
 Output: 1080×1920, 30 fps, H.264 + AAC, about 30 s, loudness −14 LUFS.
