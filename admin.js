@@ -476,6 +476,8 @@ function aSlips() {
     <div class="seg wide">${[['all', 'الكل'], ['draft', 'غير معتمد'], ['approved', 'معتمد']].map(([k, l]) => `<button data-a="slipF" data-v="${k}" class="${f === k ? 'on' : ''}">${l}</button>`).join('')}</div>
     <div class="kpis"><div><small>عدد العمال</small><b>${list.length}</b></div><div><small>مجموع المبالغ النهائية</small><b>${money(total)}</b></div><div><small>معتمد</small><b>${rows.filter(r => r.s?.status === 'approved').length}/${rows.length}</b></div></div>
     <div class="codes">${list.map(({ c, p, s }) => `<button class="code ${s?.status === 'approved' ? 's-active' : ''}" data-s="${c.code}"><b>${esc(c.name)}</b><small>${p.present} يوم · ${Math.round(hNum(p.ms))} ساعة · ${p.grade}</small><small>النظام: ${money(p.system)}</small><small><b>النهائي: ${money(p.final)}</b> ${s?.status === 'approved' ? '✅ معتمد' : '⏳ غير معتمد'}</small></button>`).join('') || '<p class="mut">لا يوجد</p>'}</div>
+    ${isMgr() && A.ym < rYM() ? (() => { const ready = rows.filter(r => r.s?.status !== 'approved' && !r.p.pend).length, pend = rows.filter(r => r.s?.status !== 'approved' && r.p.pend).length;
+      return ready ? `<button class="btn" data-a="slipApproveAll">✓ اعتماد كل التماشيط الجاهزة (${ready})</button>${pend ? `<p class="mut sm">${pend} تمشيط فيه عذر بانتظار القرار — قرّر العذر أول ثم يعتمد.</p>` : ''}` : ''; })() : ''}
     <button class="btn green" data-a="csvSlips">تنزيل ملف الرواتب (Excel)</button>`;
 }
 function aSlip(code) {
@@ -735,6 +737,14 @@ async function aAct(act, d, el, ev) {
       const row = { code: d.c, month: A.ym, final_amount: fa, final_reason: fa != null ? fr : null, rating: el.rt.value || p.grade };
       if (go === 'approve') { if (p.pend && !confirm(`فيه ${p.pend} عذر بانتظار القرار. تعتمد التمشيط؟`)) return; Object.assign(row, { status: 'approved', approved_by: S.session.user.id, approved_at: new Date().toISOString() }); }
       return run(sb.from('payslips').upsert(row), go === 'approve' ? 'تم اعتماد التمشيط' : 'تم الحفظ');
+    }
+    case 'slipApproveAll': {   // اعتماد جماعي: كل تمشيط ما فيه عذر معلّق
+      const L_ = D.codes.filter(c => c.status !== 'free' && c.start_date && c.start_date <= A.ym + '-31').map(c => ({ c, p: payOf(c), s: D.slips.find(x => x.code === c.code) })).filter(r => r.s?.status !== 'approved' && !r.p.pend);
+      if (!L_.length || !confirm(`اعتماد ${L_.length} تمشيط لشهر ${A.ym}؟
+المجموع: ${money(L_.reduce((n, r) => n + r.p.final, 0))} ريال
+(اللي فيه مبلغ يدوي ينعتمد بمبلغه)`)) return;
+      const now = new Date().toISOString();
+      return run(sb.from('payslips').upsert(L_.map(r => ({ code: r.c.code, month: A.ym, final_amount: r.s?.final_amount ?? null, final_reason: r.s?.final_reason ?? null, rating: r.s?.rating || r.p.grade, status: 'approved', approved_by: S.session.user.id, approved_at: now }))), `انعتمد ${L_.length} تمشيط ✓`);
     }
     case 'slipUnapprove': return run(sb.from('payslips').update({ status: 'draft', approved_by: null, approved_at: null }).eq('code', d.c).eq('month', A.ym), 'أُلغي الاعتماد');
     case 'slipPrint': return printSlip(d.c);

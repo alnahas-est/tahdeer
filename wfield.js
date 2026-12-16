@@ -218,7 +218,7 @@ async function wActField(act, d) {
   } else if (act === 'warnAck') {
     await enqueue({ t: 'warnAck', wid: id }); wRender();
   } else if (act === 'fuel') {
-    const el = sheet(`<h3>${esc(T.fuelBtn)}</h3><div class="frm1"><button class="btn wide" id="fr">${esc(T.receipt)}</button><div id="fprev"></div><label class="fl">${esc(T.liters)}<input id="fl" inputmode="decimal" dir="ltr"></label><label class="fl">${esc(T.amountSar)}<input id="fa" inputmode="decimal" dir="ltr"></label>
+    const el = sheet(`<h3>${esc(T.fuelBtn)}</h3><div class="frm1"><button class="btn wide" id="fr">${esc(T.receipt)}</button><div id="fprev"></div>${helpBtn('fuel')}<label class="fl">${esc(T.liters)}<input id="fl" inputmode="decimal" dir="ltr"></label><label class="fl">${esc(T.amountSar)}<input id="fa" inputmode="decimal" dir="ltr"></label>
       <label class="fl">${esc(T.meterOpt)}<input id="fm" inputmode="decimal" dir="ltr"></label><label class="fl">${esc(T.station)}<input id="fs"></label>
 </div>
       <div class="row2"><button class="ghost" id="fc">${esc(T.cancel)}</button><button class="btn" id="fo" disabled>${esc(T.save)}</button></div>`, T.dir);
@@ -226,16 +226,16 @@ async function wActField(act, d) {
     el.querySelectorAll('[inputmode=decimal]').forEach(i => i.oninput = () => { i.value = toLatin(i.value).replace(/[^\d.]/g, ''); ok(); });
     const ok = () => el.q('#fo').disabled = !rc;   // الأهم صورة الفاتورة، والأرقام اختيارية
     el.q('#fr').onclick = async () => { const v = await capture('photo'); if (v) { rc = v; el.q('#fprev').innerHTML = `<img src="${v}" class="docimg" alt="">`; ok(); } };
-    el.q('#fc').onclick = el.close;
+    bindHelp(el); el.q('#fc').onclick = el.close;
     el.q('#fo').onclick = async () => { el.close(); await enqueue({ t: 'fuel', liters: num('#fl'), amount: num('#fa'), meter: num('#fm'), station: el.q('#fs').value.trim(), files: { receipt: rc } }); toast(T.fuelSaved); wRender(); };
   } else if (act === 'acc') {
     const media = []; let voice = null, inj = false;
     const vb = voiceBox(v => voice = v);
-    const el = sheet(`<h3>🚨 ${esc(T.accT)}</h3><p class="err">${esc(T.accHint)}</p><div class="row2"><button class="btn dark" id="ap">${esc(T.addPhoto)}</button><button class="btn dark" id="av">${esc(T.addVideo)}</button></div><div id="aprev" class="aprev"></div>
+    const el = sheet(`<h3>🚨 ${esc(T.accT)}</h3><p class="err">${esc(T.accHint)}</p>${helpBtn('acc')}<div class="row2"><button class="btn dark" id="ap">${esc(T.addPhoto)}</button><button class="btn dark" id="av">${esc(T.addVideo)}</button></div><div id="aprev" class="aprev"></div>
       <p><b>${esc(T.injuries)}</b></p><div class="seg"><button data-i="0" class="on">${esc(T.no)}</button><button data-i="1">${esc(T.yes)}</button></div>
       <label class="fl">${esc(T.place)}<input id="apl"></label><textarea id="at" rows="3" class="bigtext" placeholder="${esc(T.whatHappened)}"></textarea>${vb.html}
       <div class="row2"><button class="ghost" id="ac">${esc(T.cancel)}</button><button class="btn red" id="ao" disabled>${esc(T.send)}</button></div>`, T.dir);
-    vb.bind(el);
+    vb.bind(el); bindHelp(el);
     el.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { inj = b.dataset.i === '1'; el.querySelectorAll('[data-i]').forEach(x => x.className = x === b ? (inj ? 'on bad' : 'on') : ''); });
     const add = async m => { const v = await capture(m); if (!v || media.length >= 6) return; media.push(v); el.q('#aprev').insertAdjacentHTML('beforeend', m === 'video' ? `<video src="${v}" class="th"></video>` : `<img src="${v}" class="th" alt="">`); el.q('#ao').disabled = false; };
     el.q('#ap').onclick = () => add('photo'); el.q('#av').onclick = () => add('video');
@@ -278,3 +278,8 @@ async function pollJobs() {
 }
 setInterval(pollJobs, 20000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) pollJobs(); });
+// شرح الديزل والحادث (زر «إذا ما تعرف اضغط هنا» داخل النافذة)
+Object.assign(L.ar.help, { fuel: 'صوّر فاتورة الديزل، هذا الأهم. عدد اللترات والمبلغ والعداد اختيارية: اكتبها إذا تعرفها. بعدين اضغط حفظ.', acc: 'إذا صار حادث: صوّر المكان والسيارة، وسجّل صوتك تشرح وش صار، واكتب إذا فيه إصابات. الموقع ينرسل لحاله للإدارة.' });
+Object.assign(L.en.help, { fuel: 'Take a photo of the diesel receipt — that is the important part. Litres, amount and meter are optional. Then tap Save.', acc: 'If there is an accident: photograph the place and the vehicle, record your voice explaining what happened, and say if anyone is injured. Your location is sent to the office automatically.' });
+Object.assign(L.ur.help, { fuel: 'ڈیزل کی رسید کی تصویر لیں، یہ سب سے اہم ہے۔ لیٹر، رقم اور میٹر اختیاری ہیں۔ پھر محفوظ کریں دبائیں۔', acc: 'حادثہ ہو تو جگہ اور گاڑی کی تصویر لیں، آواز ریکارڈ کر کے بتائیں کیا ہوا، اور بتائیں کوئی زخمی ہے یا نہیں۔ آپ کی جگہ خود دفتر کو چلی جاتی ہے۔' });
+if (L.ps && L.ps.help) Object.assign(L.ps.help, { fuel: 'د ډیزلو د رسید عکس واخلئ، دا تر ټولو مهم دی. لیټر، پیسې او میټر اختیاري دي. بیا «ثبت» کېکاږئ.', acc: 'که حادثه وشوه: د ځای او موټر عکس واخلئ، په غږ ووایاست چې څه وشول، او ووایاست چې څوک ټپي دي که نه. ستاسو ځای پخپله دفتر ته ځي.' });

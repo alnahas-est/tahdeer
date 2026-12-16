@@ -436,7 +436,7 @@ async function orgDel(id) {
   toast('حُذف'); await orgLoad();
 }
 // ملف الشهر كامل: كل مجلد لحاله
-const DIR = { timesheets: '01-التماشيط', payroll: '02-الرواتب', receipts: '03-سندات الاستلام', letters: '04-الخطابات', contracts: '05-العقود', client_inv: '06-فواتير العملاء', gov: '07-الجهات الحكومية', other: '08-أخرى' };
+const DIR = { timesheets: '01-التماشيط', payroll: '02-الرواتب', receipts: '03-سندات الاستلام', letters: '04-الخطابات', contracts: '05-العقود', client_inv: '06-فواتير العملاء', gov: '07-الجهات الحكومية', other: '08-أخرى', field: '09-المخالفات والحوادث', debts: '10-العهد والمديونيات', warns: '11-الإنذارات والجزاءات' };
 async function orgZip() {
   const ym = A.ym, out = [], enc = new TextEncoder(), D = D_();
   const msg = document.createElement('div'); msg.className = 'bar'; msg.style.cssText = 'position:fixed;top:12px;left:12px;right:12px;z-index:200'; document.body.append(msg);
@@ -460,7 +460,33 @@ async function orgZip() {
     const rs = P.rc.filter(r => r.status === 'signed'); i = 0;
     const asPdf = async (html, land) => { try { return { ext: 'pdf', data: new Uint8Array(await (await docPdfBlob(html, land)).arrayBuffer()) }; } catch (e) { return { ext: 'html', data: enc.encode(html) }; } };
     for (const r of rs) { say(`سندات الاستلام ${++i}/${rs.length}`); const d = await rcptDoc(r), pf = await asPdf(d.html, d.land); out.push({ name: `${DIR.receipts}/${fn(cName(r.code) + ' ' + r.code)}.${pf.ext}`, data: pf.data }); }
-    // ٤) ملفات الأرشيف المرفوعة
+    // ٤) الميدان: صور المخالفات وملفات الحوادث + قوائمها، والعهد والمديونيات، والإنذارات
+    const grab = async (path, name) => { try { const { data, error } = await sb.storage.from('media').download(path); if (error || !data) return; out.push({ name, data: new Uint8Array(await data.arrayBuffer()) }); } catch (e) { } };
+    const inM = v => String(v || '').slice(0, 7) === ym, ex = p => (p.split('.').pop() || 'jpg').toLowerCase();
+    const vs = (D.viols || []).filter(v => inM(v.at)), as = (D.accs || []).filter(a => inM(a.at));
+    if (vs.length || as.length) {
+      say('المخالفات والحوادث');
+      for (const v of vs) if (v.photo_path) await grab(v.photo_path, `${DIR.field}/مخالفة ${fn((v.equipment_id || '') + ' ' + String(v.at).slice(0, 10))}-${v.id}.${ex(v.photo_path)}`);
+      for (const a of as) { let k = 0; for (const m of a.media || []) await grab(m, `${DIR.field}/حادث ${fn((a.equipment_id || '') + ' ' + String(a.at).slice(0, 10))}-${a.id}-${++k}.${ex(m)}`); }
+      out.push({ name: `${DIR.field}/قائمة المخالفات والحوادث ${ym}.xlsx`, data: new Uint8Array(await xlsxBlob([
+        { name: 'المخالفات', title: `المخالفات — ${ymAr(ym)}`, head: ['التاريخ', 'المعدة', 'السائق', 'النوع', 'المبلغ', 'الحالة', 'صورة'], rows: vs.map(v => [String(v.at).slice(0, 10), v.equipment_id || '', v.code ? cName(v.code) : '', v.kind || '', +v.amount || 0, ({ open: 'مفتوحة', charged: 'على السائق', company: 'على المؤسسة', paid: 'مدفوعة' })[v.status] || v.status, !!v.photo_path]), sum: [4] },
+        { name: 'الحوادث', title: `الحوادث — ${ymAr(ym)}`, head: ['التاريخ', 'المعدة', 'السائق', 'المكان', 'نجم', 'إصابات', 'الوصف', 'الحالة', 'ملفات'], rows: as.map(a => [String(a.at).slice(0, 10), a.equipment_id || '', cName(a.code), a.place || '', a.najm_no || '', !!a.injuries, a.description || '', a.status === 'open' ? 'مفتوح' : 'مغلق', (a.media || []).length]) }]).arrayBuffer()) });
+    }
+    if (isMgr() || canMoney()) {
+      const dr = await sb.from('debts').select('*').eq('status', 'active').order('day');
+      if (!dr.error && (dr.data || []).length) {
+        say('العهد والمديونيات');
+        const K = { cash: ['عهدة نقدية', 1], debt: ['دين / سلفة', 1], item: ['عهدة أغراض', 1], back: ['سداد / ترجيع', -1] }, B = {};
+        dr.data.forEach(x => { const b = B[x.person] = B[x.person] || [x.person, x.role || '', 0]; b[2] = r2(b[2] + K[x.kind][1] * (+x.amount || 0)); });
+        out.push({ name: `${DIR.debts}/العهد والمديونيات حتى ${ym}.xlsx`, data: new Uint8Array(await xlsxBlob([
+          { name: 'الأرصدة', title: 'العهد والمديونيات — الرصيد', head: ['الشخص', 'الصفة', 'عليه'], rows: Object.values(B), sum: [2] },
+          { name: 'الحركات', title: 'كل الحركات', head: ['التاريخ', 'الشخص', 'الصفة', 'النوع', 'المبلغ', 'الشيء', 'السبب', 'سجّله'], rows: dr.data.map(x => [x.day, x.person, x.role || '', K[x.kind][0], +x.amount || 0, x.item || '', x.reason || '', x.by_name || '']) }]).arrayBuffer()) });
+        for (const x of dr.data.filter(x => inM(x.day) && x.photo_path)) await grab(x.photo_path, `${DIR.debts}/${fn(x.person + ' ' + x.day)}-${x.id}.${ex(x.photo_path)}`);
+      }
+    }
+    const wm = (D.warns || []).filter(w => inM(w.day));
+    if (wm.length) out.push({ name: `${DIR.warns}/الإنذارات والجزاءات ${ym}.xlsx`, data: new Uint8Array(await xlsxBlob({ name: 'الإنذارات', title: `الإنذارات والجزاءات — ${ymAr(ym)}`, head: ['التاريخ', 'العامل', 'المستوى', 'السبب', 'الحالة', 'استلم إلكترونياً'], rows: wm.map(w => [w.day, cName(w.code), w.level || '', w.reason || w.text || '', w.status || '', w.ack_at ? 'نعم' : 'لا']) }).arrayBuffer()) });
+    // ٥) ملفات الأرشيف المرفوعة
     i = 0;
     for (const x of P.org.files) {
       say(`ملفات الأرشيف ${++i}/${P.org.files.length}`);

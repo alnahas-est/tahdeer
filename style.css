@@ -298,3 +298,8 @@ fieldset.pen{border:1.5px dashed #e3c9c9;border-radius:16px;padding:10px 12px;di
 .flash{outline:3px solid #f2b530;outline-offset:3px;animation:flashk 1.2s ease 2}@keyframes flashk{50%{outline-color:transparent}}
 .alact{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;flex:none}
 img.broken{opacity:.35;background:var(--line,#ddd)}
+.qhelp{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;margin-inline-start:8px;border-radius:50%;border:1.5px solid currentColor;background:transparent;color:var(--mut,#6b7280);font:700 13px/1 inherit;cursor:pointer;vertical-align:middle;padding:0;opacity:.75}
+.qhelp:hover,.qhelp:focus-visible{opacity:1;color:var(--pr,#2b3a67)}
+.helpl{margin:8px 0 16px;padding-inline-start:22px;line-height:1.9}
+.helpl li{margin-bottom:6px}
+@media print{.qhelp{display:none!important}}
