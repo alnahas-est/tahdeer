@@ -40,7 +40,8 @@ function truckField(e) {
 function aField() {
   const D = D_(), sec = A.fsec || 'jobs';
   const secs = [['jobs', '🔧 طلبات البنشري', D.jobs.filter(j => ['open', 'taken', 'arrived'].includes(j.status)).length], ['custody', '📦 العهد'], ['fuel', '⛽ الديزل'], ['warns', '⚠ الإنذارات'], ['viols', '🚦 المخالفات', D.viols.filter(v => v.status === 'open').length], ['accs', '🚨 الحوادث', D.accs.filter(a => a.status === 'open').length]];
-  const body = { jobs: fJobs, custody: fCustody, fuel: fFuel, warns: fWarns, viols: fViols, accs: fAccs }[sec]();
+  if (isMgr() || canMoney()) secs.push(['debts', '💳 المديونيات']);
+  const body = { jobs: fJobs, custody: fCustody, fuel: fFuel, warns: fWarns, viols: fViols, accs: fAccs, debts: fDebts }[sec]();
   return `<h2>الميدان</h2><div class="seg wide">${secs.map(([k, l, n]) => `<button data-a="fsec" data-v="${k}" class="${sec === k ? 'on' : ''}">${l}${n ? ` <b class="dot">${n}</b>` : ''}</button>`).join('')}</div>${body}`;
 }
 function jobCard(j) {
@@ -64,6 +65,7 @@ function fCustody() {
   return `<form data-f="custAdd" class="card frm"><h3>تسليم عهدة</h3><label>العامل${wSel('c', '', false)}</label><label>الشيء<input name="i" required placeholder="جوال، جهاز، عدة…"></label><label>العدد<input name="q" type="number" value="1" min="1" dir="ltr"></label><label>الرقم التسلسلي<input name="s" dir="ltr"></label><label>تاريخ التسليم<input name="d" type="date" value="${rDate()}"></label><label class="chkl"><input type="checkbox" name="ph"> صورة</label><button class="btn">حفظ العهدة</button></form>
     <h3>عند العمال الآن (${held.length})</h3>${D.custody.map(c => `<div class="card sm"><div class="sp"><span>${c.photo_path ? thumb(c.photo_path, 'th sm') : ''} <b>${esc(c.item)}</b>${c.qty > 1 ? ' × ' + c.qty : ''} ${c.serial ? `<small dir="ltr">${esc(c.serial)}</small>` : ''}</span><span class="tag ${c.status === 'held' ? 'green' : c.status === 'returned' ? '' : 'red'}">${CS[c.status]}</span></div>
       <small><button class="lnk" data-w="${c.code}">${esc(cName(c.code))}</button> · سُلّمت ${c.given_day}${c.returned_day ? ' · رجعت ' + c.returned_day : ''}${c.return_note ? ' · ' + esc(c.return_note) : ''}</small>
+      ${isStaffW() ? `<div class="acts"><button class="ghost xs" data-a="attach" data-k="cust" data-id="${c.id}">📎 ${c.photo_path ? 'تغيير صورة العهدة' : 'أرفق صورة العهدة'}</button></div>` : ''}
       ${c.status === 'held' ? `<div class="acts"><button class="ghost xs" data-a="custRet" data-id="${c.id}" data-v="returned">✓ استلمناها</button><button class="ghost xs red" data-a="custRet" data-id="${c.id}" data-v="damaged">تالفة</button><button class="ghost xs red" data-a="custRet" data-id="${c.id}" data-v="lost">مفقودة</button></div>` : `<div class="acts"><button class="ghost xs" data-a="undo" data-k="cust" data-id="${c.id}">↺ تراجع</button></div>`}</div>`).join('') || '<p class="mut">لا يوجد</p>'}`;
 }
 function fFuel() {
@@ -85,6 +87,7 @@ function fViols() {
     <label>رقم المخالفة<input name="r" dir="ltr"></label><label>نوع المخالفة<input name="k" placeholder="سرعة، وزن، إشارة…"></label><label>المبلغ<input name="a" type="number" step="0.01" dir="ltr"></label><label>المكان<input name="p"></label><label class="chkl"><input type="checkbox" name="ph"> صورة المخالفة</label><button class="btn">حفظ المخالفة</button></form>
     ${D.viols.map(v => `<div class="card sm" data-hl="viol-${v.id}"><div class="sp"><b>🚦 <span dir="ltr">${esc(v.equipment_id || '—')}</span> · ${fDT(v.at)}</b><span class="tag ${VS[v.status][1]}">${VS[v.status][0]}</span></div>
       <small>${v.code ? `السائق: <button class="lnk" data-w="${v.code}">${esc(cName(v.code))}</button>` : '<span class="red">السائق غير محدد</span>'}${v.kind ? ' · ' + esc(v.kind) : ''}${v.amount ? ' · <b>' + money(v.amount) + ' ريال</b>' : ''}${v.ref_no ? ' · رقم ' + esc(v.ref_no) : ''}${v.place ? ' · ' + esc(v.place) : ''}</small>${v.photo_path ? thumb(v.photo_path, 'th sm') : ''}
+      ${isStaffW() ? `<div class="acts"><button class="ghost xs" data-a="attach" data-k="viol" data-id="${v.id}">📎 ${v.photo_path ? 'تغيير صورة المخالفة' : 'أرفق صورة المخالفة'}</button></div>` : ''}
       ${v.status === 'open' ? `<div class="acts">${v.code ? `<button class="ghost xs red" data-a="violSt" data-id="${v.id}" data-v="charged">على السائق${canMoney() && v.amount ? ' (خصم من التمشيط)' : ''}</button>` : ''}<button class="ghost xs" data-a="violSt" data-id="${v.id}" data-v="company">على المؤسسة</button><button class="ghost xs" data-a="violSt" data-id="${v.id}" data-v="paid">مدفوعة</button></div>` : `<div class="acts"><button class="ghost xs" data-a="undo" data-k="viol" data-id="${v.id}">↺ تراجع</button></div>`}</div>`).join('') || '<p class="mut">لا يوجد</p>'}`;
 }
 function fAccs() {
@@ -93,6 +96,7 @@ function fAccs() {
     ${D.accs.map(a => `<div class="card sm" data-hl="acc-${a.id}"><div class="sp"><b>🚨 ${esc(cName(a.code))} · <span dir="ltr">${esc(a.equipment_id || '')}</span></b><span class="tag ${a.status === 'open' ? 'red' : ''}">${a.status === 'open' ? 'مفتوح' : 'مغلق'}</span></div>
       <small>${fDT(a.at)}${a.place ? ' · ' + esc(a.place) : ''}${a.injuries ? ' · <b class="red">فيه إصابات</b>' : ''}${a.najm_no ? ' · نجم ' + esc(a.najm_no) : ''}</small>${a.description ? `<p>${esc(a.description)}</p>` : ''}
       <div class="ph2">${(a.media || []).map(m => thumb(m)).join('')}${a.voice_path ? `<audio controls preload="none" data-path="${esc(a.voice_path)}"></audio>` : ''}${a.lat ? `<a class="ghost xs" target="_blank" href="https://maps.google.com/?q=${a.lat},${a.lng}">📍 الموقع</a>` : ''}</div>
+      ${isStaffW() ? `<div class="acts"><button class="ghost xs" data-a="attach" data-k="acc" data-id="${a.id}">📎 أرفق صورة أو ملف (تقرير الحادث، التقدير، نجم)</button></div>` : ''}
       ${a.admin_note ? `<p class="note">${esc(a.admin_note)}</p>` : ''}${a.status === 'open' ? `<div class="acts"><button class="ghost xs" data-a="accClose" data-id="${a.id}">إغلاق مع ملاحظة</button></div>` : `<div class="acts"><button class="ghost xs" data-a="undo" data-k="acc" data-id="${a.id}">↺ تراجع</button> <small class="mut">يرجّع الحادث مفتوح</small></div>`}</div>`).join('') || '<p class="mut">لا يوجد</p>'}`;
 }
 
@@ -234,6 +238,39 @@ async function aActField(act, d, el, ev, run) {
     case 'fsecGo': A.view = null; A.tab = 'field'; A.fsec = d.v; return aRender();
     case 'fileF': A.fileF = d.v || null; return aRender(true);
     case 'jobFromChk': if (!confirm(`إرسال طلب للبنشري على ${d.e || 'المعدة'}؟\nالمشكلة: ${d.n}`)) return; return run(sb.from('jobs').insert({ code: d.c, kind: 'other', equipment_id: d.e || null, note: 'فحص المعدة: ' + d.n }), 'انرسل الطلب للبنشري ✅');
+    case 'attach': {   // صورة المخالفة / ملفات الحادث / صورة العهدة: تنحفظ وتتأرشف على المعدة والعامل
+      const v = await pickImage(); if (!v) return;
+      toast('جاري الرفع…'); let path;
+      try { path = await uploadAdmin(v); } catch (e) { return toast(friendly(e), true); }
+      if (d.k === 'viol') return run(sb.from('violations').update({ photo_path: path }).eq('id', id), 'انحفظت صورة المخالفة ✓');
+      if (d.k === 'cust') return run(sb.from('custody').update({ photo_path: path }).eq('id', id), 'انحفظت صورة العهدة ✓');
+      if (d.k === 'acc') { const a = D.accs.find(x => x.id === id); return run(sb.from('accidents').update({ media: [...(a?.media || []), path] }).eq('id', id), 'انحفظ الملف مع الحادث ✓'); }
+      return;
+    }
+    case 'debtAdd': {
+      const person = el.p.value.trim(), k = el.k.value, amt = +el.a.value || 0;
+      if (!person) return toast('اكتب الاسم', true);
+      if (k !== 'item' && !(amt > 0)) return toast('اكتب المبلغ', true);
+      if (k === 'item' && !el.i.value.trim()) return toast('اكتب وش الشيء', true);
+      const p = await photo(el.ph.checked), c = activeCodes().find(x => x.name === person);
+      const r = await sb.from('debts').insert({ person, code: c ? c.code : null, role: el.r.value, kind: k, amount: amt, item: el.i.value.trim() || null, day: el.d.value || rDate(), reason: el.n.value.trim() || null, photo_path: p });
+      if (r.error) return toast(/relation|does not exist/.test(errMsg(r.error)) ? 'شغّل التحديث رقم 20 في Supabase أولاً' : friendly(r.error), true);
+      toast('انحفظ ✓'); DEBTS = null; return aRender(true);
+    }
+    case 'debtQuick': {
+      const a = prompt(`كم سدد ${d.v}؟`); if (!a || !(+toLatin(a) > 0)) return;
+      const n = prompt('ملاحظة (اختياري):') ?? '';
+      const c = activeCodes().find(x => x.name === d.v);
+      const r = await sb.from('debts').insert({ person: d.v, code: c ? c.code : null, role: d.r || null, kind: 'back', amount: +toLatin(a), day: rDate(), reason: n || null });
+      if (r.error) return toast(friendly(r.error), true);
+      toast('انسجل السداد ✓'); DEBTS = null; return aRender(true);
+    }
+    case 'debtVoid': {
+      const n = prompt('سبب الإلغاء (مثل: انسجل غلط):'); if (!n || !n.trim()) return;
+      const r = await sb.from('debts').update({ status: 'void', void_note: n.trim() }).eq('id', id);
+      if (r.error) return toast(friendly(r.error), true);
+      toast('أُلغي ✓'); DEBTS = null; return aRender(true);
+    }
     case 'jobNew': return run(sb.from('jobs').insert({ code: el.c.value, kind: el.k.value, equipment_id: el.e.value || null, tech_code: el.t.value || null, note: el.n.value || null }), 'تم إرسال الطلب');
     case 'jobAssign': { const t = $('#jt' + id).value; if (!t) return; const c = cOf(t); return run(sb.from('jobs').update({ tech_code: t, tech_name: c.name, tech_phone: c.phone, status: 'taken', taken_at: new Date().toISOString() }).eq('id', id), 'تم التكليف'); }
     case 'jobCancelA': if (!confirm('إلغاء الطلب؟')) return; return run(sb.rpc('job_cancel', { p_id: id, p_note: 'من الإدارة' }), 'أُلغي');
@@ -322,3 +359,35 @@ aActField = async function (act, d, el, ev, run) {
   }
   return _aActField(act, d, el, ev, run);
 };
+
+/* ---------- العهد المالية والمديونيات (عمال، مشرفين، إداريين) ----------
+   كل حركة سطر: عهدة نقدية أو دين/سلفة أو عهدة أغراض (+ عليه) — أو سداد/ترجيع (− عليه). والإلغاء بسبب بدل الحذف */
+const DB_K = { cash: ['💵 عهدة نقدية', 1], debt: ['🧾 دين / سلفة', 1], item: ['📦 عهدة أغراض', 1], back: ['↩ سداد / ترجيع', -1] };
+let DEBTS = null, DEBTS_ERR = '';
+function debtsLoad() {
+  sb.from('debts').select('*').order('day', { ascending: false }).order('id', { ascending: false }).then(r => {
+    DEBTS_ERR = r.error ? (/relation|does not exist|schema cache/i.test(errMsg(r.error)) ? 'شغّل التحديث رقم 20 في Supabase أولاً' : errMsg(r.error)) : '';
+    DEBTS = r.data || []; setTimeout(() => { if (A.tab === 'field' && A.fsec === 'debts') aRender(true); }, 0);
+  });
+}
+function fDebts() {
+  if (DEBTS === null) { debtsLoad(); return '<p class="center mut">جاري التحميل…</p>'; }
+  if (DEBTS_ERR) return `<div class="bar warn">${esc(DEBTS_ERR)}</div>`;
+  const act = DEBTS.filter(x => x.status === 'active'), P = {};
+  act.forEach(x => { const p = P[x.person] = P[x.person] || { name: x.person, role: x.role, code: x.code, bal: 0, items: [], rows: [] }; p.bal += DB_K[x.kind][1] * (+x.amount || 0); if (x.kind === 'item' && x.item) p.items.push(x.item); p.rows.push(x); if (x.role) p.role = x.role; });
+  const list = Object.values(P).sort((a, b) => b.bal - a.bal), tot = list.reduce((n, p) => n + Math.max(0, p.bal), 0);
+  const names = [...new Set([...activeCodes().map(c => c.name), ...list.map(p => p.name)])];
+  const row = x => `<div class="li"><span>${DB_K[x.kind][0]} · ${x.day}${+x.amount ? ' · <b>' + money(x.amount) + '</b>' : ''}${x.item ? ' · ' + esc(x.item) : ''}${x.reason ? '<br><small class="mut">' + esc(x.reason) + '</small>' : ''}${x.by_name ? '<small class="mut"> · سجّله ' + esc(x.by_name) + '</small>' : ''} ${x.photo_path ? thumb(x.photo_path, 'th sm') : ''}</span>${isStaffW() ? `<button class="ghost xs" data-a="debtVoid" data-id="${x.id}">إلغاء</button>` : ''}</div>`;
+  return `<p class="mut sm">العهد النقدية والديون والسلف وعهد الأغراض لكل العمال والمشرفين والإداريين، ومين سدد.</p>${isStaffW() ? `<details class="card"${list.length ? '' : ' open'}><summary><b>＋ تسجيل عهدة أو دين أو سداد</b></summary><form data-f="debtAdd" class="frm">
+      <label>الشخص<input name="p" list="dbn" required placeholder="اكتب الاسم أو اختر"><datalist id="dbn">${names.map(n => `<option value="${esc(n)}">`).join('')}</datalist></label>
+      <label>الصفة<select name="r"><option>عامل</option><option>مشرف</option><option>إداري</option><option>أخرى</option></select></label>
+      <label>النوع<select name="k">${Object.keys(DB_K).map(k => `<option value="${k}">${DB_K[k][0]}</option>`).join('')}</select></label>
+      <label>المبلغ<input name="a" type="number" step="0.01" min="0" dir="ltr" placeholder="0 لعهدة أغراض بدون قيمة"></label>
+      <label>الشيء (لعهدة الأغراض)<input name="i" placeholder="جوال، عدة، مفتاح…"></label>
+      <label>التاريخ<input name="d" type="date" value="${rDate()}"></label>
+      <label>السبب / التفاصيل<input name="n" placeholder="مثال: عهدة لشراء ديزل، سلفة على الراتب"></label>
+      <label class="chkl"><input type="checkbox" name="ph"> صورة أو إيصال (دليل)</label><button class="btn">حفظ</button></form></details>` : ''}
+    <div class="kpis"><div><small>المجموع اللي عليهم</small><b class="${tot > 0 ? 'red' : ''}">${money(tot)}</b></div><div><small>الأشخاص</small><b>${list.length}</b></div></div>
+    ${list.map(p => `<details class="card sm"><summary class="sp"><span><b>${esc(p.name)}</b> <small class="mut">${esc(p.role || '')}</small>${p.items.length ? `<br><small class="mut">📦 ${esc(p.items.join('، '))}</small>` : ''}</span><b class="${p.bal > 0.005 ? 'red' : p.bal < -0.005 ? 'green' : ''}">${p.bal > 0.005 ? 'عليه ' + money(p.bal) : p.bal < -0.005 ? 'له ' + money(-p.bal) : 'مسدد'}</b></summary>
+      ${isStaffW() ? `<div class="acts"><button class="ghost xs" data-a="debtQuick" data-v="${esc(p.name)}" data-r="${esc(p.role || '')}">↩ سجّل سداد منه</button></div>` : ''}${p.rows.map(row).join('')}</details>`).join('') || '<p class="mut">ما فيه عهد أو مديونيات مسجلة.</p>'}`;
+}

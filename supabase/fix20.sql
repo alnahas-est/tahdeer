@@ -63,4 +63,52 @@ alter table public.acc_invoices add column if not exists kind text not null defa
 alter table public.acc_invoices drop constraint if exists acc_invoices_kind_chk;
 alter table public.acc_invoices add constraint acc_invoices_kind_chk check (kind in ('invoice','claim','old','court','stop','other'));
 
-select 'تم التحديث العشرون بنجاح ✅ — فلوسنا عند الغير وأنواع مصاريف جديدة' as result;
+-- ٤) إضافات التمشيط: ساعات، راتب متبقي عن شهر، أخرى — ولأي شهر
+alter table public.payslip_items add column if not exists sub text;          -- hours | rest | other
+alter table public.payslip_items add column if not exists for_month text;    -- عن شغل أي شهر
+alter table public.payslip_items add column if not exists hours numeric;     -- عدد الساعات المضافة
+
+-- ٥) العهد المالية والمديونيات (عمال، مشرفين، إداريين)
+create table if not exists public.debts (
+  id          bigint generated always as identity primary key,
+  person      text not null,                 -- الاسم
+  code        text references public.codes(code) on delete set null,   -- لو عامل في التطبيق
+  role        text,                          -- عامل / مشرف / إداري
+  kind        text not null check (kind in ('cash','debt','item','back')),  -- عهدة نقدية، دين/سلفة، عهدة أغراض، سداد/ترجيع
+  amount      numeric not null default 0 check (amount >= 0),
+  item        text,
+  day         date not null default (now() at time zone 'Asia/Riyadh')::date,
+  reason      text,
+  photo_path  text,
+  status      text not null default 'active' check (status in ('active','void')),
+  void_note   text,
+  created_by  uuid default auth.uid(),
+  by_name     text,
+  created_at  timestamptz not null default now()
+);
+create index if not exists debts_person on public.debts(person, day);
+create or replace function public.debts_guard() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if tg_op = 'INSERT' then
+    new.created_by := auth.uid(); new.created_at := now(); new.status := 'active'; new.void_note := null;
+    new.by_name := (select coalesce(name, email) from staff where id = auth.uid());
+  else
+    new.created_by := old.created_by; new.created_at := old.created_at; new.by_name := old.by_name;
+    if old.status = 'void' then raise exception 'هذا القيد ملغى'; end if;
+    if new.status = 'void' and coalesce(trim(new.void_note), '') = '' then raise exception 'اكتب سبب الإلغاء'; end if;
+  end if;
+  return new;
+end $$;
+drop trigger if exists debts_guard on public.debts;
+create trigger debts_guard before insert or update on public.debts for each row execute function public.debts_guard();
+alter table public.debts enable row level security;
+drop policy if exists p_read on public.debts;
+create policy p_read on public.debts for select to authenticated using (is_staff());
+drop policy if exists p_ins on public.debts;
+create policy p_ins on public.debts for insert to authenticated with check (is_staff() and not is_viewer());
+drop policy if exists p_upd on public.debts;
+create policy p_upd on public.debts for update to authenticated using (is_staff() and not is_viewer());
+grant select, insert, update on public.debts to authenticated;
+
+select 'تم التحديث العشرون بنجاح ✅ — فلوسنا عند الغير، إضافات التمشيط، والمديونيات' as result;

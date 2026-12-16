@@ -356,17 +356,25 @@ function voiceBox(onChange) {
 }
 
 /* ---------- روابط الملفات الخاصة ---------- */
-const urlCache = {};
+// الرابط صالح ساعة: نجدده قبل ما يخلص (الصفحة ممكن تبقى مفتوحة طول اليوم في المكتب)
+const urlCache = {}, urlAt = {};
+const URL_TTL = 45 * 6e4;
 async function signMedia(root) {
-  const els = [...root.querySelectorAll('[data-path]')];
-  const need = [...new Set(els.map(e => e.dataset.path).filter(p => p && !urlCache[p]))], missing = new Set();
+  const els = [...root.querySelectorAll('[data-path]')], now = Date.now();
+  const need = [...new Set(els.map(e => e.dataset.path).filter(p => p && (!urlCache[p] || now - urlAt[p] > URL_TTL)))], missing = new Set();
   for (let i = 0; i < need.length; i += 100) {
-    const { data } = await sb.storage.from('media').createSignedUrls(need.slice(i, i + 100), 3600);
-    (data || []).forEach(d => { if (d.signedUrl) urlCache[d.path] = d.signedUrl; else if (d.error && d.path) missing.add(d.path); });
+    let res = await sb.storage.from('media').createSignedUrls(need.slice(i, i + 100), 3600);
+    if (res.error) { await new Promise(r => setTimeout(r, 800)); res = await sb.storage.from('media').createSignedUrls(need.slice(i, i + 100), 3600); }
+    (res.data || []).forEach(d => { if (d.signedUrl) { urlCache[d.path] = d.signedUrl; urlAt[d.path] = Date.now(); } else if (d.error && d.path) missing.add(d.path); });
   }
-    els.forEach(e => {
-    const u = urlCache[e.dataset.path];
-    if (!u) { if (missing.has(e.dataset.path)) { const g = document.createElement('span'); g.className = (e.className || '') + ' gone'; g.textContent = '🗄 مؤرشفة'; e.replaceWith(g); } return; }
+  els.forEach(e => {
+    const p = e.dataset.path, u = urlCache[p];
+    if (!u) { if (missing.has(p)) { const g = document.createElement('span'); g.className = (e.className || '') + ' gone'; g.textContent = '🗄 مؤرشفة'; e.replaceWith(g); } return; }
+    if (e.tagName === 'IMG' && !e.dataset.rt) e.onerror = () => {   // فشل التحميل: رابط جديد مرة وحدة
+      if (e.dataset.rt) { e.classList.add('broken'); return; }
+      e.dataset.rt = '1'; delete urlCache[p];
+      sb.storage.from('media').createSignedUrl(p, 3600).then(({ data }) => { if (data?.signedUrl) { urlCache[p] = data.signedUrl; urlAt[p] = Date.now(); e.src = data.signedUrl; } else e.classList.add('broken'); });
+    };
     if (e.tagName === 'A') e.href = u; else e.src = u;
   });
 }

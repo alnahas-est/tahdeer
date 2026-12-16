@@ -6,7 +6,7 @@ const Y = {
     jk: { flat: 'بنشر كفر', tyre: 'تغيير كفر', oil: 'تغيير زيت', filter: 'تغيير فلاتر', grease: 'تشحيم', other: 'أخرى' },
     reqTech: '🔧 طلب بنشري', reqWhy: 'وش تحتاج؟', reqPhoto: '📷 صورة (اختياري)', reqSentT: 'تم إرسال طلبك للبناشر', askTech: 'تبي تطلب بنشري الحين؟',
     jobOpen: 'طلبك بانتظار بنشري', jobTaken: '{n} استلم طلبك وهو في الطريق', jobArrived: '{n} وصل ويشتغل الحين', jobDoneT: 'تم الشغل', cancelReq: 'إلغاء الطلب', call: '📞 اتصال',
-    fuelBtn: '⛽ تعبئة ديزل', liters: 'عدد اللترات', amountSar: 'المبلغ (ريال)', station: 'اسم المحطة', receipt: '📷 صورة الفاتورة (إلزامي)', fuelSaved: 'تم تسجيل التعبئة',
+    fuelBtn: '⛽ تعبئة ديزل', liters: 'عدد اللترات (اختياري)', amountSar: 'المبلغ (ريال) — اختياري', station: 'اسم المحطة', receipt: '📷 صورة الفاتورة (إلزامي)', fuelSaved: 'تم تسجيل التعبئة',
     accBtn: '🚨 بلاغ حادث', accT: 'بلاغ حادث', accHint: 'صوّر الحادث والأضرار (صورة أو فيديو). على الأقل وحدة', injuries: 'فيه إصابات؟', yes: 'نعم', no: 'لا', place: 'المكان', accSent: 'تم إرسال البلاغ للإدارة', addPhoto: '+ صورة', addVideo: '+ فيديو', whatHappened: 'وش صار؟',
     custody: 'عهدتي', warnT: 'الإنذارات', ack: 'اطلعت عليه', wl: { verbal: 'تنبيه شفهي', first: 'إنذار أول', second: 'إنذار ثاني', final: 'إنذار نهائي' },
     cs: { held: 'عندي', returned: 'سلّمتها', lost: 'مفقودة', damaged: 'تالفة' },
@@ -20,7 +20,7 @@ const Y = {
     jk: { flat: 'Flat tyre', tyre: 'Tyre change', oil: 'Oil change', filter: 'Filters change', grease: 'Greasing', other: 'Other' },
     reqTech: '🔧 Call tyre-man', reqWhy: 'What do you need?', reqPhoto: '📷 Photo (optional)', reqSentT: 'Your request was sent to the tyre-men', askTech: 'Do you want to call a tyre-man now?',
     jobOpen: 'Waiting for a tyre-man', jobTaken: '{n} accepted and is on the way', jobArrived: '{n} arrived and is working', jobDoneT: 'Work done', cancelReq: 'Cancel request', call: '📞 Call',
-    fuelBtn: '⛽ Diesel fill', liters: 'Litres', amountSar: 'Amount (SAR)', station: 'Station name', receipt: '📷 Receipt photo (required)', fuelSaved: 'Fill recorded',
+    fuelBtn: '⛽ Diesel fill', liters: 'Litres (optional)', amountSar: 'Amount (SAR) — optional', station: 'Station name', receipt: '📷 Receipt photo (required)', fuelSaved: 'Fill recorded',
     accBtn: '🚨 Report accident', accT: 'Accident report', accHint: 'Take photos or video of the accident and damage (at least one)', injuries: 'Any injuries?', yes: 'Yes', no: 'No', place: 'Place', accSent: 'Report sent to management', addPhoto: '+ Photo', addVideo: '+ Video', whatHappened: 'What happened?',
     custody: 'My custody items', warnT: 'Warnings', ack: 'I have read it', wl: { verbal: 'Verbal notice', first: 'First warning', second: 'Second warning', final: 'Final warning' },
     cs: { held: 'With me', returned: 'Returned', lost: 'Lost', damaged: 'Damaged' },
@@ -34,7 +34,7 @@ const Y = {
     jk: { flat: 'ٹائر پنکچر', tyre: 'ٹائر بدلنا', oil: 'تیل بدلنا', filter: 'فلٹر بدلنا', grease: 'گریس', other: 'دیگر' },
     reqTech: '🔧 پنکچر والا بلائیں', reqWhy: 'کیا چاہیے؟', reqPhoto: '📷 تصویر (اختیاری)', reqSentT: 'آپ کی درخواست بھیج دی گئی', askTech: 'کیا ابھی پنکچر والا بلانا ہے؟',
     jobOpen: 'پنکچر والے کا انتظار', jobTaken: '{n} نے قبول کیا، راستے میں ہے', jobArrived: '{n} پہنچ گیا اور کام کر رہا ہے', jobDoneT: 'کام ہو گیا', cancelReq: 'درخواست منسوخ', call: '📞 کال',
-    fuelBtn: '⛽ ڈیزل بھروایا', liters: 'لیٹر', amountSar: 'رقم (ریال)', station: 'اسٹیشن کا نام', receipt: '📷 رسید کی تصویر (لازمی)', fuelSaved: 'درج ہو گیا',
+    fuelBtn: '⛽ ڈیزل بھروایا', liters: 'لیٹر (اختیاری)', amountSar: 'رقم (ریال)', station: 'اسٹیشن کا نام', receipt: '📷 رسید کی تصویر (لازمی)', fuelSaved: 'درج ہو گیا',
     accBtn: '🚨 حادثے کی اطلاع', accT: 'حادثے کی اطلاع', accHint: 'حادثے اور نقصان کی تصویر یا ویڈیو لیں (کم از کم ایک)', injuries: 'کوئی زخمی؟', yes: 'ہاں', no: 'نہیں', place: 'جگہ', accSent: 'اطلاع انتظامیہ کو بھیج دی گئی', addPhoto: '+ تصویر', addVideo: '+ ویڈیو', whatHappened: 'کیا ہوا؟',
     custody: 'میری امانت', warnT: 'وارننگ', ack: 'میں نے پڑھ لیا', wl: { verbal: 'زبانی تنبیہ', first: 'پہلی وارننگ', second: 'دوسری وارننگ', final: 'آخری وارننگ' },
     cs: { held: 'میرے پاس', returned: 'واپس کر دیا', lost: 'گم', damaged: 'خراب' },
@@ -218,13 +218,13 @@ async function wActField(act, d) {
   } else if (act === 'warnAck') {
     await enqueue({ t: 'warnAck', wid: id }); wRender();
   } else if (act === 'fuel') {
-    const el = sheet(`<h3>${esc(T.fuelBtn)}</h3><div class="frm1"><label class="fl">${esc(T.liters)}<input id="fl" inputmode="decimal" dir="ltr"></label><label class="fl">${esc(T.amountSar)}<input id="fa" inputmode="decimal" dir="ltr"></label>
+    const el = sheet(`<h3>${esc(T.fuelBtn)}</h3><div class="frm1"><button class="btn wide" id="fr">${esc(T.receipt)}</button><div id="fprev"></div><label class="fl">${esc(T.liters)}<input id="fl" inputmode="decimal" dir="ltr"></label><label class="fl">${esc(T.amountSar)}<input id="fa" inputmode="decimal" dir="ltr"></label>
       <label class="fl">${esc(T.meterOpt)}<input id="fm" inputmode="decimal" dir="ltr"></label><label class="fl">${esc(T.station)}<input id="fs"></label>
-      <button class="ghost wide" id="fr">${esc(T.receipt)}</button><div id="fprev"></div></div>
+</div>
       <div class="row2"><button class="ghost" id="fc">${esc(T.cancel)}</button><button class="btn" id="fo" disabled>${esc(T.save)}</button></div>`, T.dir);
     let rc = null; const num = s => { const v = parseFloat(toLatin(el.q(s).value)); return isNaN(v) ? null : v; };
     el.querySelectorAll('[inputmode=decimal]').forEach(i => i.oninput = () => { i.value = toLatin(i.value).replace(/[^\d.]/g, ''); ok(); });
-    const ok = () => el.q('#fo').disabled = !(rc && num('#fl'));
+    const ok = () => el.q('#fo').disabled = !rc;   // الأهم صورة الفاتورة، والأرقام اختيارية
     el.q('#fr').onclick = async () => { const v = await capture('photo'); if (v) { rc = v; el.q('#fprev').innerHTML = `<img src="${v}" class="docimg" alt="">`; ok(); } };
     el.q('#fc').onclick = el.close;
     el.q('#fo').onclick = async () => { el.close(); await enqueue({ t: 'fuel', liters: num('#fl'), amount: num('#fa'), meter: num('#fm'), station: el.q('#fs').value.trim(), files: { receipt: rc } }); toast(T.fuelSaved); wRender(); };

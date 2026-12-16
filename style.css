@@ -297,3 +297,4 @@ fieldset.pen{border:1.5px dashed #e3c9c9;border-radius:16px;padding:10px 12px;di
 
 .flash{outline:3px solid #f2b530;outline-offset:3px;animation:flashk 1.2s ease 2}@keyframes flashk{50%{outline-color:transparent}}
 .alact{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;flex:none}
+img.broken{opacity:.35;background:var(--line,#ddd)}

@@ -489,6 +489,9 @@ async function wAct(act, d) {
     if (p && W.proj?.lat != null) { const dd = distM(p.lat, p.lng, W.proj.lat, W.proj.lng); if (dd > (W.proj.radius_m || 300)) warns.push(T.outside.replace('{d}', dd)); } else if (!p) warns.push(T.noGps);
     const op = { t: 'in', day: ds, at, lat: p?.lat ?? null, lng: p?.lng ?? null, meter, files: { photo }, checklist };
     await enqueue(op);
+    // فحص المعدة فيه مشكلة (رديتر، كفرات…): ينرسل طلب للبنشري تلقائياً ويشوفه المشرف
+    const bad = checklist ? Object.keys(checklist).filter(k => checklist[k] === 'bad') : [];
+    if (bad.length) await enqueue({ t: 'job', kind: 'other', note: `فحص المعدة ${eq.id}: فيه مشكلة في ${bad.map(k => (L.ar.ci || {})[k] || k).join('، ')}`, at, lat: p?.lat ?? null, lng: p?.lng ?? null });
     wRender(); doneSheet(T.checkedIn, warns, op);
   } else if (act === 'out') {
     const day = d.day || ds, v = wView(), a = v.att.find(x => x.day === day);

@@ -43,7 +43,7 @@
     jk: { flat: 'ټایر پنچر', tyre: 'ټایر بدلول', oil: 'تېل بدلول', filter: 'فلټر بدلول', grease: 'ګریس', other: 'نور' },
     reqTech: '🔧 پنچر والا راوبلئ', reqWhy: 'څه پکار دي؟', reqPhoto: '📷 عکس (اختیاري)', reqSentT: 'ستاسو غوښتنه ولېږل شوه', askTech: 'آیا همدا اوس پنچر والا راوبلئ؟', jobOpen: 'د پنچر والا انتظار',
     jobTaken: '{n} ومنله، په لاره کې دی', jobArrived: '{n} ورسېد او کار کوي', jobDoneT: 'کار وشو', cancelReq: 'غوښتنه لغوه', call: '📞 زنګ',
-    fuelBtn: '⛽ ډیزل مې واچاوه', liters: 'لیټر', amountSar: 'پیسې (ریال)', station: 'د پمپ نوم', receipt: '📷 د رسید عکس (اړین)', fuelSaved: 'ثبت شو',
+    fuelBtn: '⛽ ډیزل مې واچاوه', liters: 'لیټر (اختیاري)', amountSar: 'پیسې (ریال)', station: 'د پمپ نوم', receipt: '📷 د رسید عکس (اړین)', fuelSaved: 'ثبت شو',
     accBtn: '🚨 د حادثې خبر', accT: 'د حادثې خبر', accHint: 'د حادثې او زیان عکس یا ویډیو واخلئ (لږ تر لږه یو)', injuries: 'څوک ټپي شوی؟', yes: 'هو', no: 'نه', place: 'ځای', accSent: 'خبر مدیریت ته ولېږل شو',
     addPhoto: '+ عکس', addVideo: '+ ویډیو', whatHappened: 'څه پېښ شول؟', custody: 'زما امانت', warnT: 'خبرداری', ack: 'ما ولوست',
     wl: { verbal: 'شفاهي تنبیه', first: 'لومړی خبرداری', second: 'دوهم خبرداری', final: 'وروستی خبرداری' },
