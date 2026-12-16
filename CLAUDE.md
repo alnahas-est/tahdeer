@@ -16,19 +16,32 @@
 
 ربط الحدث بالصوت:
 
-| الحدث في الفيديو | المجلد / الملف المقترح |
+| الحدث في الفيديو | المجلد المقترح |
 |---|---|
-| مؤشر يتحرك أو ينقر، ظهور زر أو بطاقة، كتابة أرقام | `mouse-clicks-and-movements/` (النقرات القصيرة `subtle_fast_click`، `plastic_apple_click`) |
-| إشعار، تسجيل حضور، طلب جديد، رقم/إنجاز يظهر | `reception-bell/` (`single_ring_002` و `2x_rings`) |
-| خطأ، غياب، رفض | `reception-bell/…single_ring_broken_15128.mp3` |
-| انتقال بين مشاهد، فتح/إغلاق، بداية أو نهاية | `gate-squeaks/` (`close_thump` للإغلاق، `swing_open_or_close` للفتح) |
+| مؤشر يتحرك أو ينقر، ظهور زر | `mouse-clicks-and-movements/` أو `storycut/click/` |
+| ظهور بطاقة أو عنصر صغير | `storycut/pop/` |
+| كتابة نص أو أرقام | `storycut/typing/` (قصير وبصوت منخفض) أو نقرات سريعة |
+| إشعار، طلب جديد، تنبيه | `storycut/notification/`، `storycut/ding/`، `reception-bell/` |
+| تسجيل حضور، حفظ، إنجاز، اعتماد | `storycut/success/`، `reception-bell/single_ring_002` |
+| خطأ، غياب، رفض | `storycut/error/`، `reception-bell/…single_ring_broken_15128.mp3` |
+| فلوس، رواتب، مخالصة، دفع | `storycut/cash-register/` |
+| تصوير / سيلفي / كاميرا | `storycut/camera-shutter/` |
+| انتقال بين مشاهد، عنوان قسم | `storycut/whoosh/`، `storycut/swoosh/`، `storycut/transition/` |
+| تراجع / رجوع | `storycut/transition/reverse-whoosh-*` |
+| بناء تشويق قبل كشف شي | `storycut/riser/` أو `storycut/drum-roll/` |
+| كشف كبير، شعار، لحظة قوية | `storycut/boom/` (بمستوى منخفض) |
+| ختام احتفالي | `storycut/applause/` (قصير ومنخفض) |
+| تقني / تشويش / تحديث | `storycut/glitch/` |
+| فتح/إغلاق، بداية أو نهاية الفيديو | `gate-squeaks/` (`close_thump` للإغلاق، `swing_open_or_close` للفتح) |
 | مشاهد العمل والموقع والورشة، خلفية شغل | `reciprocating-saw/` (`battery_insert` لبداية، `sawing_into_*` كخلفية بصوت منخفض) |
 
+لا تستخدم `storycut/laugh/` و `storycut/meme/` و `storycut/record-scratch/` في فيديوهات المؤسسة الرسمية إلا إذا طلب المستخدم أسلوب مزح.
+
 قواعد المزج:
-- النقرات والأجراس بمستوى 40–60٪، وأصوات المنشار كخلفية 10–20٪ مع fade in/out.
+- النقرات والأجراس والإشعارات بمستوى 40–60٪، والووش 30–45٪، والبوم والتصفيق 20–35٪، وأصوات المنشار كخلفية 10–20٪ مع fade in/out.
 - لا تكرر نفس الملف في نقرات متتالية؛ بدّل بين الملفات المتشابهة.
 - صوت واحد بارز في كل لحظة؛ لا تكدّس الأصوات فوق بعضها.
-- الأصوات من ZapSplat (الترخيص في `sounds/ZapSplat-License-Agreement.pdf`)؛ اذكر المصدر عند النشر إن لزم.
+- أصوات ZapSplat (الترخيص في `ZapSplat-License-Agreement.pdf` داخل المكتبة) اذكر المصدر عند النشر إن لزم؛ أصوات `storycut/` برخصة CC0 (حرة).
 
 ## الفيديوهات والملفات الناتجة
 
