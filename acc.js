@@ -182,7 +182,7 @@ function vHome() {
   const upcoming = cons.filter(x => x.c.alerts && x.s.next).map(x => ({ c: x.c, n: x.s.next })).sort((a, b) => a.n.due.localeCompare(b.n.due));
   return shell('الحسابات', `
     <div class="sp" style="margin-bottom:12px">${monthPick()}<span class="mut sm">${live.length} قيد</span></div>
-    ${canW() ? `<div class="qa"><button class="main" onclick="xlForm()"><i>📥</i>رفع ملف الإكسل</button><button onclick="payForm()"><i>💳</i>سداد قسط</button><button onclick="stockForm()"><i>🗄</i>صرف من المخزون</button></div>` : ''}
+    ${canW() ? `<div class="qa"><button class="main" onclick="xlForm()"><i>📥</i>رفع ملف الإكسل</button><button onclick="phBulk()"><i>📷</i>صور الفواتير</button><button onclick="payForm()"><i>💳</i>سداد قسط</button><button onclick="stockForm()"><i>🗄</i>صرف من المخزون</button></div>` : ''}
     <div class="k3"><div class="pr"><small>مصاريف ${ymLabel(AC.ym)} (شامل الضريبة)</small><b>${nf(tot)}</b></div><div><small>على القلابات والسيارات</small><b>${nf(onEq)}</b></div><div><small>إدارة وصيانة وعام</small><b>${nf(gen)}</b></div></div>
     <div class="card"><div class="sp"><h3>الأقساط</h3><button class="ghost sm" onclick="go('con')">التفاصيل</button></div>
       <div class="k3" style="margin:6px 0 4px"><div class="red"><small>متأخر الحين</small><b>${nf0(overdue)}</b></div><div><small>المتبقي كامل</small><b>${nf0(remain)}</b></div><div><small>القسط الجاي</small><b>${upcoming[0] ? nf0(upcoming[0].n.left) : '—'}</b></div></div>
@@ -209,7 +209,7 @@ function vExp() {
     rows += expRow(e);
   });
   return shell('المصاريف', `
-    <div class="sp" style="margin-bottom:10px">${monthPick()}${canW() ? '<button class="btn wr" onclick="xlForm()">📥 رفع الإكسل</button>' : ''}</div>
+    <div class="sp" style="margin-bottom:10px">${monthPick()}${canW() ? '<button class="btn wr" onclick="xlForm()">📥 رفع الإكسل</button><button class="ghost wr" onclick="phBulk()">📷 صور الفواتير</button>' : ''}</div>
     <div class="chips" style="margin-bottom:10px">${Object.entries(F).map(([k, l]) => `<button class="${AC.ef === k ? 'on' : ''}" onclick="AC.ef='${k}';render()">${l}</button>`).join('')}</div>
     <input class="srch" placeholder="بحث: مورد، رقم فاتورة، قلاب، عامل…" value="${esc(AC.q)}" oninput="AC.q=this.value;clearTimeout(AC.qt);AC.qt=setTimeout(()=>{const p=this.selectionStart;render();const i=document.querySelector('.srch');i.focus();i.setSelectionRange(p,p)},350)">
     <div class="card"><div class="sp"><b>${list.length} قيد</b><b>${nf(tot)}</b></div>${rows || '<p class="empty2">ما فيه شيء</p>'}</div>
@@ -235,11 +235,14 @@ function expShow(id) {
       ${R('الصنف', e.item ? esc(e.item) + (e.qty != null ? ' × ' + e.qty : '') : '')}
       ${R('المورد', esc(e.vendor || ''))}${R('رقم الفاتورة', esc(e.inv_no || ''))}${R('الرقم الضريبي', esc(e.vat_no || ''))}${R('الدفع', esc(e.pay || ''))}
       ${R('ملاحظات', esc(e.note || ''))}${R('سجّله', esc(e.by_name || (e.src ? 'نقل من ملف الإكسل' : '')) + ' <span class="mut sm">' + new Date(e.created_at).toLocaleString('ar-SA-u-nu-latn', { timeZone: TZ }) + '</span>')}${R('المصدر', esc(e.src || ''))}</table>
-    ${e.photos?.length ? `<div class="phs" style="margin-top:12px">${e.photos.map(p => mediaTag(p)).join('')}</div>` : ''}
+    ${e.photos?.length ? `<div class="phs" style="margin-top:12px">${e.photos.map(p => `<span class="phw">${mediaTag(p)}${canW() ? `<button class="ghost xs" data-phd="${esc(p)}">حذف</button>` : ''}</span>`).join('')}</div>` : ''}
+    ${canW() && !e.rev_of && !rv ? `<button class="ghost" style="width:100%;margin-top:10px" id="phA">📎 ${e.photos?.length ? 'إضافة صورة ثانية' : 'إضافة صورة الفاتورة'}</button>` : ''}
     <div class="row2"><button class="ghost" data-cancel>إغلاق</button>${canW() && !rv && !e.rev_of ? '<button class="btn red" id="rv">إلغاء القيد</button>' : ''}</div>`);
   signMedia(el);
   el.q('[data-cancel]').onclick = () => el.close();
   if (el.q('#rv')) el.q('#rv').onclick = () => { el.close(); setTimeout(() => reverseAsk('exp', id, e.descr), 300); };
+  if (el.q('#phA')) el.q('#phA').onclick = () => { el.close(); setTimeout(() => expPhAdd(id), 300); };
+  el.querySelectorAll('[data-phd]').forEach(b => b.onclick = () => { el.close(); setTimeout(() => expPhDel(id, b.dataset.phd), 300); });
 }
 function reverseAsk(tbl, id, what) {
   const el = accSheet(`<h3>إلغاء القيد</h3><p class="mut">«${esc(what)}» ما ينحذف: ينضاف قيد عكسي بنفس المبلغ بالسالب، ويبقى الاثنين في السجل.</p>
@@ -281,7 +284,7 @@ function expForm() {
     <div class="f2"><div class="fg"><label>المورد</label><input id="fVn" list="vendL"></div><div class="fg"><label>رقم الفاتورة</label><input id="fI" dir="ltr"></div></div>
     <datalist id="vendL">${[...new Set(AC.d.exp.map(e => e.vendor).filter(Boolean))].slice(0, 200).map(v => `<option value="${esc(v)}">`).join('')}</datalist>
     <div class="f2"><div class="fg"><label>طريقة الدفع</label><select id="fP">${PAYS.map(p => `<option>${p}</option>`).join('')}</select></div><div class="fg"><label>الرقم الضريبي للمورد</label><input id="fVt" dir="ltr" inputmode="numeric"></div></div>
-    <div class="fg"><label>رقم أو اسم صورة الفاتورة في ملفك</label><input id="fPf" placeholder="مثال: 220.jpg" dir="ltr"><small class="mut">الصور تبقى محفوظة عندك برا التطبيق، وهنا تكتب اسمها عشان تلقاها</small></div>
+    <div class="fg"><label>رقم أو اسم صورة الفاتورة في ملفك</label><input id="fPf" placeholder="مثال: 220.jpg" dir="ltr"><small class="mut">بعد الحفظ ترفع الصورة من «📷 صور الفواتير» أو من داخل المصروف</small></div>
     <div class="fg"><label>عن شهر (للرواتب والسحبيات، اختياري)</label><input id="fFm" type="month"></div>
     <div class="fg"><label>ملاحظات</label><textarea id="fNo" rows="2"></textarea></div>
     <p class="err" id="fE"></p>

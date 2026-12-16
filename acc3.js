@@ -18,11 +18,12 @@ async function unzipEntries(buf) {
     const method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true), nl = dv.getUint16(p + 28, true), el = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), lo = dv.getUint32(p + 42, true);
     const name = dec.decode(u8.subarray(p + 46, p + 46 + nl));
     p += 46 + nl + el + cl;
-    out[name] = async () => {
+    out[name] = async bin => {   // bin: يرجّع البايتات نفسها (للصور) بدل النص
       const start = lo + 30 + dv.getUint16(lo + 26, true) + dv.getUint16(lo + 28, true), data = u8.subarray(start, start + csize);
-      if (method === 0) return dec.decode(data);
+      if (method === 0) return bin ? data.slice() : dec.decode(data);
       const s = new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
-      return dec.decode(await new Response(s).arrayBuffer());
+      const ab = await new Response(s).arrayBuffer();
+      return bin ? new Uint8Array(ab) : dec.decode(ab);
     };
   }
   return out;
@@ -220,4 +221,132 @@ function xlForm() {
     } catch (e) { box.innerHTML = `<p class="err">${esc(errMsg(e))}</p>`; }
     el.q('#xf').value = '';
   };
+}
+
+/* =====================================================================
+   صور الفواتير دفعة وحدة — نفس طريقة المحاسب: اسم الصورة = رقم «م» للصف
+   167.jpg للصف 167، والصورة الثانية لنفس الصف 167.2.jpg
+   تختار الصور كلها (أو ملف ZIP فيه الصور) وكل صورة تنحفظ مع مصروفها
+   ===================================================================== */
+const PH_EXT = /\.(jpe?g|png|webp|heic|heif|pdf)$/i;
+const phFile = s => (String(s || '').match(/^إكسل (.+?) · صف /) || [])[1] || null;
+const phRowOf = s => { const m = String(s || '').match(/· صف (\d+)$/); return m ? String(+m[1]) : null; };
+const phNote = s => { const m = String(s || '').match(/صورة الفاتورة في ملفك: ([^—]+)/); return m ? phBase(m[1]) : null; };
+const phBase = n => toLatin(String(n || '').split('/').pop()).replace(PH_EXT, '').trim().toLowerCase();
+function phKey(name) {      // «167.jpg» ← صف 167 · «167.2.jpg» ← صف 167 الصورة الثانية
+  const b = phBase(name), m = b.match(/^\D{0,6}?(\d+)(?:\s*[.\-_ (]+\s*(\d+)\)?)?\s*$/);
+  return m ? { row: String(+m[1]), n: +(m[2] || 1), base: b } : { row: null, n: 1, base: b };
+}
+const phHash = s => { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h.toString(36); };
+const phPath = (e, f) => `acc/${e.day.slice(0, 7)}/exp/${e.id}/${(f.k.row ? f.k.row + '-' + f.k.n : 'f-' + phHash(f.k.base))}.${f.pdf ? 'pdf' : 'jpg'}`;
+// تصغير الصورة قبل الرفع (عشان المساحة)
+function phShrink(blob) {
+  return new Promise(res => {
+    const im = new Image(), u = URL.createObjectURL(blob);
+    im.onload = () => { const w = Math.min(1600, im.width), h = Math.round(w * im.height / im.width), c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(im, 0, 0, w, h); URL.revokeObjectURL(u); c.toBlob(b => res(b), 'image/jpeg', 0.72); };
+    im.onerror = () => { URL.revokeObjectURL(u); res(null); };
+    im.src = u;
+  });
+}
+async function phUp(path, blob) {
+  const { error } = await sb.storage.from('media').upload(path, blob, { contentType: blob.type, upsert: false });
+  if (error && !/exists|Duplicate/i.test(errMsg(error))) throw error;
+}
+async function phBulk() {
+  if (!canW()) return;
+  const lo = ymAdd(AC.ym, -1) + '-01', hi = ymAdd(AC.ym, 2) + '-01';
+  const r = await sb.from('acc_exp').select('id,day,descr,total,src,note,photos,rev_of').gte('day', lo).lt('day', hi);
+  if (r.error) return toast(errMsg(r.error), true);
+  const revd = new Set(r.data.filter(e => e.rev_of).map(e => e.rev_of)), ex = r.data.filter(e => !e.rev_of && !revd.has(e.id));
+  const files = {};
+  ex.forEach(e => { const f = phFile(e.src); if (!f) return; const x = files[f] = files[f] || { n: 0, inM: 0 }; x.n++; if (e.day.slice(0, 7) === AC.ym) x.inM++; });
+  const fl = Object.entries(files).sort((a, b) => b[1].inM - a[1].inM);
+  const el = accSheet(`<h3>📷 رفع صور الفواتير</h3>
+    <p class="mut">نفس طريقة المحاسب: <b>اسم الصورة = رقم «م» للصف</b> في جدول المصاريف. مثال: <span dir="ltr">167.jpg</span> تنحفظ مع الصف 167، والصورة الثانية لنفس الصف <span dir="ltr">167.2.jpg</span>.</p>
+    ${fl.length ? `<div class="fg"><label>ملف الإكسل اللي الصور تبعه</label><select id="pF">${fl.map(([f, x]) => `<option value="${esc(f)}">${esc(f)} (${x.n} صف)</option>`).join('')}</select></div>`
+      : '<p class="bar warn">ما لقيت مصاريف مرفوعة من ملف إكسل في هذا الشهر. ارفع ملف الإكسل أول، أو غيّر الشهر.</p>'}
+    <p class="hint">اختر الصور كلها مرة وحدة من الجوال أو الكمبيوتر، أو ملف ZIP فيه مجلد الصور. ينفع PDF بعد.</p>
+    <input type="file" id="pI" multiple accept="image/*,.pdf,.zip,application/zip,application/pdf" hidden>
+    <button class="btn big" id="pP" ${fl.length ? '' : 'disabled'}>اختر الصور أو ملف ZIP</button>
+    <div id="pR"></div>
+    <div class="row2"><button class="ghost" data-cancel>إغلاق</button><button class="btn" id="pG" hidden>رفع وحفظ</button></div>`);
+  el.q('[data-cancel]').onclick = () => el.close();
+  if (!fl.length) return;
+  let list = [];
+  const pool = () => {
+    const f = el.q('#pF').value, byRow = {}, byNote = {};
+    ex.forEach(e => { if (phFile(e.src) === f) { const n = phRowOf(e.src); if (n) byRow[n] = e; } const nb = phNote(e.note); if (nb && e.day.slice(0, 7) === AC.ym || nb && phFile(e.src) === f) byNote[nb] = byNote[nb] || e; });
+    return { byRow, byNote };
+  };
+  const match = () => {
+    const { byRow, byNote } = pool();
+    list.forEach(x => { x.e = (x.manual && byRow[x.manual]) || byNote[x.k.base] || (x.k.row && byRow[x.k.row]) || null; x.path = x.e && phPath(x.e, x); x.had = !!(x.e && (x.e.photos || []).includes(x.path)); });
+    const ok = list.filter(x => x.e && !x.had), had = list.filter(x => x.had), bad = list.filter(x => !x.e);
+    el.q('#pR').innerHTML = `<div class="kpis"><div><small>تنربط الحين</small><b>${ok.length}</b></div><div><small>محفوظة من قبل</small><b>${had.length}</b></div><div><small>ما لقيت صفها</small><b class="${bad.length ? 'red' : ''}">${bad.length}</b></div></div>
+      ${ok.length ? `<details class="card sm"><summary>وش راح ينحفظ (${ok.length})</summary>${ok.map(x => `<div class="li"><span dir="ltr">${esc(x.name)}</span><small>صف ${esc(phRowOf(x.e.src) || '—')} · ${esc(x.e.descr)} · ${nf(x.e.total)}</small></div>`).join('')}</details>` : ''}
+      ${bad.length ? `<div class="card sm"><b>صور ما عرفت صفها</b><p class="mut sm">اكتب رقم الصف جنبها، أو اتركها وما تنرفع.</p>${bad.map(x => `<div class="li"><span dir="ltr">${esc(x.name)}</span><input class="xs" data-man="${x.i}" inputmode="numeric" placeholder="رقم الصف" style="width:90px" value="${esc(x.manual || '')}"></div>`).join('')}</div>` : ''}`;
+    el.q('#pR').querySelectorAll('[data-man]').forEach(i => i.onchange = () => { list[+i.dataset.man].manual = String(+toLatin(i.value) || '') || null; match(); });
+    el.q('#pG').hidden = !ok.length; el.q('#pG').textContent = `رفع وحفظ ${ok.length} صورة`;
+  };
+  el.q('#pF').onchange = () => list.length && match();
+  el.q('#pP').onclick = () => el.q('#pI').click();
+  el.q('#pI').onchange = async () => {
+    const fs = [...el.q('#pI').files]; if (!fs.length) return;
+    el.q('#pR').innerHTML = '<p class="center"><span class="spin" style="display:inline-block;width:28px;height:28px"></span></p>';
+    list = [];
+    try {
+      for (const f of fs) {
+        if (/\.zip$/i.test(f.name) || /zip/.test(f.type)) {
+          const Z = await unzipEntries(await f.arrayBuffer());
+          for (const [n, get] of Object.entries(Z)) if (PH_EXT.test(n) && !/(^|\/)(__MACOSX|\.)/.test(n)) list.push({ name: n.split('/').pop(), get: async () => new Blob([await get(true)], { type: /\.pdf$/i.test(n) ? 'application/pdf' : 'image/' + (n.split('.').pop().toLowerCase().replace('jpg', 'jpeg')) }) });
+        } else if (PH_EXT.test(f.name) || /^image\//.test(f.type)) list.push({ name: f.name, get: async () => f });
+      }
+    } catch (e) { el.q('#pR').innerHTML = `<p class="bar warn">${esc(errMsg(e))}</p>`; return; }
+    list.forEach((x, i) => { x.i = i; x.k = phKey(x.name); x.pdf = /\.pdf$/i.test(x.name); });
+    if (!list.length) { el.q('#pR').innerHTML = '<p class="bar warn">ما لقيت صور في اللي اخترته</p>'; return; }
+    match();
+  };
+  el.q('#pG').onclick = async () => {
+    const ok = list.filter(x => x.e && !x.had); if (!ok.length) return;
+    const b = el.q('#pG'); b.disabled = true; el.q('[data-cancel]').disabled = true;
+    const by = {}, fail = [];
+    let i = 0;
+    for (const x of ok) {
+      b.textContent = `⏳ ${++i}/${ok.length}`;
+      try {
+        let blob = await x.get();
+        if (x.pdf) { if (blob.size > 8e6) throw Error('PDF أكبر من 8 ميقا'); blob = new Blob([blob], { type: 'application/pdf' }); }
+        else { blob = await phShrink(blob); if (!blob) throw Error('الصيغة ما تنقرا (لو HEIC حوّلها JPG)'); }
+        await phUp(x.path, blob);
+        (by[x.e.id] = by[x.e.id] || []).push(x.path);
+      } catch (e) { fail.push(x.name + ': ' + errMsg(e)); }
+    }
+    let saved = 0;
+    for (const [id, paths] of Object.entries(by)) {
+      const q = await sb.rpc('acc_exp_photos', { p_id: +id, p_add: paths });
+      if (q.error) fail.push('قيد ' + id + ': ' + (/acc_exp_photos|function/.test(errMsg(q.error)) ? 'شغّل تحديث قاعدة البيانات الحادي والعشرين (fix21) أولاً' : errMsg(q.error)));
+      else saved += paths.length;
+    }
+    el.q('[data-cancel]').disabled = false;
+    if (fail.length) { el.q('#pR').innerHTML = `<p class="bar ${saved ? '' : 'warn'}">انحفظ ${saved} صورة</p><div class="card sm"><b>ما انحفظ:</b>${fail.map(f => `<div class="li"><small>${esc(f)}</small></div>`).join('')}</div>`; b.hidden = true; }
+    else { el.close(); toast(`انحفظت ${saved} صورة ✓`); }
+    await accLoad(); render();
+  };
+}
+// صورة لفاتورة وحدة من داخل المصروف
+async function expPhAdd(id) {
+  const e = AC.d.exp.find(x => x.id === id); if (!e) return;
+  const d = await pickImage(); if (!d) return;
+  const path = `acc/${e.day.slice(0, 7)}/exp/${e.id}/m-${Date.now().toString(36)}.${extOf(d)}`;
+  try {
+    await up(path, d);
+    const q = await sb.rpc('acc_exp_photos', { p_id: id, p_add: [path] }); if (q.error) throw q.error;
+    toast('انحفظت الصورة ✓'); await accLoad(); render(); expShow(id);
+  } catch (er) { toast(/acc_exp_photos|function/.test(errMsg(er)) ? 'شغّل تحديث قاعدة البيانات الحادي والعشرين (fix21) أولاً' : errMsg(er), true); }
+}
+async function expPhDel(id, path) {
+  if (!confirm('تشيل هذي الصورة من المصروف؟')) return;
+  const q = await sb.rpc('acc_exp_photos', { p_id: id, p_add: [], p_del: path });
+  if (q.error) return toast(errMsg(q.error), true);
+  toast('انشالت ✓'); await accLoad(); render(); expShow(id);
 }

@@ -5,7 +5,7 @@ const MONTHS_AR = ['يناير', 'فبراير', 'مارس', 'أبريل', 'ما
 const ymAr = ym => `${MONTHS_AR[+ym.slice(5) - 1]} ${ym.slice(0, 4)}`;
 const isViewerR = () => S.me?.role === 'exec';
 const canPayW = () => ['owner', 'accountant'].includes(S.me?.role);
-const P = { ym: null, extra: [], xm: [], rc: [], org: null, busy: false, err: '' };
+const P = { ym: null, extra: [], xm: [], rc: [], org: null, busy: false, err: '', dues: [], pays: [], sdErr: '' };
 
 async function payLoad(force) {
   if (!force && P.ym === A.ym && !P.busy) return;
@@ -17,6 +17,10 @@ async function payLoad(force) {
       sb.from('salary_receipts').select('*').eq('month', A.ym).order('issued_at')]);
     const bad = [x, xm, rc].find(r => r.error); if (bad) throw bad.error;
     P.extra = x.data || []; P.xm = xm.data || []; P.rc = rc.data || [];
+    const [du, py] = await Promise.all([sb.from('salary_dues').select('*'), sb.from('salary_pays').select('*').order('day').order('id')]);
+    const se = du.error || py.error;
+    P.sdErr = se ? (/relation|does not exist|schema cache/i.test(errMsg(se)) ? 'شغّل تحديث قاعدة البيانات الحادي والعشرين (fix21) عشان يشتغل «صرف الرواتب»' : friendly(se)) : '';
+    P.dues = du.data || []; P.pays = py.data || [];
   } catch (e) { P.err = /relation|does not exist|schema cache/i.test(errMsg(e)) ? 'شغّل تحديث قاعدة البيانات الثاني عشر (fix12) أولاً — ' + errMsg(e) : friendly(e); }
   P.busy = false;
 }
@@ -49,6 +53,104 @@ function payRows() {
 }
 const rcOf = code => P.rc.find(r => r.code === code && r.status !== 'void' && r.kind !== 'final');
 
+/* ---------- صرف الرواتب: المستحق لكل شهر، والدفعات (كامل أو جزء، ولو بعد شهور) ---------- */
+const spWho = r => r.t === 'w' ? String(r.id) : 'x' + r.id;
+const spPaid = (ym, who) => r2(P.pays.filter(p => p.status === 'active' && p.month === ym && p.who === who).reduce((n, p) => n + +p.amount, 0));
+const spDue = (ym, who) => P.dues.find(d => d.month === ym && d.who === who);
+function spRow(r) {
+  const w = spWho(r), d = spDue(A.ym, w), paid = spPaid(A.ym, w), due = d ? +d.due : r.due;
+  return { r, w, d, paid, due, left: (d || paid) ? r2(Math.max(0, due - paid)) : 0, open: r2(Math.max(0, due - paid)) };
+}
+function spMonths() {
+  const M = {};
+  P.dues.forEach(d => { const m = M[d.month] = M[d.month] || { ym: d.month, due: 0, paid: 0, left: 0, n: 0, open: 0 }; const pd = spPaid(d.month, d.who), l = Math.max(0, +d.due - pd); m.due = r2(m.due + +d.due); m.paid = r2(m.paid + pd); m.left = r2(m.left + l); m.n++; if (l > 0.009) m.open++; });
+  return Object.values(M).sort((a, b) => a.ym.localeCompare(b.ym));
+}
+async function spGo(ym) { A.ym = ym; await aLoad(); aRender(true); scrollTo(0, 0); }
+function spBox(rows) {
+  if (P.sdErr) return `<div class="bar warn">${esc(P.sdErr)}</div>`;
+  const ms = spMonths().filter(m => m.left > 0.009), cur = rows.map(spRow);
+  const fixed = cur.filter(x => x.d).length, notOk = rows.filter(r => !r.ok).length, diff = cur.filter(x => x.d && x.r.ok && Math.abs(+x.d.due - x.r.due) > 0.009).length;
+  const paid = r2(cur.reduce((n, x) => n + x.paid, 0)), left = r2(cur.reduce((n, x) => n + (x.d || x.paid ? x.left : x.open), 0));
+  return `<div class="card"><h3>💰 صرف الرواتب</h3>
+    ${ms.length ? `<p class="mut sm">رواتب باقية للعمال (ما انصرفت كامل):</p>${ms.map(m => `<div class="li"><button class="lnk" onclick="spGo('${m.ym}')">${ymAr(m.ym)}${m.ym === A.ym ? ' ◀' : ''}</button><span>باقي <b class="red">${money(m.left)}</b> من ${money(m.due)} · ${m.open} موظف</span></div>`).join('')}`
+      : `<p class="mut sm">${P.dues.length ? '✅ ما فيه رواتب باقية.' : 'لسا ما سجّلت صرف أي شهر.'}</p>`}
+    <div class="sp" style="margin-top:8px"><b>رواتب ${ymAr(A.ym)}</b><span>${fixed ? '' : '<small class="mut">(لسا ما تثبّت) </small>'}انصرف ${money(paid)} · باقي <b>${money(left)}</b></span></div>
+    ${canPayW() ? `<div class="row2"><button class="btn" onclick="spForm()">💵 تسجيل صرف رواتب ${ymAr(A.ym)}</button><button class="ghost" onclick="spFix()">📌 ${fixed ? 'تحديث' : 'تثبيت'} المستحق</button></div>` : ''}
+    ${diff ? `<p class="bar warn">${diff} موظف تغيّر راتبه بعد التثبيت — اضغط «تحديث المستحق».</p>` : ''}
+    ${notOk ? `<p class="mut sm">${notOk} تمشيط غير معتمد — اعتمده أول عشان ينصرف له.</p>` : ''}
+    ${P.dues.length ? `<button class="ghost sm" onclick="spXlsx()">⬇ كشف الرواتب الباقية (Excel)</button>` : ''}</div>`;
+}
+// يثبّت راتب الشهر كمستحق (بعد اعتماد التماشيط) — يتحدّث لو تغيّر
+async function spFix(silent, only) {
+  const rows = payRows().filter(r => r.ok && (!only || only.includes(spWho(r))));
+  if (!rows.length) return silent ? true : toast('اعتمد التماشيط أول', true);
+  const up_ = rows.map(r => ({ month: A.ym, who: spWho(r), name: r.name, due: r2(Math.max(0, r.due)) }));
+  const q = await sb.from('salary_dues').upsert(up_);
+  if (q.error) { toast(friendly(q.error), true); return false; }
+  if (!silent) { toast(`تثبّت مستحق ${up_.length} موظف لشهر ${ymAr(A.ym)} ✓`); await payLoad(true); aRender(true); }
+  return true;
+}
+function spForm(who) {
+  if (!canPayW()) return;
+  const L = payRows().filter(r => r.ok).map(spRow).filter(x => x.open > 0.009 && (!who || x.w === who));
+  if (!L.length) return toast(payRows().some(r => r.ok) ? 'رواتب هذا الشهر انصرفت كاملة ✅' : 'اعتمد التماشيط أول', true);
+  const el = sheet(`<h3>💵 صرف رواتب ${ymAr(A.ym)}</h3>
+    <p class="mut sm">حدّد مين استلم، وكم. المبلغ المكتوب = الباقي له. لو بتعطيهم جزء: اكتب «مبلغ للكل» أو عدّل اسم اسم.</p>
+    <div class="row2"><label>يوم الصرف<input type="date" id="sD" value="${rDate()}" max="${rDate()}"></label><label>الطريقة<select id="sM"><option value="bank">تحويل بنكي</option><option value="mudad">مُدد</option><option value="cash">كاش</option><option value="other">أخرى</option></select></label></div>
+    <div class="row2"><label>مبلغ للكل (اختياري)<input id="sA" inputmode="decimal" dir="ltr" placeholder="مثال: 1000"></label><label>ملاحظة<input id="sN" placeholder="مثال: دفعة أولى"></label></div>
+    <div class="sp"><label class="sw"><input type="checkbox" id="sAll" checked> الكل (${L.length})</label><b id="sT"></b></div>
+    <div class="tsw" style="max-height:45vh;overflow:auto"><table class="tbl"><tr><th></th><th>الاسم</th><th>الباقي له</th><th>يستلم الحين</th></tr>
+    ${L.map((x, i) => `<tr><td><input type="checkbox" data-sc="${i}" checked></td><td class="l">${esc(x.r.name)}</td><td>${money(x.open)}</td><td><input data-sv="${i}" inputmode="decimal" dir="ltr" style="width:90px" value="${x.open}"></td></tr>`).join('')}</table></div>
+    <button class="ghost" id="sPh" style="width:100%">📎 صورة الحوالة / الإيصال (اختياري)</button>
+    <p class="red sm" id="sE"></p>
+    <div class="row2"><button class="ghost" id="sX">إلغاء</button><button class="btn" id="sS">حفظ الصرف</button></div>`, 'rtl');
+  let photo = null;
+  const vals = () => L.map((x, i) => ({ x, on: el.q(`[data-sc="${i}"]`).checked, v: r2(+toLatin(el.q(`[data-sv="${i}"]`).value) || 0) })).filter(y => y.on && y.v > 0);
+  const tot = () => { el.q('#sT').textContent = 'المجموع: ' + money(r2(vals().reduce((n, y) => n + y.v, 0))); };
+  el.querySelectorAll('[data-sc],[data-sv]').forEach(i => i.oninput = i.onchange = tot); tot();
+  el.q('#sAll').onchange = () => { el.querySelectorAll('[data-sc]').forEach(c => c.checked = el.q('#sAll').checked); tot(); };
+  el.q('#sA').oninput = () => { const a = +toLatin(el.q('#sA').value); L.forEach((x, i) => el.q(`[data-sv="${i}"]`).value = a > 0 ? Math.min(a, x.open) : x.open); tot(); };
+  el.q('#sPh').onclick = async () => { const d = await pickImage(); if (d) { photo = d; el.q('#sPh').textContent = '📎 ✓ انضافت الصورة'; } };
+  el.q('#sX').onclick = el.close;
+  el.q('#sS').onclick = async () => {
+    const V = vals(), E = el.q('#sE'); E.textContent = '';
+    if (!V.length) return E.textContent = 'حدّد واحد على الأقل واكتب المبلغ';
+    const over = V.find(y => y.v > y.x.open + 0.009); if (over) return E.textContent = `${over.x.r.name}: المبلغ أكبر من الباقي له (${money(over.x.open)})`;
+    const b = el.q('#sS'); b.disabled = true;
+    try {
+      if (!(await spFix(true, V.filter(y => !y.x.d).map(y => y.x.w)))) throw Error('ما قدرت أثبّت المستحق');
+      const ph = photo ? await uploadAdmin(photo) : null, day = el.q('#sD').value || rDate(), method = el.q('#sM').value, note = el.q('#sN').value.trim() || null;
+      const q = await sb.from('salary_pays').insert(V.map(y => ({ month: A.ym, who: y.x.w, name: y.x.r.name, day, amount: y.v, method, note, photo_path: ph })));
+      if (q.error) throw q.error;
+      el.close(); toast(`انسجل صرف ${V.length} موظف — ${money(r2(V.reduce((n, y) => n + y.v, 0)))} ✓`); await payLoad(true); aRender(true);
+    } catch (e) { b.disabled = false; E.textContent = friendly(e); }
+  };
+}
+function spHist() {
+  const ps = P.pays.filter(p => p.month === A.ym); if (!ps.length || P.sdErr) return '';
+  const g = {}; ps.forEach(p => (g[p.day + '|' + p.method + '|' + (p.note || '')] = g[p.day + '|' + p.method + '|' + (p.note || '')] || []).push(p));
+  const MT = { bank: 'تحويل', mudad: 'مُدد', cash: 'كاش', other: 'أخرى' };
+  return `<details class="card sm"><summary>دفعات صرف رواتب ${ymAr(A.ym)} (${ps.filter(p => p.status === 'active').length})</summary>
+    ${Object.values(g).map(G => `<h4>${esc(G[0].day)} · ${MT[G[0].method] || ''}${G[0].note ? ' · ' + esc(G[0].note) : ''} — ${money(r2(G.filter(p => p.status === 'active').reduce((n, p) => n + +p.amount, 0)))}${G[0].photo_path ? ` ${mediaTag(G[0].photo_path)}` : ''}</h4>
+      ${G.map(p => `<div class="li ${p.status === 'void' ? 'mut' : ''}"><span>${esc(p.name)} · ${money(p.amount)}${p.status === 'void' ? ` <small>(ملغاة: ${esc(p.void_note || '')})</small>` : ''}</span>${p.status === 'active' && canPayW() ? `<button class="ghost xs" onclick="spVoid(${p.id})">إلغاء</button>` : `<small class="mut">${esc(p.by_name || '')}</small>`}</div>`).join('')}`).join('')}</details>`;
+}
+async function spVoid(id) {
+  const n = prompt('سبب إلغاء هذي الدفعة:'); if (!n || !n.trim()) return;
+  const q = await sb.from('salary_pays').update({ status: 'void', void_note: n.trim() }).eq('id', id);
+  if (q.error) return toast(friendly(q.error), true);
+  toast('انلغت الدفعة'); await payLoad(true); aRender(true);
+}
+function spXlsx() {
+  const ms = spMonths().map(m => m.ym), W = {};
+  P.dues.forEach(d => { const w = W[d.who] = W[d.who] || { name: d.name, m: {} }; w.m[d.month] = r2(Math.max(0, +d.due - spPaid(d.month, d.who))); });
+  const rows = Object.values(W).map(w => [w.name, ...ms.map(m => w.m[m] ?? ''), r2(ms.reduce((n, m) => n + (+w.m[m] || 0), 0))]).filter(r => r[r.length - 1] > 0).sort((a, b) => b[b.length - 1] - a[a.length - 1]);
+  const pays = P.pays.filter(p => p.status === 'active').map(p => [p.day, p.name, ymAr(p.month), +p.amount, ({ bank: 'تحويل', mudad: 'مُدد', cash: 'كاش', other: 'أخرى' })[p.method], p.note || '', p.by_name || '']);
+  dlBlob(xlsxBlob([
+    { name: 'الباقي', title: 'الرواتب الباقية للعمال', sub: 'حتى ' + rDate(), head: ['الاسم', ...ms.map(ymAr), 'المجموع'], rows, sum: [...ms.map((_, i) => i + 1), ms.length + 1] },
+    { name: 'الدفعات', title: 'كل دفعات صرف الرواتب', head: ['يوم الصرف', 'الاسم', 'راتب شهر', 'المبلغ', 'الطريقة', 'ملاحظة', 'سجّلها'], rows: pays, sum: [3] }]), `الرواتب الباقية ${rDate()}.xlsx`);
+}
+
 /* ---------- صفحة الرواتب ---------- */
 function aPay() {
   const head = `<div class="sp"><h2>الرواتب والسندات</h2>${monthSel()}</div>`;
@@ -65,12 +167,14 @@ function aPay() {
   };
   return head + `${A.ym === rYM() ? '<div class="bar warn">الشهر لم يكتمل — الأرقام حتى اليوم.</div>' : ''}
     <div class="kpis"><div><small>الموظفين</small><b>${rows.length}</b></div><div><small>الرواتب المستحقة</small><b>${money(T('due'))}</b></div><div><small>تحويل / كاش</small><b>${money(T('bank'))} / ${money(T('cash'))}</b></div><div><small>سندات خارج الكفالة</small><b>${signed}/${ns.length}</b></div></div>
+    ${spBox(rows)}
     <div class="row2"><button class="btn green" onclick="payXlsx()">⬇ جدول الرواتب (Excel)</button>${canPayW() ? '<button class="ghost" onclick="extraEdit()">＋ موظف إدارة (خارج التطبيق)</button>' : ''}</div>
     <p class="mut sm">الجدول يتعبّى من التماشيط مباشرة. اضغط على أي اسم لتعديل البدلات أو الإعاشة أو طريقة السداد.</p>
-    <div class="tsw"><table class="tbl pay"><tr><th>#</th><th>الاسم</th><th>أساسي</th><th>بدلات</th><th>أيام</th><th>إضافات</th><th>إعاشة</th><th>خصومات</th><th>المستحق</th><th>تحويل</th><th>كاش</th><th>سند الاستلام</th></tr>
+    <div class="tsw"><table class="tbl pay"><tr><th>#</th><th>الاسم</th><th>أساسي</th><th>بدلات</th><th>أيام</th><th>إضافات</th><th>إعاشة</th><th>خصومات</th><th>المستحق</th><th>تحويل</th><th>كاش</th><th>انصرف</th><th>الباقي</th><th>سند الاستلام</th></tr>
     ${rows.map((r, i) => `<tr><td>${i + 1}</td><td class="l"><button class="lnk" onclick="${r.t === 'w' ? `payEdit('${r.id}')` : `extraEdit(${r.id})`}">${esc(r.name)}</button><br><small class="mut">${esc(r.job)}${r.t === 'x' ? ' · إدارة' : r.ok ? '' : ' · ⏳ غير معتمد'}</small></td>
-      <td>${money(r.basic)}</td><td>${money(r.allow)}</td><td>${r.days}</td><td>${r.add ? money(r.add) : ''}</td><td>${r.food ? money(r.food) : ''}</td><td class="red">${r.ded ? money(r.ded) : ''}</td><td><b>${money(r.due)}</b></td><td>${r.bank ? money(r.bank) : ''}</td><td>${r.cash ? money(r.cash) : ''}</td><td>${rcCell(r)}</td></tr>`).join('')}
-    <tr class="tot"><td></td><td>الإجمالي</td><td>${money(T('basic'))}</td><td>${money(T('allow'))}</td><td></td><td>${money(T('add'))}</td><td>${money(T('food'))}</td><td>${money(T('ded'))}</td><td>${money(T('due'))}</td><td>${money(T('bank'))}</td><td>${money(T('cash'))}</td><td></td></tr></table></div>
+      <td>${money(r.basic)}</td><td>${money(r.allow)}</td><td>${r.days}</td><td>${r.add ? money(r.add) : ''}</td><td>${r.food ? money(r.food) : ''}</td><td class="red">${r.ded ? money(r.ded) : ''}</td><td><b>${money(r.due)}</b></td><td>${r.bank ? money(r.bank) : ''}</td><td>${r.cash ? money(r.cash) : ''}</td>${(x => `<td>${x.paid ? money(x.paid) : ''}</td><td>${x.left ? `<b class="red">${money(x.left)}</b>` : x.paid ? '✅' : ''}</td>`)(spRow(r))}<td>${rcCell(r)}</td></tr>`).join('')}
+    <tr class="tot"><td></td><td>الإجمالي</td><td>${money(T('basic'))}</td><td>${money(T('allow'))}</td><td></td><td>${money(T('add'))}</td><td>${money(T('food'))}</td><td>${money(T('ded'))}</td><td>${money(T('due'))}</td><td>${money(T('bank'))}</td><td>${money(T('cash'))}</td>${(L => `<td>${money(r2(L.reduce((n, x) => n + x.paid, 0)))}</td><td>${money(r2(L.reduce((n, x) => n + x.left, 0)))}</td>`)(rows.map(spRow))}<td></td></tr></table></div>
+    ${spHist()}
     ${P.rc.filter(r => r.status === 'void').length ? `<details class="card sm"><summary>سندات ملغاة (${P.rc.filter(r => r.status === 'void').length})</summary>${P.rc.filter(r => r.status === 'void').map(r => `<div class="li"><span>${esc(cName(r.code))} · ${money(r.amount)}</span><small class="mut">${esc(r.note || '')}</small></div>`).join('')}</details>` : ''}`;
 }
 
@@ -436,7 +540,7 @@ async function orgDel(id) {
   toast('حُذف'); await orgLoad();
 }
 // ملف الشهر كامل: كل مجلد لحاله
-const DIR = { timesheets: '01-التماشيط', payroll: '02-الرواتب', receipts: '03-سندات الاستلام', letters: '04-الخطابات', contracts: '05-العقود', client_inv: '06-فواتير العملاء', gov: '07-الجهات الحكومية', other: '08-أخرى', field: '09-المخالفات والحوادث', debts: '10-العهد والمديونيات', warns: '11-الإنذارات والجزاءات' };
+const DIR = { timesheets: '01-التماشيط', payroll: '02-الرواتب', receipts: '03-سندات الاستلام', letters: '04-الخطابات', contracts: '05-العقود', client_inv: '06-فواتير العملاء', gov: '07-الجهات الحكومية', other: '08-أخرى', field: '09-المخالفات والحوادث', debts: '10-العهد والمديونيات', warns: '11-الإنذارات والجزاءات', exp: '12-فواتير المصاريف' };
 async function orgZip() {
   const ym = A.ym, out = [], enc = new TextEncoder(), D = D_();
   const msg = document.createElement('div'); msg.className = 'bar'; msg.style.cssText = 'position:fixed;top:12px;left:12px;right:12px;z-index:200'; document.body.append(msg);
@@ -462,7 +566,7 @@ async function orgZip() {
     for (const r of rs) { say(`سندات الاستلام ${++i}/${rs.length}`); const d = await rcptDoc(r), pf = await asPdf(d.html, d.land); out.push({ name: `${DIR.receipts}/${fn(cName(r.code) + ' ' + r.code)}.${pf.ext}`, data: pf.data }); }
     // ٤) الميدان: صور المخالفات وملفات الحوادث + قوائمها، والعهد والمديونيات، والإنذارات
     const grab = async (path, name) => { try { const { data, error } = await sb.storage.from('media').download(path); if (error || !data) return; out.push({ name, data: new Uint8Array(await data.arrayBuffer()) }); } catch (e) { } };
-    const inM = v => String(v || '').slice(0, 7) === ym, ex = p => (p.split('.').pop() || 'jpg').toLowerCase();
+    const inM = v => String(v || '').slice(0, 7) === ym, ex = p => (p.split('.').pop() || 'jpg').toLowerCase(), ex_ = ex;
     const vs = (D.viols || []).filter(v => inM(v.at)), as = (D.accs || []).filter(a => inM(a.at));
     if (vs.length || as.length) {
       say('المخالفات والحوادث');
@@ -486,6 +590,21 @@ async function orgZip() {
     }
     const wm = (D.warns || []).filter(w => inM(w.day));
     if (wm.length) out.push({ name: `${DIR.warns}/الإنذارات والجزاءات ${ym}.xlsx`, data: new Uint8Array(await xlsxBlob({ name: 'الإنذارات', title: `الإنذارات والجزاءات — ${ymAr(ym)}`, head: ['التاريخ', 'العامل', 'المستوى', 'السبب', 'الحالة', 'استلم إلكترونياً'], rows: wm.map(w => [w.day, cName(w.code), w.level || '', w.reason || w.text || '', w.status || '', w.ack_at ? 'نعم' : 'لا']) }).arrayBuffer()) });
+    // صرف الرواتب: دفعات راتب هذا الشهر (حتى لو انصرفت بعدين)
+    const sp = (P.pays || []).filter(p => p.month === ym && p.status === 'active');
+    if (sp.length) out.push({ name: `${DIR.payroll}/صرف رواتب ${ym}.xlsx`, data: new Uint8Array(await xlsxBlob({ name: 'الصرف', title: `صرف رواتب ${ymAr(ym)}`, head: ['يوم الصرف', 'الاسم', 'المبلغ', 'الطريقة', 'ملاحظة', 'سجّلها'], rows: sp.map(p => [p.day, p.name, +p.amount, ({ bank: 'تحويل', mudad: 'مُدد', cash: 'كاش', other: 'أخرى' })[p.method], p.note || '', p.by_name || '']), sum: [2] }).arrayBuffer()) });
+    // صور فواتير المصاريف (للي يشوف الحسابات)
+    if (['owner', 'exec', 'accountant'].includes(S.me?.role)) {
+      const [y, m] = ym.split('-').map(Number), nx = m === 12 ? (y + 1) + '-01' : y + '-' + pad(m + 1);
+      const ex = await sb.from('acc_exp').select('id,day,descr,src,photos').gte('day', ym + '-01').lt('day', nx + '-01').not('photos', 'is', null);
+      const L = (ex.data || []).filter(e => (e.photos || []).length);
+      i = 0;
+      for (const e of L) {
+        say(`صور فواتير المصاريف ${++i}/${L.length}`);
+        const no = (String(e.src || '').match(/· صف (\d+)$/) || [])[1];
+        let k = 0; for (const ph of e.photos) { k++; await grab(ph, `${DIR.exp}/${no ? no + (k > 1 ? '.' + k : '') : 'قيد ' + e.id + '-' + k} ${fn(String(e.descr || '').slice(0, 40))}.${ex_(ph)}`); }
+      }
+    }
     // ٥) ملفات الأرشيف المرفوعة
     i = 0;
     for (const x of P.org.files) {
