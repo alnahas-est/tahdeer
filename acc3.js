@@ -64,7 +64,7 @@ async function readXlsx(buf) {
 
 /* ---------- قراءة ورقة المصاريف ---------- */
 // نفس الأعمدة بالأسماء المستخدمة في ملف الحوكمة وفي ملف المصروفات الشهري
-const XL_COLS = { no: ['م', 'التسلسل'], day: ['التاريخ'], inv: ['رقم الفاتورة'], vendor: ['المورد', 'اسم المورد'], vatno: ['الرقم الضريبي'], descr: ['البيان', 'الوصف'], net0: ['بدون ضريبة', 'القيمة'], vat0: ['الضريبة'], total: ['الإجمالي'], pay: ['الدفع', 'طريقة الدفع'], img: ['الصورة', 'الايصالات', 'الإيصالات'], note: ['ملاحظات'], code: ['الكود', 'كود المعدة'], typ: ['نوع المصروف'], ded: ['تُخصم من السائق؟', 'تخصم من السائق؟'], emp: ['اسم الموظف'], net: ['المبلغ المحسوب (بدون ضريبة)'] };
+const XL_COLS = { no: ['م', 'التسلسل'], day: ['التاريخ'], inv: ['رقم الفاتورة'], vendor: ['المورد', 'اسم المورد'], vatno: ['الرقم الضريبي'], descr: ['البيان', 'الوصف'], net0: ['بدون ضريبة', 'القيمة'], vat0: ['الضريبة'], total: ['الإجمالي'], pay: ['الدفع', 'طريقة الدفع'], img: ['الصورة', 'الايصالات', 'الإيصالات'], note: ['ملاحظات'], code: ['الكود', 'كود المعدة'], typ: ['نوع المصروف'], ded: ['تُخصم من السائق؟', 'تخصم من السائق؟'], emp: ['اسم الموظف'], fm: ['عن شهر', 'عن الشهر', 'راتب شهر'], net: ['المبلغ المحسوب (بدون ضريبة)'] };
 const xlDate = v => {
   if (v == null || v === '') return null;
   if (typeof v === 'number') return new Date(Date.UTC(1899, 11, 30) + Math.round(v * 864e5)).toISOString().slice(0, 10);
@@ -103,33 +103,53 @@ function xlRow(r, ix, file) {
   if (!descr) return { err: at + ': البيان فاضي' };
   let net = xlNum(g('net')); if (!isFinite(net)) net = xlNum(g('net0')); if (!isFinite(net)) net = total;
   net = r2(net); const vat = r2(total - net);
+  const vatOnly = typ === 'ضريبة فقط';
   let cat = AC.d.cats.find(c => c.name === typ), notes = [];
   if (!cat) { cat = AC.d.cats.find(c => c.name === 'أخرى'); if (typ) notes.push('النوع في الإكسل: ' + typ); }
   const emp = xlStr(g('emp')) || null, ded = xlStr(g('ded')) === 'نعم';
   if (ded) notes.push('تُخصم من السائق');
   if (xlStr(g('note'))) notes.push(xlStr(g('note')));
   if (xlStr(g('img'))) notes.push('صورة الفاتورة في ملفك: ' + xlStr(g('img')));
+  // «عن شهر»: 2026-10 أو 10-2026 أو 10/2026
+  let fm = g('fm'), fms = null;
+  if (fm != null && fm !== '') {
+    if (typeof fm === 'number' && fm > 30000) fms = xlDate(fm).slice(0, 7);
+    else { const t = toLatin(String(fm)).trim(); let m = t.match(/^(\d{4})[-/](\d{1,2})/); if (m) fms = m[1] + '-' + pad(m[2]); else if ((m = t.match(/^(\d{1,2})[-/](\d{4})/))) fms = m[2] + '-' + pad(m[1]); }
+    if (!fms) return { err: at + ': «عن شهر» مو واضح (اكتبه مثل 2026-10)' };
+  }
   const p = { day, inv_no: xlStr(g('inv')), vendor: xlStr(g('vendor')), vat_no: xlStr(g('vatno')), descr, net, vat, total, pay: xlStr(g('pay')), cat_id: cat?.id, person: emp, note: notes.join(' — '), src: 'إكسل ' + file + ' · ' + at };
-  if (['رواتب', 'سحبيات'].includes(typ)) p.target = 'worker';
+  if (fms) p.for_month = fms;
+  if (vatOnly) { p.target = 'general'; p.net = 0; p.vat = total; }
+  else if (['رواتب', 'سحبيات'].includes(typ)) p.target = 'worker';
   else if (typ === 'تحويل داخلي') p.target = 'internal';
   else if (ded) { p.target = 'worker'; p.person = emp || descr; }
   else if (XL_TGT[code]) p.target = XL_TGT[code];
   else if (AC.d.eq.some(e => e.owner_name === code)) { p.target = 'owner'; p.person = code; }
   else {
-    const toks = code.split(/[+،,]/).map(s => s.trim()).filter(Boolean);
-    if (!toks.length) return { err: at + ': عمود «الكود» فاضي' };
-    const eqs = toks.map(eqFind);
-    const miss = toks.filter((t, i) => !eqs[i]);
+    // 3002+6316 بالتساوي، أو 3002:300+6316:200 بنصيب كل قلاب
+    const parts = code.split(/[+،,]/).map(s => s.trim()).filter(Boolean).map(t => { const m = toLatin(t).match(/^(.+?)\s*[:=]\s*([\d.]+)$/); return m ? { tok: m[1].trim(), amt: +m[2] } : { tok: t, amt: null }; });
+    if (!parts.length) return { err: at + ': عمود «الكود» فاضي' };
+    const eqs = parts.map(x => eqFind(x.tok));
+    const miss = parts.filter((x, i) => !eqs[i]).map(x => x.tok);
     if (miss.length) return { err: at + ': الكود «' + miss.join('، ') + '» مو موجود في القلابات' };
     p.target = 'eq';
-    const sh = Math.floor(net / eqs.length * 100) / 100;
-    p.split = eqs.map((e, i) => ({ eq: e.id, amount: i === eqs.length - 1 ? r2(net - sh * (eqs.length - 1)) : sh }));
+    const withAmt = parts.filter(x => x.amt != null).length;
+    if (withAmt && withAmt < parts.length) return { err: at + ': اكتب نصيب كل القلابات أو لا تكتب لأحد (مثل 3002:300+6316:200)' };
+    if (withAmt) {
+      // الأنصبة تنحسب على المبلغ بدون ضريبة بنفس النسبة (لو كتبها شامل الضريبة تتعدل لحالها)
+      const sumA = parts.reduce((n, x) => n + x.amt, 0); if (!(sumA > 0)) return { err: at + ': الأنصبة صفر' };
+      let acc = 0;
+      p.split = eqs.map((e, i) => { const a = i === eqs.length - 1 ? r2(net - acc) : r2(net * parts[i].amt / sumA); acc = r2(acc + a); return { eq: e.id, amount: a }; });
+    } else {
+      const sh = Math.floor(net / eqs.length * 100) / 100;
+      p.split = eqs.map((e, i) => ({ eq: e.id, amount: i === eqs.length - 1 ? r2(net - sh * (eqs.length - 1)) : sh }));
+    }
   }
   if (/شراء زيت/.test(typ)) { p.item = 'زيت (برميل)'; p.qty = 1; }
   if (/شراء كفرات/.test(typ)) { const m = toLatin(descr).match(/(\d+)\s*كفر/); p.item = 'كفر'; p.qty = m ? +m[1] : 0; }
   // بالسالب مسموح بس لتسوية سحبيات أو رواتب (تنقص اللي على الموظف)
   const negOk = p.target === 'worker' && total < 0 && net < 0;
-  return { p, neg: !negOk && (total < 0 || net <= 0) ? at + ': مبلغ بالسالب أو صفر — ما ينضاف من الملف' : null, key: day + '|' + total.toFixed(2) + '|' + descr };
+  return { p, neg: !negOk && (total < 0 || (net <= 0 && !vatOnly)) ? at + ': مبلغ بالسالب أو صفر — ما ينضاف من الملف' : null, key: day + '|' + total.toFixed(2) + '|' + descr };
 }
 
 /* ---------- الشاشة ---------- */

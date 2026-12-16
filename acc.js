@@ -230,7 +230,7 @@ function expShow(id) {
     ${rv ? `<p class="bar warn">↩ هذا القيد ملغي: ${esc(rv.note || '')} (${esc(rv.by_name || '')})</p>` : ''}
     ${orig ? `<p class="bar warn">هذا قيد إلغاء للقيد رقم ${orig.id}. السبب: ${esc(e.note || '')}</p>` : ''}
     <table class="tb">${R('رقم القيد', e.id)}${R('التاريخ', e.day)}${R('الإجمالي', nf(e.total))}${R('بدون ضريبة', nf(e.net))}${R('الضريبة', +e.vat ? nf(e.vat) : '')}
-      ${R('النوع', esc(c.name) + ' <span class="mut sm">(' + esc(c.grp || '') + ')</span>')}${R('على', esc(TGT[e.target]) + (e.person ? ': ' + esc(e.person) : ''))}
+      ${R('النوع', esc(c.name) + ' <span class="mut sm">(' + esc(c.grp || '') + ')</span>')}${R('على', esc(TGT[e.target]) + (e.person ? ': ' + esc(e.person) : ''))}${R('عن شهر', e.for_month ? ymLabel(e.for_month) : '')}
       ${e.target === 'eq' ? R('التوزيع', (e.acc_exp_eq || []).map(s => esc(eqLabel(s.eq_id)) + ': ' + nf(s.amount)).join('<br>')) : ''}
       ${R('الصنف', e.item ? esc(e.item) + (e.qty != null ? ' × ' + e.qty : '') : '')}
       ${R('المورد', esc(e.vendor || ''))}${R('رقم الفاتورة', esc(e.inv_no || ''))}${R('الرقم الضريبي', esc(e.vat_no || ''))}${R('الدفع', esc(e.pay || ''))}
@@ -282,6 +282,7 @@ function expForm() {
     <datalist id="vendL">${[...new Set(AC.d.exp.map(e => e.vendor).filter(Boolean))].slice(0, 200).map(v => `<option value="${esc(v)}">`).join('')}</datalist>
     <div class="f2"><div class="fg"><label>طريقة الدفع</label><select id="fP">${PAYS.map(p => `<option>${p}</option>`).join('')}</select></div><div class="fg"><label>الرقم الضريبي للمورد</label><input id="fVt" dir="ltr" inputmode="numeric"></div></div>
     <div class="fg"><label>رقم أو اسم صورة الفاتورة في ملفك</label><input id="fPf" placeholder="مثال: 220.jpg" dir="ltr"><small class="mut">الصور تبقى محفوظة عندك برا التطبيق، وهنا تكتب اسمها عشان تلقاها</small></div>
+    <div class="fg"><label>عن شهر (للرواتب والسحبيات، اختياري)</label><input id="fFm" type="month"></div>
     <div class="fg"><label>ملاحظات</label><textarea id="fNo" rows="2"></textarea></div>
     <p class="err" id="fE"></p>
     <div class="row2"><button class="ghost" data-cancel>إلغاء</button><button class="btn" id="fS">حفظ</button></div>`);
@@ -336,7 +337,7 @@ function expForm() {
     if (!descr) return err('اكتب البيان');
     if (!cat) return err('اختر النوع');
     if (!(N > 0) || V < 0) return err('الضريبة أكبر من المبلغ');
-    const p = { day, descr, total: T, net: N, vat: V, cat_id: cat, target: F.target, vendor: $q('#fVn').value.trim(), inv_no: $q('#fI').value.trim(), vat_no: $q('#fVt').value.trim(), pay: $q('#fP').value, note: $q('#fNo').value.trim() };
+    const p = { day, descr, total: T, net: N, vat: V, cat_id: cat, target: F.target, vendor: $q('#fVn').value.trim(), inv_no: $q('#fI').value.trim(), vat_no: $q('#fVt').value.trim(), pay: $q('#fP').value, note: $q('#fNo').value.trim(), for_month: $q('#fFm').value || '' };
     if (F.target === 'eq') {
       if (!F.eqs.length) return err('اختر القلاب أو السيارة');
       const am = splitAmts(), s = r2(F.eqs.reduce((a, id) => a + (+am[id] || 0), 0));

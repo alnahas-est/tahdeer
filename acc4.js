@@ -46,39 +46,51 @@ function cliAlert(c, s) {
   return `${esc(c.name)}: متأخر ${money(s.overdue)} ريال · ${since} · أقدم فاتورة متأخرة ${s.oldestLate.lateDays} يوم`;
 }
 const ST_TAG = { paid: '<span class="stt ok">مدفوعة</span>', part: '<span class="stt next">مدفوعة جزئياً</span>', open: '<span class="stt fut">غير مدفوعة</span>' };
+const KIND = { invoice: 'فاتورة ضريبية', claim: 'مستخلص', old: 'رصيد قديم', court: 'حكم محكمة', stop: 'تعويض توقف', other: 'مطالبة أخرى' };
+const CASE = { normal: ['عادي', 'ok'], late: ['متأخرين', 'late'], court: ['في المحكمة', 'late'], settle: ['تسوية بأقساط', 'next'], dispute: ['مختلفين عليه', 'fut'], lost: ['ميؤوس منه', 'fut'] };
+const caseTag = c => c.case_st && c.case_st !== 'normal' && CASE[c.case_st] ? `<span class="stt ${CASE[c.case_st][1]}">${CASE[c.case_st][0]}</span>` : '';
+const stepDue = c => !!(c.next_day && c.next_day <= asOf());
 const invTag = i => i.late ? `<span class="stt late">متأخرة ${i.lateDays} يوم</span>` : ST_TAG[i.st];
 
 /* ---------- بطاقة الرئيسية ---------- */
 function cliHomeCard() {
-  if (CL.err || !(AC.d.cli || []).length) return cW() && !CL.err ? `<div class="card"><div class="sp"><h3>العملاء والمستحقات</h3><button class="ghost sm" onclick="go('cli')">افتح</button></div><p class="mut sm">سجّل الشركات اللي تشتغل معها، وارفع فواتيرها الضريبية، وتابع مين حوّل ومين متأخر.</p></div>` : '';
+  if (CL.err || !(AC.d.cli || []).length) return cW() && !CL.err ? `<div class="card"><div class="sp"><h3>💼 فلوسنا عند الغير</h3><button class="ghost sm" onclick="go('cli')">افتح</button></div><p class="mut sm">كل جهة لنا عندها فلوس: فواتير، مستخلصات، أرصدة قديمة، أحكام محكمة. سجّلها وتابع مين حوّل ومين متأخر.</p></div>` : '';
   const S_ = AC.d.cli.map(c => ({ c, s: cliStat(c) }));
   const bal = S_.reduce((n, x) => n + x.s.balance, 0), od = S_.reduce((n, x) => n + x.s.overdue, 0);
   const al = S_.filter(x => x.s.overdue > 0.005).sort((a, b) => b.s.overdue - a.s.overdue);
-  return `<div class="card"><div class="sp"><h3>المستحقات عند العملاء</h3><button class="ghost sm" onclick="go('cli')">التفاصيل</button></div>
+  return `<div class="card"><div class="sp"><h3>💼 فلوسنا عند الغير</h3><button class="ghost sm" onclick="go('cli')">التفاصيل</button></div>
     <div class="k3" style="margin:6px 0 4px"><div class="red"><small>متأخر</small><b>${nf0(od)}</b></div><div><small>المستحق كامل</small><b>${nf0(bal)}</b></div><div><small>العملاء</small><b>${AC.d.cli.filter(c => c.active).length}</b></div></div>
-    ${al.map(x => `<div class="rw" onclick="go('cli/${x.c.id}')"><div class="ic">⏰</div><div class="t"><small class="red">${cliAlert(x.c, x.s)}</small></div></div>`).join('')}</div>`;
+    ${al.map(x => `<div class="rw" onclick="go('cli/${x.c.id}')"><div class="ic">⏰</div><div class="t"><small class="red">${cliAlert(x.c, x.s)}</small></div></div>`).join('')}
+    ${AC.d.cli.filter(stepDue).map(c => `<div class="rw" onclick="go('cli/${c.id}')"><div class="ic">📌</div><div class="t"><small>${esc(c.name)}: ${esc(c.next_step || 'متابعة')} (${c.next_day})</small></div></div>`).join('')}</div>`;
 }
 
 /* ---------- صفحة العملاء: الشهر المختار ---------- */
 function vClients() {
-  if (CL.err) return shell('العملاء والمستحقات', `<div class="bar warn">${esc(CL.err)}</div>`, true);
+  if (CL.err) return shell('فلوسنا عند الغير', `<div class="bar warn">${esc(CL.err)}</div>`, true);
   const ym = AC.ym, all = (AC.d.cli || []).map(c => ({ c, s: cliStat(c) }));
   const mInv = all.flatMap(x => x.s.inv.filter(i => i.month === ym).map(i => ({ ...i, c: x.c })));
   const mRcv = (AC.d.rcv || []).filter(r => r.status === 'active' && r.day.slice(0, 7) === ym);
   const sumI = mInv.reduce((n, i) => n + +i.total, 0), sumR = mRcv.reduce((n, r) => n + +r.amount, 0), sumRem = mInv.reduce((n, i) => n + i.rem, 0);
   const byC = {}; mInv.forEach(i => (byC[i.client_id] = byC[i.client_id] || []).push(i));
   const al = all.filter(x => x.s.overdue > 0.005).sort((a, b) => b.s.overdue - a.s.overdue);
-  return shell('العملاء والمستحقات', `
-    <div class="sp" style="margin-bottom:12px">${monthPick()}</div>
-    ${cW() ? `<div class="qa"><button class="main" onclick="invForm()"><i>🧾</i>رفع فاتورة ضريبية</button><button onclick="rcvForm()"><i>💰</i>تحويل وصلنا</button><button onclick="cliForm()"><i>🏢</i>عميل جديد</button></div>` : ''}
+  const tot = all.reduce((n, x) => n + Math.max(0, x.s.balance), 0), totOd = all.reduce((n, x) => n + x.s.overdue, 0);
+  const owing = all.filter(x => x.s.balance > 0.005).sort((a, b) => b.s.balance - a.s.balance);
+  const steps = all.filter(x => stepDue(x.c));
+  return shell('فلوسنا عند الغير', `
+    ${cW() ? `<div class="qa"><button class="main" onclick="invForm()"><i>＋</i>مبلغ لنا عند جهة</button><button onclick="rcvForm()"><i>💰</i>تحويل وصلنا</button><button onclick="cliForm()"><i>🏢</i>جهة جديدة</button></div>` : ''}
+    <div class="card"><h3>💼 الملخص: كل اللي لنا عند الغير</h3>
+      <div class="k3" style="margin:6px 0 8px"><div class="pr"><small>المجموع لنا</small><b>${nf0(tot)}</b></div><div class="red"><small>منه متأخر</small><b>${nf0(totOd)}</b></div><div><small>الجهات</small><b>${owing.length}</b></div></div>
+      ${owing.length ? `<div class="tsw"><table class="tbl"><tr><th>الجهة</th><th>لنا عندهم</th><th>الحالة</th></tr>${owing.map(x => `<tr onclick="go('cli/${x.c.id}')" style="cursor:pointer"><td><b class="lnk">${esc(x.c.name)}</b>${x.c.next_step ? `<br><small class="mut">📌 ${esc(x.c.next_step)}${x.c.next_day ? ' · ' + x.c.next_day : ''}</small>` : ''}</td><td class="${x.s.overdue > 0.005 ? 'red' : ''}">${money(x.s.balance)}</td><td>${caseTag(x.c) || (x.s.overdue > 0.005 ? '<span class="stt late">متأخر</span>' : '<span class="stt ok">ضمن المدة</span>')}</td></tr>`).join('')}</table></div>` : '<p class="empty2">ما فيه شيء مسجل. اضغط «مبلغ لنا عند جهة».</p>'}</div>
+    ${steps.length ? `<div class="card"><h3>📌 متابعات حان وقتها</h3>${steps.map(x => `<div class="rw" onclick="go('cli/${x.c.id}')"><div class="t"><b>${esc(x.c.name)}</b><small>${esc(x.c.next_step || 'متابعة')} · ${x.c.next_day}</small></div><span class="mut">‹</span></div>`).join('')}</div>` : ''}
+    <div class="sp" style="margin:14px 0 12px"><h3 style="margin:0">شهر بشهر</h3>${monthPick()}</div>
     ${al.length ? `<div class="card"><h3>⏰ متأخرات</h3>${al.map(x => `<div class="rw" onclick="go('cli/${x.c.id}')"><div class="t"><small class="red">${cliAlert(x.c, x.s)}</small></div><span class="mut">‹</span></div>`).join('')}</div>` : ''}
     <div class="k3"><div class="pr"><small>فواتير شغل ${ymLabel(ym)}</small><b>${nf(sumI)}</b></div><div><small>الباقي منها</small><b class="${sumRem > 0.005 ? 'red' : ''}">${nf(sumRem)}</b></div><div><small>تحويلات وصلت في ${ymLabel(ym)}</small><b>${nf(sumR)}</b></div></div>
     <div class="card"><h3>🧾 فواتير شغل ${ymLabel(ym)}</h3>
       ${Object.keys(byC).map(cid => `<div class="cligrp"><b onclick="go('cli/${cid}')" class="lnk">${esc(cliOf(+cid).name)}</b>${byC[cid].map(invRow).join('')}</div>`).join('') || `<p class="empty2">ما فيه فواتير لشغل ${ymLabel(ym)}</p>`}</div>
     <div class="card"><h3>💰 التحويلات اللي وصلت في ${ymLabel(ym)}</h3>${mRcv.map(r => rcvRow(r, true)).join('') || '<p class="empty2">ما وصل شيء هذا الشهر</p>'}</div>
-    <div class="card"><h3>🏢 العملاء</h3>${all.map(x => `<div class="rw" onclick="go('cli/${x.c.id}')"><div class="ic">🏢</div><div class="t"><b>${esc(x.c.name)}${x.c.active ? '' : ' <span class="tag">موقوف</span>'}</b><small>${(x.c.project_ids || []).map(id => (AC.d.proj.find(p => p.id === id) || {}).name).filter(Boolean).map(esc).join('، ')}${(x.c.project_ids || []).length ? '<br>' : ''}مستحق ${money(x.s.balance)}${x.s.overdue > 0.005 ? ` · <span class="red">متأخر ${money(x.s.overdue)}</span>` : ''}${x.s.lastPay ? ` · آخر تحويل ${x.s.lastPay}` : ''}</small></div><span class="mut">‹</span></div>`).join('') || '<p class="empty2">ما فيه عملاء. اضغط «عميل جديد».</p>'}</div>`, true);
+    <div class="card"><h3>🏢 كل الجهات</h3>${all.map(x => `<div class="rw" onclick="go('cli/${x.c.id}')"><div class="ic">🏢</div><div class="t"><b>${esc(x.c.name)}${x.c.active ? '' : ' <span class="tag">موقوف</span>'} ${caseTag(x.c)}</b><small>${(x.c.project_ids || []).map(id => (AC.d.proj.find(p => p.id === id) || {}).name).filter(Boolean).map(esc).join('، ')}${(x.c.project_ids || []).length ? '<br>' : ''}مستحق ${money(x.s.balance)}${x.s.overdue > 0.005 ? ` · <span class="red">متأخر ${money(x.s.overdue)}</span>` : ''}${x.s.lastPay ? ` · آخر تحويل ${x.s.lastPay}` : ''}</small></div><span class="mut">‹</span></div>`).join('') || '<p class="empty2">ما فيه جهات. اضغط «جهة جديدة».</p>'}</div>`, true);
 }
-const invRow = i => `<div class="li"><span><b dir="ltr">#${esc(i.inv_no)}</b> · <b>${nf(i.total)}</b>${i.rem > 0.005 && i.st !== 'open' ? ` <small class="red">باقي ${money(i.rem)}</small>` : ''}<br><small class="mut">فاتورة ${i.inv_day} · تستحق ${i.due_day}${i.project_id ? ' · ' + esc((AC.d.proj.find(p => p.id === i.project_id) || {}).name || '') : ''}${i.note ? ' · ' + esc(i.note) : ''}</small></span>
+const invRow = i => `<div class="li"><span>${i.kind && i.kind !== 'invoice' ? `<span class="tag">${KIND[i.kind] || ''}</span> ` : ''}<b dir="ltr">${/^AUTO-/.test(i.inv_no) ? '' : '#' + esc(i.inv_no)}</b> · <b>${nf(i.total)}</b>${i.rem > 0.005 && i.st !== 'open' ? ` <small class="red">باقي ${money(i.rem)}</small>` : ''}<br><small class="mut">${i.kind && i.kind !== 'invoice' ? 'بتاريخ' : 'فاتورة'} ${i.inv_day} · تستحق ${i.due_day}${i.project_id ? ' · ' + esc((AC.d.proj.find(p => p.id === i.project_id) || {}).name || '') : ''}${i.note ? ' · ' + esc(i.note) : ''}</small></span>
   <span class="cliact">${invTag(i)}${i.file_path ? `<button class="ghost xs" onclick="cliFile('${esc(i.file_path)}')">📄</button>` : ''}${cW() ? `<button class="ghost xs" onclick="cliVoid('acc_invoices',${i.id})">إلغاء</button>` : ''}</span></div>`;
 const rcvRow = (r, withC) => `<div class="li"><span>${withC ? `<b>${esc(cliOf(r.client_id).name)}</b> · ` : ''}${r.day} · <b>${nf(r.amount)}</b>${r.invoice_id ? ` · على فاتورة #${esc(((AC.d.inv || []).find(i => i.id === r.invoice_id) || {}).inv_no || '')}` : ''}<br><small class="mut">${[r.method, r.ref, r.note].filter(Boolean).map(esc).join(' · ')}</small></span>
   ${cW() ? `<button class="ghost xs" onclick="cliVoid('acc_receipts',${r.id})">إلغاء</button>` : ''}</div>`;
@@ -91,8 +103,9 @@ function vClient(id) {
   s.rcv.forEach(r => { const k = r.day.slice(0, 7), m = months[k] = months[k] || { inv: [], rcv: [] }; m.rcv.push(r); });
   const keys = Object.keys(months).sort().reverse();
   return shell(c.name, `
-    ${cW() ? `<div class="qa"><button class="main" onclick="invForm(${id})"><i>🧾</i>رفع فاتورة</button><button onclick="rcvForm(${id})"><i>💰</i>تحويل وصلنا</button><button onclick="cliForm(${id})"><i>✏</i>بيانات العميل</button></div>` : ''}
+    ${cW() ? `<div class="qa"><button class="main" onclick="invForm(${id})"><i>＋</i>مبلغ لنا عندهم</button><button onclick="rcvForm(${id})"><i>💰</i>تحويل وصلنا</button><button onclick="cliForm(${id})"><i>✏</i>الحالة والبيانات</button></div>` : ''}
     ${s.overdue > 0.005 ? `<div class="bar bad">⏰ ${cliAlert(c, s)}</div>` : ''}
+    ${(c.case_st && c.case_st !== 'normal') || c.case_note || c.next_step ? `<div class="card sm"><b>الوضع:</b> ${caseTag(c) || 'عادي'}${c.case_note ? `<p class="note">${esc(c.case_note)}</p>` : ''}${c.next_step ? `<p class="${stepDue(c) ? 'red' : 'mut'} sm" style="margin:6px 0 0">📌 الخطوة الجاية: ${esc(c.next_step)}${c.next_day ? ' · ' + c.next_day : ''}</p>` : ''}</div>` : ''}
     <div class="k3"><div class="pr"><small>فوترنا</small><b>${nf(s.invoiced)}</b></div><div><small>حوّلوا</small><b>${nf(s.received)}</b></div><div><small>الباقي عندهم</small><b class="${s.balance > 0.005 ? 'red' : ''}">${nf(s.balance)}</b></div></div>
     ${s.credit > 0.005 ? `<p class="hint">رصيد زايد لهم (حوّلوا أكثر من الفواتير): ${money(s.credit)}</p>` : ''}
     <div class="card"><h3>شهر بشهر</h3><div class="tsw"><table class="tbl"><tr><th>شهر الشغل</th><th>الفواتير</th><th>انسدد</th><th>الباقي</th><th>الحالة</th></tr>
@@ -107,9 +120,12 @@ function vClient(id) {
 /* ---------- النماذج ---------- */
 function cliForm(id) {
   if (!cW()) return;
-  const c = id ? cliOf(id) : { name: '', terms_days: 30, project_ids: [], active: true };
-  const el = accSheet(`<h3>${id ? 'بيانات العميل' : 'عميل جديد'}</h3>
-    <div class="fg"><label>اسم الشركة</label><input id="cN" value="${esc(c.name || '')}"></div>
+  const c = id ? cliOf(id) : { name: '', terms_days: 30, project_ids: [], active: true, case_st: 'normal' };
+  const el = accSheet(`<h3>${id ? 'الحالة والبيانات' : 'جهة جديدة'}</h3>
+    <div class="fg"><label>اسم الجهة (شركة أو شخص)</label><input id="cN" value="${esc(c.name || '')}"></div>
+    <div class="fg"><label>وضع الفلوس عندهم</label><select id="cK">${Object.keys(CASE).map(k => `<option value="${k}" ${(c.case_st || 'normal') === k ? 'selected' : ''}>${CASE[k][0]}</option>`).join('')}</select></div>
+    <div class="fg"><label>تفاصيل الوضع</label><textarea id="cKN" rows="2" placeholder="مثال: حكم لصالحنا، تسوية بأقساط لين فبراير 2027">${esc(c.case_note || '')}</textarea></div>
+    <div class="f2"><div class="fg"><label>الخطوة الجاية</label><input id="cNS" value="${esc(c.next_step || '')}" placeholder="نكلم المحاسب حقهم"></div><div class="fg"><label>متى</label><input id="cND" type="date" value="${c.next_day || ''}"></div></div>
     <div class="f2"><div class="fg"><label>الرقم الضريبي</label><input id="cV" value="${esc(c.vat_no || '')}" dir="ltr"></div><div class="fg"><label>السجل التجاري</label><input id="cR" value="${esc(c.cr_no || '')}" dir="ltr"></div></div>
     <div class="f2"><div class="fg"><label>المسؤول</label><input id="cC" value="${esc(c.contact || '')}"></div><div class="fg"><label>الجوال</label><input id="cP" value="${esc(c.phone || '')}" dir="ltr"></div></div>
     <div class="fg"><label>مدة السداد بعد الفاتورة (يوم)</label><input id="cT" inputmode="numeric" value="${c.terms_days ?? 30}" dir="ltr"></div>
@@ -119,14 +135,15 @@ function cliForm(id) {
     <p class="err" id="cE"></p><div class="row2"><button class="ghost" data-cancel>إلغاء</button><button class="btn" id="cS">حفظ</button></div>`);
   el.q('[data-cancel]').onclick = () => el.close();
   el.q('#cS').onclick = async () => {
-    const name = el.q('#cN').value.trim(); if (!name) return el.q('#cE').textContent = 'اكتب اسم الشركة';
+    const name = el.q('#cN').value.trim(); if (!name) return el.q('#cE').textContent = 'اكتب اسم الجهة';
     const t = parseInt(toLatin(el.q('#cT').value), 10);
     const row = { name, vat_no: toLatin(el.q('#cV').value.trim()) || null, cr_no: toLatin(el.q('#cR').value.trim()) || null, contact: el.q('#cC').value.trim() || null, phone: toLatin(el.q('#cP').value.trim()) || null,
-      terms_days: isFinite(t) ? Math.min(365, Math.max(0, t)) : 30, project_ids: [...el.q('.chips').querySelectorAll('input:checked')].map(x => +x.value), note: el.q('#cO').value.trim() || null };
+      terms_days: isFinite(t) ? Math.min(365, Math.max(0, t)) : 30, project_ids: [...el.q('.chips').querySelectorAll('input:checked')].map(x => +x.value), note: el.q('#cO').value.trim() || null,
+      case_st: el.q('#cK').value, case_note: el.q('#cKN').value.trim() || null, next_step: el.q('#cNS').value.trim() || null, next_day: el.q('#cND').value || null };
     if (id) row.active = el.q('#cA').checked;
     el.q('#cS').disabled = true;
     const r = id ? await sb.from('acc_clients').update(row).eq('id', id) : await sb.from('acc_clients').insert(row);
-    if (r.error) { el.q('#cS').disabled = false; return el.q('#cE').textContent = errMsg(r.error); }
+    if (r.error) { el.q('#cS').disabled = false; return el.q('#cE').textContent = /case_st|case_note|next_step|next_day/.test(errMsg(r.error)) ? 'شغّل تحديث قاعدة البيانات العشرين (fix20) أولاً' : errMsg(r.error); }
     el.close(); toast('تم الحفظ ✓'); await accLoad(); render();
   };
 }
@@ -145,21 +162,25 @@ function invForm(cid, pid) {
   if (!cW()) return;
   const cl = (AC.d.cli || []).filter(c => c.active || c.id === cid);
   if (!pid && cid) { const ps = cliOf(cid).project_ids || []; if (ps.length === 1) pid = ps[0]; }
-  const el = accSheet(`<h3>🧾 رفع فاتورة ضريبية</h3><p class="hint">الفاتورة من نظام المحاسب. اختر المشروع وتنحفظ مع المشروع والشركة تلقائياً، ويصير المبلغ مستحق عندهم.</p>
+  const el = accSheet(`<h3>＋ مبلغ لنا عند جهة</h3><p class="hint">فاتورة، مستخلص، رصيد قديم، حكم محكمة… أي فلوس لنا عند أحد. ينحفظ ويصير مستحق عندهم لين يحوّلون.</p>
+    <div class="fg"><label>وش نوعه؟</label><select id="iK">${Object.keys(KIND).map(k => `<option value="${k}">${KIND[k]}</option>`).join('')}</select></div>
     <div class="fg"><label>المشروع</label><select id="iP">${AC.d.proj.map(p => `<option value="${p.id}" ${p.id === pid ? 'selected' : ''}>${esc(p.name)}${p.active === false ? ' (موقوف)' : ''}</option>`).join('')}<option value="" ${!pid && AC.d.proj.length && cid ? 'selected' : ''}>بدون مشروع — شغل قديم أو مشروع مو في التطبيق</option></select></div>
-    <div class="fg"><label>الشركة</label><select id="iC">${cl.map(c => `<option value="${c.id}" ${c.id === cid ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}<option value="new">＋ شركة جديدة</option></select></div>
-    <div class="fg" id="iNewW" hidden><label>اسم الشركة الجديدة</label><input id="iNew"></div>
-    <div class="f2"><div class="fg"><label>شهر الشغل</label><input id="iM" type="month" value="${AC.ym}" max="${rYM()}"></div><div class="fg"><label>رقم الفاتورة</label><input id="iN" dir="ltr"></div></div>
-    <div class="fg"><label>تاريخ الفاتورة</label><input id="iD" type="date" value="${rDate()}" max="${rDate()}"></div>
+    <div class="fg"><label>الجهة</label><select id="iC">${cl.map(c => `<option value="${c.id}" ${c.id === cid ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}<option value="new">＋ جهة جديدة</option></select></div>
+    <div class="fg" id="iNewW" hidden><label>اسم الجهة الجديدة</label><input id="iNew"></div>
+    <div class="f2"><div class="fg"><label>شهر الشغل</label><input id="iM" type="month" value="${AC.ym}" max="${rYM()}"></div><div class="fg"><label id="iNL">رقم الفاتورة</label><input id="iN" dir="ltr"></div></div>
+    <div class="fg"><label>التاريخ</label><input id="iD" type="date" value="${rDate()}" max="${rDate()}"></div>
     <div class="f2"><div class="fg"><label>المبلغ بدون ضريبة</label><input id="iA" inputmode="decimal" dir="ltr"></div><div class="fg"><label>الضريبة</label><input id="iV" inputmode="decimal" dir="ltr" placeholder="15٪ تلقائي"></div></div>
+    <p class="hint" id="iKH" hidden>إذا المبلغ ما فيه ضريبة اكتب الضريبة 0. وإذا ما تعرف المبلغ بالضبط، اكتب التقريبي وصلّحه بعدين.</p>
     <p class="hint" id="iT"></p>
     <div class="fg"><label>تاريخ الاستحقاق</label><input id="iDue" type="date"></div>
-    <div class="fg"><label>ملف الفاتورة (PDF أو صورة)</label><input id="iF" type="file" accept=".pdf,image/*"></div>
-    <div class="fg"><label>ملاحظات</label><input id="iO"></div>
+    <div class="fg"><label>المرفق: الفاتورة أو الحكم أو الكشف (PDF أو صورة)</label><input id="iF" type="file" accept=".pdf,image/*"></div>
+    <div class="fg"><label id="iOL">ملاحظات</label><input id="iO"></div>
     <p class="err" id="iE"></p><div class="row2"><button class="ghost" data-cancel>إلغاء</button><button class="btn" id="iS">حفظ</button></div>`);
   const q = s => el.q(s), P = () => +q('#iP').value || null, isNew = () => q('#iC').value === 'new';
   const terms = () => isNew() ? (curPrice(P())?.pay_days || 30) : (cliOf(+q('#iC').value).terms_days ?? 30);
   let dueTouched = false;
+  const K = () => q('#iK').value;
+  q('#iK').onchange = () => { const inv = K() === 'invoice'; q('#iNL').textContent = inv ? 'رقم الفاتورة' : 'رقم المرجع (اختياري)'; q('#iOL').textContent = inv ? 'ملاحظات' : 'عن إيش؟ (السبب)'; q('#iKH').hidden = inv; if (!inv && q('#iV').value.trim() === '') q('#iV').value = '0'; if (inv && q('#iV').value === '0') q('#iV').value = ''; calc(); };
   const showNew = () => { q('#iNewW').hidden = !isNew(); };
   const calc = () => {
     const n = num(q('#iA').value), v = q('#iV').value.trim() === '' ? r2(n * .15) : num(q('#iV').value);
@@ -181,14 +202,16 @@ function invForm(cid, pid) {
   q('#iS').onclick = async () => {
     const net = num(q('#iA').value), vat = q('#iV').value.trim() === '' ? r2(net * .15) : num(q('#iV').value), no = toLatin(q('#iN').value.trim()), m = q('#iM').value, pid = P();
     const newName = q('#iNew').value.trim();
-    if (isNew() && !newName) return q('#iE').textContent = 'اكتب اسم الشركة';
-    if (!no) return q('#iE').textContent = 'اكتب رقم الفاتورة';
+    if (isNew() && !newName) return q('#iE').textContent = 'اكتب اسم الجهة';
+    if (!no && K() === 'invoice') return q('#iE').textContent = 'اكتب رقم الفاتورة';
+    if (K() !== 'invoice' && !q('#iO').value.trim()) return q('#iE').textContent = 'اكتب عن إيش هذا المبلغ';
     if (!(net > 0) || !(vat >= 0)) return q('#iE').textContent = 'اكتب المبلغ';
     if (!/^\d{4}-\d{2}$/.test(m)) return q('#iE').textContent = 'اختر شهر الشغل';
     let c = isNew() ? (AC.d.cli || []).find(x => x.name.trim() === newName) : cliOf(+q('#iC').value);
-    if (c && (AC.d.inv || []).some(i => i.client_id === c.id && i.inv_no === no && i.status === 'active')) return q('#iE').textContent = 'رقم الفاتورة مسجل من قبل لهذي الشركة';
+    if (no && c && (AC.d.inv || []).some(i => i.client_id === c.id && i.inv_no === no && i.status === 'active')) return q('#iE').textContent = 'رقم الفاتورة مسجل من قبل لهذي الشركة';
     const f = q('#iF').files[0];
-    if (!f && !confirm('ما رفعت ملف الفاتورة. تحفظ بدون ملف؟')) return;
+    if (!f && K() === 'invoice' && !confirm('ما رفعت ملف الفاتورة. تحفظ بدون ملف؟')) return;
+    const ref = no || 'AUTO-' + Date.now().toString(36);
     q('#iS').disabled = true;
     try {
       if (!c) { // شركة جديدة تنسوى تلقائياً ومربوطة بالمشروع
@@ -202,11 +225,11 @@ function invForm(cid, pid) {
         if (r.error) throw r.error;
       }
       const pn = pid ? (AC.d.proj.find(p => p.id === pid) || {}).name : '';
-      const path = f ? await cliUpload(f, m, `فاتورة ${no} — ${c.name}${pn ? ' — ' + pn : ''} — شغل ${ymLabel(m)}`) : null;
-      const r = await sb.from('acc_invoices').insert({ client_id: c.id, project_id: pid, month: m, inv_no: no, inv_day: q('#iD').value, due_day: q('#iDue').value || q('#iD').value, net: r2(net), vat: r2(vat), total: r2(net + vat), file_path: path, note: q('#iO').value.trim() || null });
+      const path = f ? await cliUpload(f, m, `${KIND[K()]}${no ? ' ' + no : ''} — ${c.name}${pn ? ' — ' + pn : ''} — شغل ${ymLabel(m)}`) : null;
+      const r = await sb.from('acc_invoices').insert({ client_id: c.id, project_id: pid, month: m, inv_no: ref, kind: K(), inv_day: q('#iD').value, due_day: q('#iDue').value || q('#iD').value, net: r2(net), vat: r2(vat), total: r2(net + vat), file_path: path, note: q('#iO').value.trim() || null });
       if (r.error) throw r.error;
-      el.close(); toast('انحفظت الفاتورة ✓'); await accLoad(); render();
-    } catch (e) { q('#iS').disabled = false; q('#iE').textContent = /acc_invoices_no|duplicate/.test(errMsg(e)) ? 'رقم الفاتورة مسجل من قبل لهذي الشركة' : errMsg(e); }
+      el.close(); toast('انحفظ ✓'); await accLoad(); render();
+    } catch (e) { q('#iS').disabled = false; q('#iE').textContent = /acc_invoices_no|duplicate/.test(errMsg(e)) ? 'رقم الفاتورة مسجل من قبل لهذي الجهة' : /kind/.test(errMsg(e)) ? 'شغّل تحديث قاعدة البيانات العشرين (fix20) أولاً' : errMsg(e); }
   };
 }
 /* ---------- فواتير المشروع (تنعرض في صفحة المشروع) ---------- */
