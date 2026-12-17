@@ -34,7 +34,7 @@ const Y = {
     jk: { flat: 'ٹائر پنکچر', tyre: 'ٹائر بدلنا', oil: 'تیل بدلنا', filter: 'فلٹر بدلنا', grease: 'گریس', other: 'دیگر' },
     reqTech: '🔧 پنکچر والا بلائیں', reqWhy: 'کیا چاہیے؟', reqPhoto: '📷 تصویر (اختیاری)', reqSentT: 'آپ کی درخواست بھیج دی گئی', askTech: 'کیا ابھی پنکچر والا بلانا ہے؟',
     jobOpen: 'پنکچر والے کا انتظار', jobTaken: '{n} نے قبول کیا، راستے میں ہے', jobArrived: '{n} پہنچ گیا اور کام کر رہا ہے', jobDoneT: 'کام ہو گیا', cancelReq: 'درخواست منسوخ', call: '📞 کال',
-    fuelBtn: '⛽ ڈیزل بھروایا', liters: 'لیٹر (اختیاری)', amountSar: 'رقم (ریال)', station: 'اسٹیشن کا نام', receipt: '📷 رسید کی تصویر (لازمی)', fuelSaved: 'درج ہو گیا',
+    fuelBtn: '⛽ ڈیزل بھروایا', liters: 'لیٹر (اختیاری)', amountSar: 'رقم (ریال) — اختیاری', station: 'اسٹیشن کا نام', receipt: '📷 رسید کی تصویر (لازمی)', fuelSaved: 'درج ہو گیا',
     accBtn: '🚨 حادثے کی اطلاع', accT: 'حادثے کی اطلاع', accHint: 'حادثے اور نقصان کی تصویر یا ویڈیو لیں (کم از کم ایک)', injuries: 'کوئی زخمی؟', yes: 'ہاں', no: 'نہیں', place: 'جگہ', accSent: 'اطلاع انتظامیہ کو بھیج دی گئی', addPhoto: '+ تصویر', addVideo: '+ ویڈیو', whatHappened: 'کیا ہوا؟',
     custody: 'میری امانت', warnT: 'وارننگ', ack: 'میں نے پڑھ لیا', wl: { verbal: 'زبانی تنبیہ', first: 'پہلی وارننگ', second: 'دوسری وارننگ', final: 'آخری وارننگ' },
     cs: { held: 'میرے پاس', returned: 'واپس کر دیا', lost: 'گم', damaged: 'خراب' },
@@ -110,7 +110,7 @@ function wJobs() {
     <p>${esc(j.req_name || '')} · <b dir="ltr">${esc(j.equipment_id || '')}</b>${j.note ? '<br>' + esc(j.note) : ''}</p>
     ${j.photo_path ? mediaTag(j.photo_path, 'docimg') : ''}${j.voice_path ? `<audio controls preload="none" data-path="${esc(j.voice_path)}"></audio>` : ''}
     ${j.lat ? `<a class="ghost xs" target="_blank" href="https://maps.google.com/?q=${j.lat},${j.lng}">📍 ${esc(T.place)}</a>` : ''}${body}</section>`;
-  let h = `${'Notification' in window && Notification.permission !== 'granted' ? `<button class="btn wide" data-act="notif">${esc(T.notifOn)}</button>` : ''}<p class="mut sm center">${esc(T.keepOpen)}</p>`;
+  let h = wPushCard() || (pushOn_() ? '' : `<p class="mut sm center">${esc(T.keepOpen)}</p>`);
   if (mine.length) h += `<h3>${esc(T.myJobs)}</h3>` + mine.map(j => card(j, `
     ${j.req_phone ? `<a class="btn green wide" href="tel:${esc(j.req_phone)}">${esc(T.call)}</a>` : ''}
     ${j.status === 'taken' ? `<button class="btn big" data-act="jobArrive" data-id="${j.id}">${esc(T.arrive)}</button>${j.code !== me.code ? `<button class="ghost wide" data-act="jobRelease" data-id="${j.id}">${esc(T.release)}</button>` : ''}`
@@ -213,8 +213,7 @@ async function wActField(act, d) {
     if (!await confirmSheet(`${d.e} · ${T.mk[d.k]}`, T.maintStart)) return;
     await direct(sb.from('jobs').insert({ kind: d.k, equipment_id: d.e, note: T.mk[d.k], tech_code: me.code })); W.tab = 'jobs'; wRender();
   } else if (act === 'notif') {
-    try { await Notification.requestPermission(); } catch (e) { }
-    beep(); wRender();
+    return wPushBtn();
   } else if (act === 'warnAck') {
     await enqueue({ t: 'warnAck', wid: id }); wRender();
   } else if (act === 'fuel') {
@@ -283,3 +282,20 @@ Object.assign(L.ar.help, { fuel: 'صوّر فاتورة الديزل، هذا ا
 Object.assign(L.en.help, { fuel: 'Take a photo of the diesel receipt — that is the important part. Litres, amount and meter are optional. Then tap Save.', acc: 'If there is an accident: photograph the place and the vehicle, record your voice explaining what happened, and say if anyone is injured. Your location is sent to the office automatically.' });
 Object.assign(L.ur.help, { fuel: 'ڈیزل کی رسید کی تصویر لیں، یہ سب سے اہم ہے۔ لیٹر، رقم اور میٹر اختیاری ہیں۔ پھر محفوظ کریں دبائیں۔', acc: 'حادثہ ہو تو جگہ اور گاڑی کی تصویر لیں، آواز ریکارڈ کر کے بتائیں کیا ہوا، اور بتائیں کوئی زخمی ہے یا نہیں۔ آپ کی جگہ خود دفتر کو چلی جاتی ہے۔' });
 if (L.ps && L.ps.help) Object.assign(L.ps.help, { fuel: 'د ډیزلو د رسید عکس واخلئ، دا تر ټولو مهم دی. لیټر، پیسې او میټر اختیاري دي. بیا «ثبت» کېکاږئ.', acc: 'که حادثه وشوه: د ځای او موټر عکس واخلئ، په غږ ووایاست چې څه وشول، او ووایاست چې څوک ټپي دي که نه. ستاسو ځای پخپله دفتر ته ځي.' });
+
+/* ---------- الإشعارات القوية للعامل ---------- */
+Object.assign(L.ar, { pushT: '🔔 شغّل الإشعارات', pushWhy: 'عشان توصلك رسائل الإدارة وأخبار طلباتك حتى لو التطبيق مقفل', pushTech: 'عشان يوصلك طلب البنشر فوراً حتى لو الجوال مقفل', pushIos: 'في الآيفون: اضغط زر المشاركة ثم «إضافة إلى الشاشة الرئيسية»، وافتح التطبيق من هناك', pushDenied: 'الإشعارات مقفلة: افتح إعدادات المتصفح ← الإشعارات ← اسمح لهذا الموقع', pushDone: 'تم ✅ الإشعارات شغالة' });
+Object.assign(L.en, { pushT: '🔔 Turn on notifications', pushWhy: 'So you get office messages and request updates even when the app is closed', pushTech: 'So tyre requests reach you instantly even when the phone is locked', pushIos: 'On iPhone: tap Share, then “Add to Home Screen”, and open the app from there', pushDenied: 'Notifications are blocked: open browser settings → Notifications → allow this site', pushDone: 'Done ✅ notifications are on' });
+Object.assign(L.ur, { pushT: '🔔 نوٹیفکیشن آن کریں', pushWhy: 'تاکہ ایپ بند ہو تب بھی انتظامیہ کے پیغام اور آپ کی درخواست کی خبر ملے', pushTech: 'تاکہ فون بند ہو تب بھی پنکچر کی درخواست فوراً ملے', pushIos: 'آئی فون میں: شیئر بٹن دبائیں، پھر «Add to Home Screen»، اور ایپ وہاں سے کھولیں', pushDenied: 'نوٹیفکیشن بند ہیں: براؤزر کی سیٹنگ ← Notifications ← اس سائٹ کو اجازت دیں', pushDone: 'ہو گیا ✅ نوٹیفکیشن چل رہے ہیں' });
+const isIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) && !navigator.standalone;
+function wPushCard() {
+  if (pushOn_()) return '';
+  const T = t(), tech = S.me?.is_tech;
+  if (!pushOk()) return isIOS() ? `<div class="card sm pushc"><b>${esc(T.pushT)}</b><p class="mut sm">${esc(T.pushIos)}</p></div>` : '';
+  return `<div class="card sm pushc"><button class="btn wide" onclick="wPushBtn()">${esc(T.pushT)}</button><p class="mut sm center">${esc(tech ? T.pushTech : T.pushWhy)}</p></div>`;
+}
+async function wPushBtn() {
+  const T = t(), r = await pushOn();
+  if (r === 'on') { toast(T.pushDone); beep(); } else if (r === 'denied') toast(T.pushDenied, true); else if (r === 'unsupported') toast(T.pushIos, true);
+  wRender();
+}

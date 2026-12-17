@@ -5,6 +5,7 @@ async function boot() {
   S.session = data.session;
   if (!S.session) { S.kind = null; return location.hash === '#admin' ? adminLogin() : workerLogin(); }
   const email = S.session.user.email || '';
+  setTimeout(() => pushOn(true), 4000);
   if (email.endsWith('@' + DOMAIN)) { S.kind = 'worker'; return wStart(); }
   S.kind = 'staff'; return aStart();
 }
@@ -19,6 +20,8 @@ async function logout() {
   }
   clearInterval(A.timer); clearInterval(W.tick); onFlushed = null;
   const k = S.kind; S.kind = null;
+  // الجهاز ما يستلم إشعارات الحساب بعد الخروج
+  try { const ep = localStorage.getItem('tz-push'); if (ep) { await sb.rpc('push_unsub', { p_endpoint: ep }); localStorage.removeItem('tz-push'); (await (await navigator.serviceWorker.ready).pushManager.getSubscription())?.unsubscribe(); } } catch (e) { }
   await sb.auth.signOut();
   // نحتفظ بـ tz-cred-<code> عشان الجوال يبقى مربوط بالكود
   ['tz-me', 'tz-wcache'].forEach(x => localStorage.removeItem(x));

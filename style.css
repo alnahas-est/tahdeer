@@ -303,3 +303,5 @@ img.broken{opacity:.35;background:var(--line,#ddd)}
 .helpl{margin:8px 0 16px;padding-inline-start:22px;line-height:1.9}
 .helpl li{margin-bottom:6px}
 @media print{.qhelp{display:none!important}}
+.pushc{border:2px solid var(--acc,#F2B530);background:linear-gradient(135deg,rgba(242,181,48,.12),transparent)}
+.pushc b{display:block;margin-bottom:4px}

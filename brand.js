@@ -26,9 +26,10 @@ function logoWord(h = 40, dark = false) {
   return `<svg class="lword" viewBox="-8 -4 316 62" height="${h}" role="img" aria-label="ALNAHAS"><g stroke-linecap="butt">${g}</g></svg>`;
 }
 // أيقونة مربعة صغيرة
-const brandMark = (cls = 'lg-ic') => `<svg viewBox="0 0 48 48" class="${cls}"><defs><clipPath id="bmc"><rect width="48" height="48" rx="13"/></clipPath></defs><g clip-path="url(#bmc)"><rect width="48" height="48" fill="${BRAND.navy}"/>
-  <rect width="48" height="6" fill="${BRAND.gold}"/><rect y="6" width="48" height="4" fill="${BRAND.green}"/></g>
-  <g stroke-width="5.5" fill="none"><path d="M11 40 24 17" stroke="#fff"/><path d="M24 17 37 40" stroke="${BRAND.gold}"/><path d="M16.5 32h15" stroke="${BRAND.green}" stroke-width="3.5"/></g></svg>`;
+const brandMark = (cls = 'lg-ic') => `<svg viewBox="0 0 48 48" class="${cls}"><defs><linearGradient id="bmg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#26315f"/><stop offset=".55" stop-color="${BRAND.navy}"/><stop offset="1" stop-color="#5566a6"/></linearGradient><linearGradient id="bmy" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD166"/><stop offset="1" stop-color="#F2A916"/></linearGradient></defs>
+  <rect width="48" height="48" rx="13" fill="url(#bmg)"/>
+  <g stroke-linecap="round" fill="none" stroke-width="4.6"><path d="M14.3 35 24 14.8" stroke="#fff"/><path d="M24 14.8 33.7 35" stroke="url(#bmy)"/><path d="M18.8 28.2h10.4" stroke="#62B27E" stroke-width="3"/></g>
+  <rect x="18.4" y="39.4" width="7.3" height="1.4" rx=".7" fill="#F2B530"/><rect x="26.6" y="39.4" width="3" height="1.4" rx=".7" fill="#62B27E"/></svg>`;
 ICON.logo = brandMark();
 const brandStripe = () => `<div class="bstripe"><i></i><i></i><i></i></div>`;
 

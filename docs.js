@@ -208,7 +208,7 @@ function docShow(d) {
 /* ---------- التمشيط بالكليشة (نموذج المؤسسة) ---------- */
 const enDate = ds => { const [y, m, d] = ds.split('-'); return `${d}/${m}/${y}`; };
 const h2 = ms => ms > 0 ? (Math.round(ms / 36e5 * 100) / 100).toString() : '';
-const EXC_AR = { pending: 'قيد المراجعة', full: 'يوم كامل', p75: '75%', half: 'نصف يوم', custom: 'مبلغ محدد', reject: 'مرفوض' };
+const EXC_AR = { pending: 'قيد المراجعة', hours: 'حسب ساعات عمله', full: 'يوم كامل', p75: '75%', half: 'نصف يوم', custom: 'مبلغ محدد', reject: 'مرفوض' };
 const excWord = e => !e ? '' : e.forgiven_at ? `رُفض العذر ثم سومح (${EXC_AR[e.decision] || ''})${e.forgive_note ? ': ' + e.forgive_note : ''}` : 'عذر: ' + (EXC_AR[e.decision] || '');
 // c: العامل، p: نتيجة payCalc، extra: {eq (المعدات), proj}
 function tsBody(c, p, ym, extra = {}) {

@@ -423,7 +423,7 @@ const leaveOn = (leaves, ds) => (leaves || []).find(l => l.status === 'approved'
 const otWindowFor = (wins, pid, ds) => (wins || []).find(w => w.project_id === pid && w.from_day <= ds && w.to_day >= ds);
 function excAmount(e, daily, reg, hourly) {
   if (!e) return null;
-  return { full: daily, p75: r2(daily * .75), half: r2(daily / 2), custom: +e.amount || 0, reject: e.kind === 'short' ? r2(reg * hourly) : 0 }[e.decision] ?? null;
+  return { hours: r2(reg * hourly), full: daily, p75: r2(daily * .75), half: r2(daily / 2), custom: +e.amount || 0, reject: e.kind === 'short' ? r2(reg * hourly) : 0 }[e.decision] ?? null;
 }
 /* حساب شهر لعامل. ctx: {att, stops, excuses, leaves, items, advs, shifts, wins, slip} */
 function payCalc(c, ym, ctx) {
@@ -516,3 +516,33 @@ function staffPing(force) {
 }
 setInterval(() => staffPing(), 6e4);
 document.addEventListener('visibilitychange', () => staffPing());
+
+/* =====================================================================
+   الإشعارات القوية: توصل للجوال حتى لو التطبيق مقفل (Web Push)
+   ===================================================================== */
+const PUSH_FN = SB_URL + '/functions/v1/push';
+const pushOk = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+const pushOn_ = () => pushOk() && Notification.permission === 'granted' && !!localStorage.getItem('tz-push');
+const u8key = s => { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return Uint8Array.from(atob(s), c => c.charCodeAt(0)); };
+// silent: تجديد صامت عند فتح التطبيق (بدون ما يسأل)
+async function pushOn(silent) {
+  if (!pushOk()) return 'unsupported';
+  if (silent && Notification.permission !== 'granted') return 'off';
+  if (!silent && Notification.permission !== 'granted') { let p = 'default'; try { p = await Notification.requestPermission(); } catch (e) { } if (p !== 'granted') return 'denied'; }
+  try {
+    const reg = await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) {
+      const tok = (await sb.auth.getSession()).data.session?.access_token || SB_KEY;
+      const r = await fetch(PUSH_FN, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SB_KEY, Authorization: 'Bearer ' + tok }, body: JSON.stringify({ action: 'key' }) });
+      const j = await r.json().catch(() => ({}));
+      if (!j.key) throw Error(j.error || 'دالة الإشعارات (push) ما انضافت في Supabase بعد');
+      sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: u8key(j.key) });
+    }
+    const q = await sb.rpc('push_sub', { p: { ...sub.toJSON(), ua: navigator.userAgent } });
+    if (q.error) throw q.error;
+    localStorage.setItem('tz-push', sub.endpoint);
+    return 'on';
+  } catch (e) { if (!silent) toast(/push_sub|function/.test(errMsg(e)) ? 'شغّل تحديث قاعدة البيانات 22 أولاً' : errMsg(e), true); return 'error'; }
+}
+async function pushTest() { const q = await sb.rpc('push_test'); toast(q.error ? errMsg(q.error) : '⏳ بيوصلك إشعار تجربة خلال ثواني', !!q.error); }

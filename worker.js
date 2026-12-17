@@ -260,7 +260,7 @@ function wHome(v, sh, eq) {
   const exToday = v.excuses.find(e => e.day === today);
   const lvNow = leaveOn(v.leaves, today), lvReq = v.leaves.find(l => l.status === 'requested');
   const std = s.std_hours * H, daily = r2(+(me.salary || s.salary) / 30);
-  let html = wRcptCard() + wTsCard() + wHomeField();
+  let html = wPushCard() + wRcptCard() + wTsCard() + wHomeField();
   // تنبيهات الوثائق (أحمر يومي قبل 30 يوم)
   [['iqama_exp', T.fIqExp], ['license_exp', T.fLicExp], ['driver_card_exp', T.fDcExp]].forEach(([k, l]) => { if (me[k] && daysTo(me[k]) <= 30) html += `<div class="bar bad">⚠ ${esc(l)}: ${daysTo(me[k]) < 0 ? esc(T.expd) : esc(T.expIn.replace('{n}', daysTo(me[k])))} <button class="ghost xs" data-tab-go="docs" onclick="W.tab='docs';wRender()">${esc(T.docUpd)}</button></div>`; });
   // تنبيه الأوفر تايم المعتمد

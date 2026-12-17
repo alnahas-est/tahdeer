@@ -216,11 +216,11 @@ function aToday() {
         ${!a && !lv && ds === rDate() ? (c.late_ok_day === ds ? `<span class="tag green">مسموح له بالتأخير اليوم</span><button class="ghost xs" data-a="undo" data-k="late" data-c="${c.code}">↺ تراجع</button>` : `<button class="ghost xs" data-a="lateOk" data-c="${c.code}">⏰ السماح بالتسجيل المتأخر اليوم</button>`) : ''}
       </div></div>`;
   }).join('');
-  return `<div class="sp"><h2>الحضور</h2><div class="hr"><input type="date" data-ch="day" value="${A.day}" class="auto">${projSel()}</div></div>
+  return `${aPushCard()}<div class="sp"><h2>الحضور</h2><div class="hr"><input type="date" data-ch="day" value="${A.day}" class="auto">${projSel()}</div></div>
     <div class="kpis k6"><div><small>على رأس العمل</small><b class="green">${cnt.on}</b></div><div><small>متوقف</small><b class="amber">${cnt.stop}</b></div><div><small>أنهى</small><b>${cnt.done}</b></div><div><small>غائب</small><b class="red">${cnt.abs}</b></div><div><small>إجازة</small><b>${cnt.leave}</b></div><div><small>لم يسجل</small><b class="red">${cnt.none}</b></div></div>
     ${cards || '<p class="mut">لا يوجد عمال. عيّن رموزاً من تبويب «العمال».</p>'}`;
 }
-const excTag = e => e.decision === 'pending' ? '<span class="tag amber">عذر بانتظار القرار</span>' : e.decision === 'reject' ? '<span class="tag red">العذر مرفوض</span>' : e.forgiven_at ? `<span class="tag red">رُفض</span> <span class="tag green">ثم سومح: ${{ full: 'يوم كامل', p75: '75%', half: 'نصف يوم', custom: money(e.amount) }[e.decision] || ''}</span>` : `<span class="tag green">احتُسب ${{ full: 'يوم كامل', p75: '75%', half: 'نصف يوم', custom: money(e.amount) }[e.decision] || ''}</span>`;
+const excTag = e => e.decision === 'pending' ? '<span class="tag amber">عذر بانتظار القرار</span>' : e.decision === 'reject' ? '<span class="tag red">العذر مرفوض</span>' : e.forgiven_at ? `<span class="tag red">رُفض</span> <span class="tag green">ثم سومح: ${{ hours: 'حسب ساعاته', full: 'يوم كامل', p75: '75%', half: 'نصف يوم', custom: money(e.amount) }[e.decision] || ''}</span>` : `<span class="tag green">احتُسب ${{ hours: 'حسب ساعاته', full: 'يوم كامل', p75: '75%', half: 'نصف يوم', custom: money(e.amount) }[e.decision] || ''}</span>`;
 
 /* ---------- التنبيهات ---------- */
 function alerts() {
@@ -450,7 +450,7 @@ function aExc() {
   const card = e => {
     const c = cOf(e.code), p = payCalc(c, e.day.slice(0, 7), ctxFor(c)), d = p.days.find(x => x.ds === e.day) || {};
     const reg = Math.min(d.h || 0, st().std_hours * H), hours = hNum(reg), rejAmt = e.kind === 'short' ? r2(hours * p.hourly) : 0;
-    const opts = [['full', 'يوم كامل', p.daily], ['p75', '75%', r2(p.daily * .75)], ['half', 'نصف يوم', r2(p.daily / 2)]];
+    const opts = [...(e.kind === 'short' ? [['hours', `حسب ساعاته (${hT(reg)})`, r2(hNum(reg) * p.hourly)]] : []), ['full', 'يوم كامل', p.daily], ['p75', '75%', r2(p.daily * .75)], ['half', 'نصف يوم', r2(p.daily / 2)]];
     return `<div class="card sm" data-hl="exc-${e.id}"><div class="sp"><b><button class="lnk" data-w="${e.code}">${esc(c.name)}</button> — ${e.day}</b>${excTag(e)}</div>
       <small class="mut">${{ short: `يوم ناقص: ${hT(d.h || 0)} من ${st().std_hours} ساعات`, absent: 'غياب', sick: '🩺 مرض' }[e.kind] || ''}</small>
       ${e.text ? `<p class="bigtext2">${esc(e.text)}</p>` : ''}${e.voice_path ? `<audio controls preload="none" data-path="${esc(e.voice_path)}"></audio>` : ''}
@@ -458,11 +458,11 @@ function aExc() {
       ${e.note ? `<p class="note">ملاحظة القرار: ${esc(e.note)}</p>` : ''}${e.forgiven_at ? `<p class="note">🤝 مسامحة بعد الرفض (${rDate(e.forgiven_at)}): ${esc(e.forgive_note || '')}</p>` : ''}${e.proof_path ? thumb(e.proof_path) : ''}
       ${isMgr() ? (e.decision === 'pending' ? `<div class="dec"><input id="en${e.id}" placeholder="ملاحظة (اختياري)">
         <div class="decb">${opts.map(([k, l, v]) => `<button class="btn green xs" data-a="decide" data-id="${e.id}" data-v="${k}">${l}<br><b>${money(v)}</b></button>`).join('')}
-        <button class="btn xs" data-a="decide" data-id="${e.id}" data-v="custom">مبلغ آخر</button><button class="btn red xs" data-a="decide" data-id="${e.id}" data-v="reject">رفض<br><b>${money(rejAmt)}</b></button></div>
+        <button class="btn xs" data-a="decide" data-id="${e.id}" data-v="custom">مبلغ آخر</button><button class="btn red xs" data-a="decide" data-id="${e.id}" data-v="reject">رفض العذر<br><b>${money(rejAmt)}</b></button></div>
         <button class="ghost xs" data-a="excProof" data-id="${e.id}">📎 صورة إثبات (اختياري)</button></div>` : `<div class="row3"><button class="ghost xs" data-a="undecide" data-id="${e.id}">إلغاء القرار</button>${e.decision === 'reject' && isOwnerR() ? `<button class="btn green xs" data-a="forgive" data-id="${e.id}">🤝 مسامحة</button>` : ''}</div>`) : '<p class="mut sm">للاطلاع فقط — القرار للرئيس والمدير التنفيذي</p>'}</div>`;
   };
   return `<h2>الأعذار</h2><div class="seg wide">${[['pending', 'بانتظار القرار'], ['done', 'تم القرار'], ['all', 'الكل']].map(([k, l]) => `<button data-a="excF" data-v="${k}" class="${f === k ? 'on' : ''}">${l}</button>`).join('')}</div>
-    <p class="mut sm">كل زر مكتوب عليه المبلغ اللي ينحسب للعامل عن هذا اليوم. «رفض» يبقيه على ساعاته الفعلية.</p>${list.map(card).join('') || '<p class="mut">لا يوجد</p>'}`;
+    <p class="mut sm">كل زر مكتوب عليه المبلغ اللي ينحسب للعامل عن هذا اليوم. «حسب ساعاته» يحسب له الساعات اللي اشتغلها بالضبط بدون ما ينكتب العذر مرفوض، و«رفض العذر» نفس المبلغ بس ينسجل إن العذر مرفوض.</p>${list.map(card).join('') || '<p class="mut">لا يوجد</p>'}`;
 }
 
 /* ---------- التماشيط ---------- */
@@ -569,7 +569,7 @@ function aProj() {
 function aSet() {
   const D = D_(), s = st(), ro = isMgr() ? '' : 'disabled';
   const f = (k, l, type = 'number', step = '0.01') => `<label>${l}<input name="${k}" type="${type}" ${type === 'number' ? `step="${step}"` : ''} value="${type === 'time' ? t5(s[k]) : esc(s[k])}" dir="ltr" ${ro}></label>`;
-  return `<h2>الإعدادات</h2><form data-f="settings" class="card frm">
+  return `<h2>الإعدادات</h2>${aPushCard(true)}<form data-f="settings" class="card frm">
     <label>اسم المؤسسة<input name="company" value="${esc(s.company || '')}" ${ro}></label>
     <details class="dt"><summary>بيانات ترويسة الخطابات الرسمية</summary><label>الاسم بالإنجليزي<input name="company_en" value="${esc(s.company_en || '')}" dir="ltr" ${ro}></label><label>البريد الرسمي<input name="email" type="email" value="${esc(s.email || '')}" dir="ltr" ${ro}></label><label>بريد احتياطي<input name="email2" type="email" value="${esc(s.email2 || '')}" dir="ltr" ${ro}></label><label>رقم الهاتف<input name="phone" value="${esc(s.phone || '')}" dir="ltr" ${ro}></label><label>السجل التجاري<input name="cr_no" value="${esc(s.cr_no || '')}" dir="ltr" ${ro}></label><label>العنوان<input name="address" value="${esc(s.address || '')}" ${ro}></label><label>اسم المفوض بالتوقيع<input name="signer" value="${esc(s.signer || '')}" ${ro}></label><label>صفته<input name="signer_job" value="${esc(s.signer_job || '')}" placeholder="مثال: المدير العام" ${ro}></label></details>
     ${f('salary', 'الراتب الشهري الافتراضي')}${f('daily_rate', 'اليومية (الراتب ÷ 30)')}${f('friday_pay', 'يومية الجمعة')}${f('ot_rate', 'الأوفر تايم (ريال/ساعة)')}${f('std_hours', 'ساعات الدوام اليومي', 'number', '0.5')}${f('late_grace', 'التأخير المسموح (دقيقة)', 'number', '1')}
@@ -838,7 +838,7 @@ async function aAct(act, d, el, ev) {
     }
     case 'csvDays': case 'csvDaysExc': {
       const rows = [['التاريخ', 'الرمز', 'العامل', 'الحالة', 'البداية', 'النهاية', 'المعدة', 'العداد بداية', 'العداد نهاية', 'الساعات', 'أوفر تايم', 'العذر', 'قرار العذر']];
-      activeCodes().forEach(c => payOf(c).days.filter(x => x.kind !== 'na' && x.kind !== 'pre' && (act === 'csvDays' || x.e)).forEach(x => rows.push([x.ds, c.code, c.name, { full: 'كامل', short: 'ناقص', none: 'بدون تسجيل', abs: 'غياب', sick: 'مرض', leave: 'إجازة', fri: 'جمعة', live: 'جاري', today: 'اليوم', susp: 'موقوف (جزاء)' }[x.kind] || x.kind, x.a?.in_at ? fT(x.a.in_at) : '', x.a?.out_at ? fT(x.a.out_at) : '', x.a?.equipment_id || '', x.a?.meter_in ?? '', x.a?.meter_out ?? '', hNum(x.h) || '', hNum(x.ot) || '', x.e?.text || '', x.e ? ({ pending: 'بانتظار القرار', reject: 'مرفوض', full: 'يوم كامل', p75: '75%', half: 'نصف يوم', custom: 'مبلغ محدد' }[x.e.decision] || x.e.decision) + (x.e.forgiven_at ? ' (سومح)' : '') : ''])));
+      activeCodes().forEach(c => payOf(c).days.filter(x => x.kind !== 'na' && x.kind !== 'pre' && (act === 'csvDays' || x.e)).forEach(x => rows.push([x.ds, c.code, c.name, { full: 'كامل', short: 'ناقص', none: 'بدون تسجيل', abs: 'غياب', sick: 'مرض', leave: 'إجازة', fri: 'جمعة', live: 'جاري', today: 'اليوم', susp: 'موقوف (جزاء)' }[x.kind] || x.kind, x.a?.in_at ? fT(x.a.in_at) : '', x.a?.out_at ? fT(x.a.out_at) : '', x.a?.equipment_id || '', x.a?.meter_in ?? '', x.a?.meter_out ?? '', hNum(x.h) || '', hNum(x.ot) || '', x.e?.text || '', x.e ? ({ pending: 'بانتظار القرار', reject: 'مرفوض', hours: 'حسب ساعاته', full: 'يوم كامل', p75: '75%', half: 'نصف يوم', custom: 'مبلغ محدد' }[x.e.decision] || x.e.decision) + (x.e.forgiven_at ? ' (سومح)' : '') : ''])));
       return csvDownload(`أيام-${A.ym}${act === 'csvDaysExc' ? '-أعذار' : ''}.csv`, rows, act === 'csvDaysExc' ? 'الأيام التي فيها أعذار' : 'سجل أيام العمل');
     }
     default: return aActField(act, d, el, ev, run);
@@ -891,7 +891,7 @@ function printSlip(code) {
   ${items.map(i => `<tr><td>${{ bonus: 'مكافأة', deduction: 'خصم', advance: 'سلفة' }[i.kind]}: ${esc(i.reason)}</td><td>${i.kind === 'bonus' ? '+' : '−'}${money(i.amount)}</td></tr>`).join('')}
   ${D.advs.filter(a => a.code === code && a.month === A.ym && a.status === 'approved').map(a => `<tr><td>سلفة</td><td>−${money(a.amount)}</td></tr>`).join('')}
   <tr><td>حساب النظام</td><td>${money(p.system)}</td></tr><tr class="t"><td>المبلغ النهائي ${s.final_amount != null ? '(يدوي: ' + esc(s.final_reason || '') + ')' : ''}</td><td>${money(p.final)} ريال</td></tr><tr><td>الحالة</td><td>${s.status === 'approved' ? 'معتمد ' + (s.approved_at ? rDate(s.approved_at) : '') : 'غير معتمد'}</td></tr></table>
-  <table><tr><th>التاريخ</th><th>اليوم</th><th>الدوام</th><th>المعدة</th><th>الساعات</th><th>أوفر تايم</th><th>المستحق</th><th>العذر</th></tr>${p.days.filter(x => x.kind !== 'na' && x.kind !== 'pre').map(x => `<tr><td>${x.icon} ${x.ds}</td><td>${new Date(x.ds + 'T12:00:00Z').toLocaleDateString('ar-SA-u-ca-gregory', { weekday: 'long' })}</td><td>${x.a?.in_at ? fT(x.a.in_at) + ' – ' + (x.a.out_at ? fT(x.a.out_at) : '') : x.lv ? 'إجازة' : ''}</td><td>${esc(x.a?.equipment_id || '')}</td><td>${x.h ? hNum(x.h) : ''}</td><td>${x.ot ? hNum(x.ot) : ''}</td><td>${x.kind === 'today' ? '' : money(x.amt + x.otAmt)}</td><td>${esc(x.e?.text || '')}${x.e ? ' (' + (x.e.forgiven_at ? 'رُفض ثم سومح: ' : '') + ({ pending: 'قيد المراجعة', full: 'يوم كامل', p75: '75%', half: 'نصف يوم', custom: money(x.e.amount), reject: 'مرفوض' }[x.e.decision]) + (x.e.forgive_note ? ' — ' + esc(x.e.forgive_note) : '') + ')' : ''}</td></tr>`).join('')}</table>
+  <table><tr><th>التاريخ</th><th>اليوم</th><th>الدوام</th><th>المعدة</th><th>الساعات</th><th>أوفر تايم</th><th>المستحق</th><th>العذر</th></tr>${p.days.filter(x => x.kind !== 'na' && x.kind !== 'pre').map(x => `<tr><td>${x.icon} ${x.ds}</td><td>${new Date(x.ds + 'T12:00:00Z').toLocaleDateString('ar-SA-u-ca-gregory', { weekday: 'long' })}</td><td>${x.a?.in_at ? fT(x.a.in_at) + ' – ' + (x.a.out_at ? fT(x.a.out_at) : '') : x.lv ? 'إجازة' : ''}</td><td>${esc(x.a?.equipment_id || '')}</td><td>${x.h ? hNum(x.h) : ''}</td><td>${x.ot ? hNum(x.ot) : ''}</td><td>${x.kind === 'today' ? '' : money(x.amt + x.otAmt)}</td><td>${esc(x.e?.text || '')}${x.e ? ' (' + (x.e.forgiven_at ? 'رُفض ثم سومح: ' : '') + ({ pending: 'قيد المراجعة', hours: 'حسب ساعاته', full: 'يوم كامل', p75: '75%', half: 'نصف يوم', custom: money(x.e.amount), reject: 'مرفوض' }[x.e.decision]) + (x.e.forgive_note ? ' — ' + esc(x.e.forgive_note) : '') + ')' : ''}</td></tr>`).join('')}</table>
   <p style="margin-top:36px">توقيع العامل: ____________ &nbsp;&nbsp; المحاسب: ____________ &nbsp;&nbsp; الإدارة: ____________</p><script>print()<\/script></body></html>`);
   w.document.close();
 }
@@ -978,4 +978,19 @@ function forgiveSheet(id) {
     if (r.error) return toast(friendly(r.error), true);
     s.close(); toast('تمت المسامحة'); await aLoad(); aRender(true);
   };
+}
+
+/* ---------- الإشعارات القوية على جهاز الإدارة ---------- */
+function aPushCard(full) {
+  const on = pushOn_();
+  if (on && !full) return '';
+  if (!pushOk()) return /iPhone|iPad|iPod/.test(navigator.userAgent) ? `<div class="bar warn">🔔 عشان توصلك الإشعارات في الآيفون: اضغط زر المشاركة ← «إضافة إلى الشاشة الرئيسية» وافتح التطبيق من هناك.</div>` : '';
+  if (on) return `<div class="card sm"><h3>🔔 الإشعارات</h3><p class="mut sm">✅ شغالة على هذا الجهاز: يوصلك تنبيه قوي لما يصير حادث أو بنشر أو عطل، وتنبيه عادي للأعذار والرسائل والسلف${role() === 'supervisor' ? ' والديزل' : ''}.</p><button class="ghost" onclick="pushTest()">إرسال إشعار تجربة</button></div>`;
+  return `<div class="card sm pushc"><b>🔔 فعّل الإشعارات على هذا الجهاز</b><p class="mut sm">يوصلك تنبيه قوي على الجوال حتى لو التطبيق مقفل: حادث، بنشر، عطل، طلب بنشري. والأعذار والرسائل تنبيه عادي.</p><button class="btn" onclick="aPushBtn()">تفعيل الإشعارات</button></div>`;
+}
+async function aPushBtn() {
+  const r = await pushOn();
+  if (r === 'on') { toast('تم ✅ الإشعارات شغالة'); setTimeout(pushTest, 800); }
+  else if (r === 'denied') toast('الإشعارات مقفلة من المتصفح: افتح إعدادات الموقع ← الإشعارات ← سماح', true);
+  aRender(true);
 }
