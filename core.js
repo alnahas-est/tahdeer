@@ -530,19 +530,68 @@ async function pushOn(silent) {
   if (silent && Notification.permission !== 'granted') return 'off';
   if (!silent && Notification.permission !== 'granted') { let p = 'default'; try { p = await Notification.requestPermission(); } catch (e) { } if (p !== 'granted') return 'denied'; }
   try {
-    const reg = await navigator.serviceWorker.ready;
+    const reg = await pushReg();
     let sub = await reg.pushManager.getSubscription();
     if (!sub) {
-      const tok = (await sb.auth.getSession()).data.session?.access_token || SB_KEY;
-      const r = await fetch(PUSH_FN, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SB_KEY, Authorization: 'Bearer ' + tok }, body: JSON.stringify({ action: 'key' }) });
-      const j = await r.json().catch(() => ({}));
-      if (!j.key) throw Error(j.error || 'دالة الإشعارات (push) ما انضافت في Supabase بعد');
+      const j = await pushKey();
+      if (!j.key) throw Error('fn');
       sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: u8key(j.key) });
     }
     const q = await sb.rpc('push_sub', { p: { ...sub.toJSON(), ua: navigator.userAgent } });
     if (q.error) throw q.error;
     localStorage.setItem('tz-push', sub.endpoint);
     return 'on';
-  } catch (e) { if (!silent) toast(/push_sub|function/.test(errMsg(e)) ? 'شغّل تحديث قاعدة البيانات 22 أولاً' : errMsg(e), true); return 'error'; }
+  } catch (e) { if (!silent) pushDiag(); return 'error'; }
+}
+const wait_ = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(Error('timeout')), ms))]);
+const pushReg = async () => wait_(navigator.serviceWorker.getRegistration().then(r => r || navigator.serviceWorker.register('sw.js')).then(() => navigator.serviceWorker.ready), 10000);
+async function pushKey() {
+  const tok = (await sb.auth.getSession()).data.session?.access_token || SB_KEY;
+  const r = await wait_(fetch(PUSH_FN, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SB_KEY, Authorization: 'Bearer ' + tok }, body: JSON.stringify({ action: 'key' }) }), 20000);
+  const txt = await r.text(); let j = {}; try { j = JSON.parse(txt); } catch (e) { }
+  return { ...j, status: r.status, txt: txt.slice(0, 160) };
+}
+// فحص الإشعارات خطوة خطوة: يبين وين المشكلة بالضبط
+async function pushDiag() {
+  const el = sheet(`<h3>🔍 فحص الإشعارات</h3><div id="pd"><p class="mut">⏳ جاري الفحص…</p></div><p class="mut sm">صوّر هذه الشاشة وأرسلها إذا ما عرفت الحل.</p><div class="row2"><button class="ghost" id="pc">إغلاق</button><button class="btn" id="pr">فحص مرة ثانية</button></div>`, 'rtl');
+  el.q('#pc').onclick = el.close; el.q('#pr').onclick = () => { el.close(); pushDiag(); };
+  const rows = []; let stop = false;
+  const add = (ok, t, fix) => { rows.push(`<div class="li" style="display:block"><b>${ok ? '✅' : '❌'} ${esc(t)}</b>${fix ? `<p class="sm" style="margin:4px 0 0">${fix}</p>` : ''}</div>`); el.q('#pd').innerHTML = rows.join('') + (stop ? '' : '<p class="mut">⏳</p>'); };
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent), solo = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  // 1) الجهاز
+  if (!pushOk()) { stop = true; return add(false, 'الجهاز أو المتصفح ما يدعم الإشعارات', ios ? (solo ? 'حدّث نظام الآيفون (لازم iOS 16.4 أو أحدث).' : 'في الآيفون: افتح الرابط في <b>Safari</b> ← زر المشاركة ← <b>إضافة إلى الشاشة الرئيسية</b>، وافتح التطبيق من الأيقونة الجديدة، وبعدها فعّل.') : 'افتح التطبيق في <b>Google Chrome</b> (مو داخل واتساب أو سناب).'); }
+  add(true, 'الجهاز يدعم الإشعارات' + (ios ? ' (آيفون من الشاشة الرئيسية)' : ''));
+  // 2) الإذن
+  let p = Notification.permission;
+  if (p === 'default') { try { p = await Notification.requestPermission(); } catch (e) { } }
+  if (p !== 'granted') { stop = true; return add(false, 'إذن الإشعارات مقفل', ios ? 'الإعدادات ← الإشعارات ← اختر التطبيق ← <b>السماح بالإشعارات</b>.' : 'اضغط على 🔒 أو ⓘ جنب الرابط فوق ← <b>الأذونات / Notifications</b> ← <b>سماح</b>. أو: إعدادات الجوال ← التطبيقات ← Chrome ← الإشعارات ← تشغيل.'); }
+  add(true, 'إذن الإشعارات مسموح');
+  // 3) خدمة التطبيق
+  let reg; try { reg = await pushReg(); add(true, 'خدمة التطبيق شغالة'); } catch (e) { stop = true; return add(false, 'خدمة التطبيق ما اشتغلت', 'سكّر التطبيق كامل وافتحه من جديد. لو تكرر: امسح بيانات الموقع وسجل دخول مرة ثانية.'); }
+  // 4) دالة push في Supabase
+  let j; try { j = await pushKey(); } catch (e) { j = { status: 0, txt: errMsg(e) }; }
+  if (!j.key) {
+    stop = true; const t = j.txt || '';
+    const fix = j.status === 404 || /not.?found/i.test(t) ? 'الدالة مو موجودة: في Supabase ← <b>Edge Functions</b> لازم يكون فيه دالة اسمها بالضبط <b>push</b> (حروف صغيرة). إذا اسمها غير كذا (مثل hello-world) سوّ وحدة جديدة باسم push والصق الكود.'
+      : j.status === 401 || /jwt/i.test(t) ? 'خيار JWT شغال: افتح الدالة <b>push</b> ← <b>Details</b> ← طفّ <b>Enforce JWT Verification</b> ← <b>Save</b>.'
+      : /22|push_cfg/.test(t) ? 'شغّل <b>التحديث 22</b> (الخطوة 1) في SQL Editor.'
+      : j.status === 0 ? 'ما قدر يوصل للدالة: غالباً خيار <b>Enforce JWT Verification</b> شغال، أو الدالة ما انضافت. تأكد من الخطوة 2 في صفحة التحديث.'
+      : 'فيه خطأ داخل الدالة: تأكد إنك نسخت الكود كامل من صفحة التحديث 22 ثم Deploy.';
+    return add(false, `دالة الإشعارات في Supabase (رمز ${j.status || '—'})`, fix + (t ? `<br><small dir="ltr" class="mut">${esc(t)}</small>` : ''));
+  }
+  add(true, 'دالة الإشعارات push شغالة');
+  // 5) التسجيل
+  try {
+    let sub = await reg.pushManager.getSubscription();
+    if (sub && sub.options?.applicationServerKey) { const a = new Uint8Array(sub.options.applicationServerKey), b = u8key(j.key); if (a.length !== b.length || a.some((x, i) => x !== b[i])) { await sub.unsubscribe(); sub = null; } }
+    if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: u8key(j.key) });
+    add(true, 'الجوال سجّل في خدمة الإشعارات');
+    const q = await sb.rpc('push_sub', { p: { ...sub.toJSON(), ua: navigator.userAgent } });
+    if (q.error) { stop = true; const m = errMsg(q.error); return add(false, 'الحفظ في قاعدة البيانات', (/push_sub|function|schema/i.test(m) ? 'شغّل <b>التحديث 22</b> (الخطوة 1) في SQL Editor.' : /مسموح/.test(m) ? 'سجّل خروج وادخل مرة ثانية، وبعدها جرّب.' : '') + `<br><small class="mut">${esc(m)}</small>`); }
+    localStorage.setItem('tz-push', sub.endpoint);
+  } catch (e) { stop = true; return add(false, 'تسجيل الجوال في خدمة الإشعارات', 'تأكد من الإنترنت، وسكّر التطبيق وافتحه. في الجوالات اللي ما فيها خدمات Google ما تشتغل الإشعارات.' + `<br><small dir="ltr" class="mut">${esc(errMsg(e))}</small>`); }
+  stop = true; add(true, 'تم ✅ الإشعارات شغالة — بيوصلك إشعار تجربة');
+  setTimeout(() => sb.rpc('push_test'), 600);
+  setTimeout(() => { if (S.kind === 'staff') aRender(true); else if (S.kind === 'worker') wRender(); }, 1500);
 }
 async function pushTest() { const q = await sb.rpc('push_test'); toast(q.error ? errMsg(q.error) : '⏳ بيوصلك إشعار تجربة خلال ثواني', !!q.error); }

@@ -985,12 +985,12 @@ function aPushCard(full) {
   const on = pushOn_();
   if (on && !full) return '';
   if (!pushOk()) return /iPhone|iPad|iPod/.test(navigator.userAgent) ? `<div class="bar warn">🔔 عشان توصلك الإشعارات في الآيفون: اضغط زر المشاركة ← «إضافة إلى الشاشة الرئيسية» وافتح التطبيق من هناك.</div>` : '';
-  if (on) return `<div class="card sm"><h3>🔔 الإشعارات</h3><p class="mut sm">✅ شغالة على هذا الجهاز: يوصلك تنبيه قوي لما يصير حادث أو بنشر أو عطل، وتنبيه عادي للأعذار والرسائل والسلف${role() === 'supervisor' ? ' والديزل' : ''}.</p><button class="ghost" onclick="pushTest()">إرسال إشعار تجربة</button></div>`;
-  return `<div class="card sm pushc"><b>🔔 فعّل الإشعارات على هذا الجهاز</b><p class="mut sm">يوصلك تنبيه قوي على الجوال حتى لو التطبيق مقفل: حادث، بنشر، عطل، طلب بنشري. والأعذار والرسائل تنبيه عادي.</p><button class="btn" onclick="aPushBtn()">تفعيل الإشعارات</button></div>`;
+  if (on) return `<div class="card sm"><h3>🔔 الإشعارات</h3><p class="mut sm">✅ شغالة على هذا الجهاز: يوصلك تنبيه قوي لما يصير حادث أو بنشر أو عطل، وتنبيه عادي للأعذار والرسائل والسلف${role() === 'supervisor' ? ' والديزل' : ''}.</p><div class="row2"><button class="ghost" onclick="pushTest()">إرسال إشعار تجربة</button><button class="ghost" onclick="pushDiag()">🔍 فحص</button></div></div>`;
+  return `<div class="card sm pushc"><b>🔔 فعّل الإشعارات على هذا الجهاز</b><p class="mut sm">يوصلك تنبيه قوي على الجوال حتى لو التطبيق مقفل: حادث، بنشر، عطل، طلب بنشري. والأعذار والرسائل تنبيه عادي.</p><div class="row2"><button class="btn" onclick="aPushBtn()">تفعيل الإشعارات</button><button class="ghost" onclick="pushDiag()">🔍 فحص المشكلة</button></div></div>`;
 }
 async function aPushBtn() {
   const r = await pushOn();
   if (r === 'on') { toast('تم ✅ الإشعارات شغالة'); setTimeout(pushTest, 800); }
-  else if (r === 'denied') toast('الإشعارات مقفلة من المتصفح: افتح إعدادات الموقع ← الإشعارات ← سماح', true);
-  aRender(true);
+  else if (r === 'denied') pushDiag();
+  if (r !== 'error' && r !== 'denied') aRender(true);
 }

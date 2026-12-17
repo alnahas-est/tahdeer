@@ -296,6 +296,5 @@ function wPushCard() {
 }
 async function wPushBtn() {
   const T = t(), r = await pushOn();
-  if (r === 'on') { toast(T.pushDone); beep(); } else if (r === 'denied') toast(T.pushDenied, true); else if (r === 'unsupported') toast(T.pushIos, true);
-  wRender();
+  if (r === 'on') { toast(T.pushDone); beep(); wRender(); } else if (r === 'denied') pushDiag(); else if (r === 'unsupported') pushDiag();
 }
