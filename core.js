@@ -520,6 +520,8 @@ document.addEventListener('visibilitychange', () => staffPing());
 /* =====================================================================
    الإشعارات القوية: توصل للجوال حتى لو التطبيق مقفل (Web Push)
    ===================================================================== */
+// الإشعارات وهي مقفلة: تحتاج دالة push في Supabase. لما تنضاف غيّرها إلى true
+const PUSH_READY = false;
 const PUSH_FN = SB_URL + '/functions/v1/push';
 const pushOk = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
 const pushOn_ = () => pushOk() && Notification.permission === 'granted' && !!localStorage.getItem('tz-push');

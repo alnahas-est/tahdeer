@@ -289,6 +289,7 @@ Object.assign(L.en, { pushT: '🔔 Turn on notifications', pushWhy: 'So you get 
 Object.assign(L.ur, { pushT: '🔔 نوٹیفکیشن آن کریں', pushWhy: 'تاکہ ایپ بند ہو تب بھی انتظامیہ کے پیغام اور آپ کی درخواست کی خبر ملے', pushTech: 'تاکہ فون بند ہو تب بھی پنکچر کی درخواست فوراً ملے', pushIos: 'آئی فون میں: شیئر بٹن دبائیں، پھر «Add to Home Screen»، اور ایپ وہاں سے کھولیں', pushDenied: 'نوٹیفکیشن بند ہیں: براؤزر کی سیٹنگ ← Notifications ← اس سائٹ کو اجازت دیں', pushDone: 'ہو گیا ✅ نوٹیفکیشن چل رہے ہیں' });
 const isIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) && !navigator.standalone;
 function wPushCard() {
+  if (!PUSH_READY) return '';
   if (pushOn_()) return '';
   const T = t(), tech = S.me?.is_tech;
   if (!pushOk()) return isIOS() ? `<div class="card sm pushc"><b>${esc(T.pushT)}</b><p class="mut sm">${esc(T.pushIos)}</p></div>` : '';

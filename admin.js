@@ -982,6 +982,7 @@ function forgiveSheet(id) {
 
 /* ---------- الإشعارات القوية على جهاز الإدارة ---------- */
 function aPushCard(full) {
+  if (!PUSH_READY) return '';
   const on = pushOn_();
   if (on && !full) return '';
   if (!pushOk()) return /iPhone|iPad|iPod/.test(navigator.userAgent) ? `<div class="bar warn">🔔 عشان توصلك الإشعارات في الآيفون: اضغط زر المشاركة ← «إضافة إلى الشاشة الرئيسية» وافتح التطبيق من هناك.</div>` : '';

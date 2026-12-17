@@ -5,7 +5,7 @@ async function boot() {
   S.session = data.session;
   if (!S.session) { S.kind = null; return location.hash === '#admin' ? adminLogin() : workerLogin(); }
   const email = S.session.user.email || '';
-  setTimeout(() => pushOn(true), 4000);
+  if (PUSH_READY) setTimeout(() => pushOn(true), 4000);
   if (email.endsWith('@' + DOMAIN)) { S.kind = 'worker'; return wStart(); }
   S.kind = 'staff'; return aStart();
 }
