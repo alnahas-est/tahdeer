@@ -62,6 +62,7 @@ async function runOp2(op, f, c) {
     case 'fuel': return T('fuel').insert({ liters: op.liters, amount: op.amount, station: op.station || null, meter: op.meter, receipt_path: f.receipt });
     case 'acc': return T('accidents').insert({ description: op.text || null, place: op.place || null, injuries: !!op.injuries, lat: op.lat, lng: op.lng, voice_path: f.voice || null, media: Object.keys(f).filter(k => k.startsWith('m')).sort().map(k => f[k]) });
     case 'warnAck': return sb.rpc('warn_ack', { p_id: op.wid });
+    case 'tyre': return T('tyre_changes').insert({ equipment_id: op.e, qty: op.qty, positions: op.pos || null, tyre_state: op.state || null, note: op.note || null, video_path: f.video, voice_path: f.voice || null });
   }
   return { error: { message: 'unknown op ' + op.t } };
 }
@@ -120,6 +121,7 @@ function wJobs() {
   h += `<h3>${esc(T.newReqs)}</h3>` + (open.map(j => card(j, `<button class="btn big" data-act="jobTake" data-id="${j.id}">${esc(T.take)}</button>`)).join('') || `<p class="mut">${esc(T.noJobs)}</p>`);
   const due = (W.maint || []).filter(m => m.state === 'overdue' || m.state === 'soon');
   if (due.length) h += `<h3>${esc(T.maintList)}</h3><section class="card">${due.map(m => `<div class="li"><span><b dir="ltr">${esc(m.equipment_id)}</b> · ${esc(T.mk[m.kind])} <span class="tag ${m.state === 'overdue' ? 'red' : 'amber'}">${esc(T[m.state])}</span></span>${T.jk[m.kind] ? `<button class="btn xs" data-act="jobMaint" data-e="${esc(m.equipment_id)}" data-k="${m.kind}">${esc(T.maintStart)}</button>` : ''}</div>`).join('')}</section>`;
+  h += `<button class="btn wide" data-act="tyreNew">${esc(T.tyreBtn)}</button>` + tyreMine();
   h += `<button class="ghost wide" data-act="jobSelf">${esc(T.selfJob)}</button>`;
   h += `<h3>${esc(T.doneMonth)}</h3><div class="grid3 card"><div><small>${esc(T.jobsCnt)}</small><b>${done.length}</b></div><div><small>${esc(T.avgDur)}</small><b>${durs.length ? hT(durs.reduce((a, b) => a + b, 0) / durs.length, lg) : '—'}</b></div><div><small>${esc(T.dur)}</small><b>${hT(durs.reduce((a, b) => a + b, 0), lg)}</b></div></div>
     ${done.map(j => `<div class="card sm"><div class="sp"><b>${esc(T.jk[j.kind] || j.kind)} · ${esc(j.equipment_id || '')}</b><small>${rDate(j.done_at)}</small></div><small class="mut">${esc(j.req_name || '')} · ${esc(T.dur)} ${durTxt(j.arrive_at, j.done_at)}${j.work_note ? ' · ' + esc(j.work_note) : ''}</small></div>`).join('')}`;
@@ -209,6 +211,8 @@ async function wActField(act, d) {
     el.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { kind = b.dataset.k; el.querySelectorAll('[data-k]').forEach(x => x.classList.toggle('on', x === b)); el.q('#so').disabled = false; });
     el.q('#sc').onclick = el.close;
     el.q('#so').onclick = async () => { el.close(); await direct(sb.from('jobs').insert({ kind, equipment_id: el.q('#se').value, note: el.q('#sn').value.trim() || null, tech_code: me.code })); W.tab = 'jobs'; wRender(); };
+  } else if (act === 'tyreNew') {
+    return tyreSheet();
   } else if (act === 'jobMaint') {
     if (!await confirmSheet(`${d.e} · ${T.mk[d.k]}`, T.maintStart)) return;
     await direct(sb.from('jobs').insert({ kind: d.k, equipment_id: d.e, note: T.mk[d.k], tech_code: me.code })); W.tab = 'jobs'; wRender();
@@ -299,3 +303,38 @@ async function wPushBtn() {
   const T = t(), r = await pushOn();
   if (r === 'on') { toast(T.pushDone); beep(); wRender(); } else if (r === 'denied') pushDiag(); else if (r === 'unsupported') pushDiag();
 }
+
+/* ---------- تغيير الكفرات (للبنشري): فيديو إلزامي يبدأ بلوحة القلاب ثم الكفرات ---------- */
+const TYRE_POS = ['fl', 'fr', 'rl', 'rr', 'mid', 'spare'];
+function tyreMine() {
+  const T = t(), q = QCACHE.filter(o => o.t === 'tyre');
+  return q.length ? `<p class="mut sm center">🛞 ${esc(T.tyrePend.replace('{n}', q.length))}</p>` : '';
+}
+function tyreSheet() {
+  const T = t(); let video = null, voice = null; const pos = new Set();
+  const vb = voiceBox(v => { voice = v; });
+  const el = sheet(`<h3>${esc(T.tyreT)}</h3>
+    <label class="fl">${esc(T.truckSel)}<select id="te">${W.eqs.map(e => `<option value="${esc(e.id)}">${esc(e.id)}${e.plate ? ' · ' + esc(e.plate) : ''}</option>`).join('')}</select></label>
+    <label class="fl">${esc(T.tyreQty)}<input id="tq" inputmode="numeric" dir="ltr" value="1"></label>
+    <p class="mut sm">${esc(T.tyrePosL)}</p><div class="chips">${TYRE_POS.map(k => `<button data-p="${k}">${esc(T.tyrePos[k])}</button>`).join('')}</div>
+    <p class="mut sm">${esc(T.tyreStL)}</p><div class="chips">${Object.keys(T.tyreSt).map(k => `<button data-s="${k}">${esc(T.tyreSt[k])}</button>`).join('')}</div>
+    <div class="bar warn">🎥 ${esc(T.tyreHint)}</div>
+    <button class="btn dark wide" id="tv">🎥 ${esc(T.tyreVid)}</button><div id="tvp"></div>
+    <textarea id="tn" rows="2" class="bigtext" placeholder="${esc(T.details)}"></textarea>${vb.html}
+    <div class="row2"><button class="ghost" id="tc">${esc(T.cancel)}</button><button class="btn" id="to" disabled>${esc(T.save)}</button></div>`, T.dir);
+  vb.bind(el); let state = null;
+  const ok = () => el.q('#to').disabled = !(video && el.q('#te').value && +toLatin(el.q('#tq').value) > 0);
+  el.q('#tq').oninput = e => { e.target.value = toLatin(e.target.value).replace(/\D/g, '').slice(0, 2); ok(); };
+  el.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { const k = b.dataset.p; pos.has(k) ? pos.delete(k) : pos.add(k); b.classList.toggle('on', pos.has(k)); });
+  el.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { state = b.dataset.s; el.querySelectorAll('[data-s]').forEach(x => x.classList.toggle('on', x === b)); });
+  el.q('#tv').onclick = async () => { const v = await capture('vlong', T.tyreHint); if (!v) return; video = v; el.q('#tvp').innerHTML = `<video src="${v}" controls class="docimg"></video>`; el.q('#tv').textContent = '🎥 ' + T.retake; ok(); };
+  el.q('#tc').onclick = el.close;
+  el.q('#to').onclick = async () => {
+    el.close();
+    await enqueue({ t: 'tyre', e: el.q('#te').value, qty: +toLatin(el.q('#tq').value) || 1, pos: [...pos].map(k => L.ar.tyrePos[k]).join('، '), state: state ? L.ar.tyreSt[state] : null, note: el.q('#tn').value.trim(), at: new Date().toISOString(), ym: rYM(), files: { video, voice } });
+    toast(T.tyreDone); wRender();
+  };
+}
+Object.assign(L.ar, { chkMedia: 'صوّر المشكلة (صورة أو فيديو) — إلزامي', tyreBtn: '🛞 تغيير كفرات', tyreT: 'تسجيل تغيير كفرات', tyreQty: 'كم كفر غيّرت؟', tyrePosL: 'مكان الكفرات (اختياري)', tyrePos: { fl: 'أمامي يسار', fr: 'أمامي يمين', rl: 'خلفي يسار', rr: 'خلفي يمين', mid: 'وسط', spare: 'استبنة' }, tyreStL: 'الكفر الجديد (اختياري)', tyreSt: { new: 'جديد', used: 'مستعمل', patch: 'ترقيع / إصلاح' }, tyreHint: 'ابدأ الفيديو بتصوير لوحة القلاب، بعدين امشِ للكفرات وصوّر كل كفر غيّرته. الفيديو لين 5 دقائق.', tyreVid: 'صوّر الفيديو (إلزامي)', tyreDone: 'انحفظ تغيير الكفرات ✅', tyrePend: '{n} فيديو تغيير كفرات بانتظار الإرسال' });
+Object.assign(L.en, { chkMedia: 'Document the problem (photo or video) — required', tyreBtn: '🛞 Tyre change', tyreT: 'Record a tyre change', tyreQty: 'How many tyres?', tyrePosL: 'Tyre position (optional)', tyrePos: { fl: 'Front left', fr: 'Front right', rl: 'Rear left', rr: 'Rear right', mid: 'Middle', spare: 'Spare' }, tyreStL: 'New tyre (optional)', tyreSt: { new: 'New', used: 'Used', patch: 'Patched / repaired' }, tyreHint: 'Start the video on the truck number plate, then walk to the tyres and film every tyre you changed. Up to 5 minutes.', tyreVid: 'Record the video (required)', tyreDone: 'Tyre change saved ✅', tyrePend: '{n} tyre-change video(s) waiting to send' });
+Object.assign(L.ur, { chkMedia: 'مسئلے کی تصویر یا ویڈیو لیں — لازمی', tyreBtn: '🛞 ٹائر تبدیل کیے', tyreT: 'ٹائر تبدیلی درج کریں', tyreQty: 'کتنے ٹائر بدلے؟', tyrePosL: 'ٹائر کی جگہ (اختیاری)', tyrePos: { fl: 'آگے بائیں', fr: 'آگے دائیں', rl: 'پیچھے بائیں', rr: 'پیچھے دائیں', mid: 'درمیان', spare: 'اسٹپنی' }, tyreStL: 'نیا ٹائر (اختیاری)', tyreSt: { new: 'نیا', used: 'پرانا', patch: 'پنکچر / مرمت' }, tyreHint: 'ویڈیو گاڑی کی نمبر پلیٹ سے شروع کریں، پھر ٹائروں کی طرف جائیں اور ہر بدلا ہوا ٹائر دکھائیں۔ ویڈیو 5 منٹ تک۔', tyreVid: 'ویڈیو بنائیں (لازمی)', tyreDone: 'ٹائر تبدیلی محفوظ ہو گئی ✅', tyrePend: '{n} ٹائر ویڈیو بھیجنے کے انتظار میں' });

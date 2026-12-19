@@ -207,13 +207,13 @@ function aToday() {
           ${a ? `<small>${a.in_dist != null ? `📍 <span class="${far ? 'red b' : ''}">${a.in_dist} م${far ? ' — خارج نطاق المشروع' : ''}</span>` : '<span class="red">📍 بدون موقع</span>'}</small>` : ''}
         </div><div class="end">${stt}</div></div>
       ${stops.map(s => `<div class="sline">⛔ ${esc(L.ar.r[s.reason] || s.reason)} ${fT(s.started_at)}–${s.ended_at ? fT(s.ended_at) : '…'} ${s.note ? '· ' + esc(s.note) : ''} ${s.media_path ? thumb(s.media_path, 'th sm') : ''} ${s.voice_path ? `<audio controls preload="none" data-path="${esc(s.voice_path)}"></audio>` : ''}</div>`).join('')}
-      ${bad.length ? `<div class="sline"><b class="red">🔍 فحص المعدة ${esc(a.equipment_id || '')} — فيه مشكلة في: ${esc(bad.join('، '))}</b> ${(() => { const j = (D.jobs || []).find(j => j.code === c.code && j.day === a.day && /^فحص المعدة/.test(j.note || '')); return j ? `<button class="ghost xs" data-go="job|${j.id}">🔧 انرسل للبنشري (${{ open: 'ينتظر', taken: 'استلمه ' + esc(j.tech_name || ''), done: 'انتهى', cancelled: 'ملغي' }[j.status] || j.status}) ←</button>` : `<button class="ghost xs" data-a="jobFromChk" data-c="${c.code}" data-e="${esc(a.equipment_id || '')}" data-n="${esc(bad.join('، '))}">🔧 أرسل للبنشري</button>`; })()}</div>` : ''}
+      ${bad.length ? `<div class="sline"><b class="red">🔍 فحص المعدة ${esc(a.equipment_id || '')} — فيه مشكلة في: ${esc(bad.join('، '))}</b>${a.chk_media ? ' ' + Object.values(a.chk_media).map(m => thumb(m, 'th sm')).join('') : ''} ${(() => { const j = (D.jobs || []).find(j => j.code === c.code && j.day === a.day && /^فحص المعدة/.test(j.note || '')); return j ? `<button class="ghost xs" data-go="job|${j.id}">🔧 انرسل للبنشري (${{ open: 'ينتظر', taken: 'استلمه ' + esc(j.tech_name || ''), done: 'انتهى', cancelled: 'ملغي' }[j.status] || j.status}) ←</button>` : `<button class="ghost xs" data-a="jobFromChk" data-c="${c.code}" data-e="${esc(a.equipment_id || '')}" data-n="${esc(bad.join('، '))}">🔧 أرسل للبنشري</button>`; })()}</div>` : ''}
       ${ex ? `<div class="sline">📝 ${esc(ex.text || '')} ${ex.voice_path ? `<audio controls preload="none" data-path="${esc(ex.voice_path)}"></audio>` : ''} ${excTag(ex)}</div>` : ''}
       ${a?.ot_claim ? `<div class="sline">🌙 العامل سجل أوفر تايم${a.ot_reason ? ` — <b>السبب:</b> ${esc(a.ot_reason)}` : ''} ${a.ot_status === 'approved' ? `<span class="tag green">معتمد</span>${isMgr() ? `<button class="ghost xs" data-a="undo" data-k="ot" data-id="${a.id}">↺ تراجع</button>` : ''}` : a.ot_status === 'rejected' ? `<span class="tag red">مرفوض</span>${isMgr() ? `<button class="ghost xs" data-a="undo" data-k="ot" data-id="${a.id}">↺ تراجع</button>` : ''}` : otWindowFor(D.wins, a.project_id, ds) ? '<span class="tag green">ضمن الأوفر تايم المعتمد</span>' : isMgr() ? `<button class="btn green xs" data-a="ot" data-id="${a.id}" data-v="approved">اعتماد</button> <button class="btn red xs" data-a="ot" data-id="${a.id}" data-v="rejected">رفض</button>` : '<span class="tag amber">بانتظار الاعتماد</span>'}</div>` : ''}
       <div class="acts">
         ${a?.in_photo && a.photo_ok == null ? `<button class="ghost xs" data-a="photo" data-id="${a.id}" data-v="1">✓ الصورة مطابقة</button><button class="ghost xs red" data-a="photo" data-id="${a.id}" data-v="0">✗ غير مطابقة</button>` : a?.photo_ok != null ? `<span class="tag ${a.photo_ok ? 'green' : 'red'}">${a.photo_ok ? '✓ الصورة مطابقة' : 'صورة مرفوضة'}</span><button class="ghost xs" data-a="undo" data-k="photo" data-id="${a.id}">↺ تراجع</button>` : a?.photo_ok === false ? '<span class="tag red">صورة مرفوضة</span>' : ''}
         ${ended ? `<button class="ghost xs" data-a="closeShift" data-id="${a.id}" data-c="${c.code}" data-d="${ds}">⏹ إغلاق حسب الجدول</button>` : ''}
-        ${!a && !lv && ds === rDate() ? (c.late_ok_day === ds ? `<span class="tag green">مسموح له بالتأخير اليوم</span><button class="ghost xs" data-a="undo" data-k="late" data-c="${c.code}">↺ تراجع</button>` : `<button class="ghost xs" data-a="lateOk" data-c="${c.code}">⏰ السماح بالتسجيل المتأخر اليوم</button>`) : ''}
+        
       </div></div>`;
   }).join('');
   return `${aPushCard()}<div class="sp"><h2>الحضور</h2><div class="hr"><input type="date" data-ch="day" value="${A.day}" class="auto">${projSel()}</div></div>
@@ -237,6 +237,7 @@ function alerts() {
     if (!c.name_en) out.push(['doc', `${c.name}: الاسم بالإنجليزي غير مسجل (التمشيط يطلع بالعربي)`, c.code, `w|${c.code}|data`]);
     if (a && a.in_at && a.in_lat == null) out.push(['far', `${c.name} سجل الحضور بدون موقع (الـGPS مقفل أو ما سمح للتطبيق)`, c.code, `day|${c.code}|${a.day}`]);
     [['iqama_exp', 'الإقامة'], ['license_exp', 'الرخصة'], ['driver_card_exp', 'بطاقة السائق']].forEach(([k, l]) => { const t_ = expTier(c[k]); if (t_) out.push(['doc', `${l} — ${c.name}: ${t_}`, c.code, `w|${c.code}|data|docs`]); });
+    if (c.contract_end) { const n = daysTo(c.contract_end); if (n <= 60 && n > -60) out.push(['doc', `عقد العمل — ${c.name}: ${n < 0 ? `انتهى من ${-n} يوم (${c.contract_end})` : `ينتهي خلال ${n} يوم (${c.contract_end})`}`, c.code, `w|${c.code}|data`]); }
     if (c.sponsored && c.start_date) { const yrs = Math.floor(daysTo(c.start_date) / -365); if (yrs >= 1 && !D.leaves.some(l => l.code === c.code && l.kind === 'annual' && l.from_day >= addDays(c.start_date, yrs * 365 - 30))) { const due = addDays(c.start_date, yrs * 365); if (daysTo(due) <= 0 && daysTo(due) > -60) out.push(['leave', `${c.name}: استحق إجازة سنوية (${due})`, c.code, `w|${c.code}|leaves`]); } }
   });
   D.equipment.forEach(e => [['istimara_exp', 'الاستمارة'], ['insurance_exp', 'التأمين'], ['inspection_exp', 'الفحص الدوري'], ['opcard_exp', 'كرت التشغيل (بطاقة التشغيل)']].forEach(([k, l]) => { const t_ = expTier(e[k]); if (t_) out.push(['doc', `${l} — ${e.id}: ${t_}`, null, `eq|${e.id}`]); }));
@@ -369,6 +370,7 @@ function aManage(code) {
       <label>رقم الهوية/الإقامة<input name="iqama_no" value="${v('iqama_no')}" dir="ltr" inputmode="numeric" ${ro}></label><label>الجوال<input name="phone" value="${v('phone')}" dir="ltr" ${ro}></label>
       <label>الجنسية<input name="nationality" value="${v('nationality')}" ${ro}></label><label>المهنة<input name="profession" value="${v('profession')}" ${ro}></label>
       <label>انتهاء الإقامة<input name="iqama_exp" type="date" value="${v('iqama_exp')}" ${ro}></label><label>انتهاء الرخصة<input name="license_exp" type="date" value="${v('license_exp')}" ${ro}></label><label>انتهاء بطاقة السائق<input name="driver_card_exp" type="date" value="${v('driver_card_exp')}" ${ro}></label>
+      <label>بداية عقد العمل<input name="contract_start" type="date" value="${v('contract_start')}" ${ro}></label><label>نهاية عقد العمل<input name="contract_end" type="date" value="${v('contract_end')}" ${ro}></label>
       <label>لغة التطبيق<select name="lang" ${ro}>${[['ar', 'عربي'], ['en', 'English'], ['ur', 'اردو'], ['ps', 'پښتو']].map(([k, l]) => `<option value="${k}" ${c.lang === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
       <label>الكفالة<select name="sponsored" ${ro}><option value="true" ${c.sponsored ? 'selected' : ''}>على الكفالة</option><option value="false" ${!c.sponsored ? 'selected' : ''}>خارج الكفالة</option></select></label>
       ${canMoney() ? `<label>الراتب الشهري<input name="salary" type="number" value="${v('salary')}" dir="ltr" ${isMgr() ? '' : 'disabled'}></label>` : ''}
@@ -390,7 +392,7 @@ function aManage(code) {
       <section class="card"><h3>تحويل لمعدة أخرى اليوم فقط</h3><p class="mut sm">مثلاً معدته معطلة ويسوق معدة سائق مريض. الساعات تُسجل على المعدة اللي اشتغل عليها.</p>
       ${c.temp_day === rDate() ? `<p class="tag green">محوّل اليوم إلى ${esc(c.temp_equipment)}</p>` : ''}
       <div class="send"><select id="te">${D.equipment.map(e => `<option ${c.temp_equipment === e.id ? 'selected' : ''}>${esc(e.id)}</option>`).join('')}</select><button class="btn" data-a="tempEq" data-c="${code}">تحويل اليوم</button>${c.temp_day === rDate() ? `<button class="ghost" data-a="tempEqOff" data-c="${code}">إلغاء</button>` : ''}</div>
-      <div class="send"><button class="ghost" data-a="lateOk" data-c="${code}">⏰ السماح بالتسجيل المتأخر اليوم</button>${c.late_ok_day === rDate() ? '<span class="tag green">مسموح اليوم</span>' : ''}</div></section>`;
+</section>`;
   } else if (A.sec === 'leaves') {
     const lv = D.leaves.filter(l => l.code === code);
     const ann = c.start_date ? addDays(c.start_date, 365 * Math.max(1, Math.ceil(-daysTo(c.start_date) / 365))) : null;
@@ -422,7 +424,7 @@ function aManage(code) {
       ${money_ ? `<button class="btn" data-s="${code}">فتح التمشيط</button>` : ''}
       <section class="card">${dayTable(c, p, money_)}</section>`;
   } else if (A.sec === 'file') { body = aWorkerFile(c);
-  } else if (A.sec === 'field') { body = aWorkerField(c);
+  } else if (A.sec === 'field') { body = aWorkerField(c) + (typeof dmgFor === 'function' ? dmgFor('code', c.code) : '');
   } else if (A.sec === 'stop') {
     body = isMgr() ? `<section class="card">${c.stop_date ? `<p>موقوف عن العمل من <b>${c.stop_date}</b> — ${esc(c.stop_reason || '')}</p>
       <form data-f="reinstate" data-c="${code}" class="send wrap"><label>تاريخ المباشرة الجديدة<input type="date" name="d" value="${rDate()}" required></label><button class="btn green">إعادة للعمل</button></form>${finalBox(c)}`
@@ -655,7 +657,10 @@ async function aAct(act, d, el, ev) {
       if (o.sponsored != null) o.sponsored = o.sponsored === 'true'; if (o.is_tech != null) o.is_tech = o.is_tech === 'true'; if (o.salary != null) o.salary = +o.salary;
       if (o.iqama_no) { o.iqama_no = toLatin(o.iqama_no); if (!/^[12]\d{9}$/.test(o.iqama_no)) return toast('رقم الهوية: 10 أرقام يبدأ بـ 1 أو 2', true); }
       if (o.phone) { o.phone = normPhone(o.phone); if (!/^05\d{8}$/.test(o.phone)) return toast('الجوال يبدأ بـ 05 (10 أرقام)', true); }
-      return run(sb.from('codes').update(o).eq('code', d.c), 'تم الحفظ');
+      // لو التحديث 23 ما اشتغل، الحقول الفاضية للعقد ما تخرب الحفظ
+      if (o.contract_start == null && o.contract_end == null && !cOf(d.c)?.contract_start && !cOf(d.c)?.contract_end) { delete o.contract_start; delete o.contract_end; }
+      if (o.contract_start && o.contract_end && o.contract_end < o.contract_start) return toast('نهاية العقد قبل بدايته', true);
+      { const r = await sb.from('codes').update(o).eq('code', d.c); if (r.error && /contract_/.test(errMsg(r.error))) return toast('شغّل التحديث رقم 23 في Supabase أولاً', true); return run(Promise.resolve(r), 'تم الحفظ'); }
     }
     case 'undo': {
       const U = { ot: ['attendance', 'id', { ot_status: null }, 'يرجع الأوفر تايم بانتظار الاعتماد'], photo: ['attendance', 'id', { photo_ok: null }, 'ترجع الصورة بدون قرار'], late: ['codes', 'code', { late_ok_day: null }, 'يلغى السماح بالتأخير'],
@@ -803,6 +808,7 @@ async function aAct(act, d, el, ev) {
           ${vs.map(v => `<div class="li"><span>🚦 مخالفة ${fDT(v.at)}${v.amount ? ' · ' + money(v.amount) + ' ريال' : ''}</span>${thumb(v.photo_path, 'th sm')}</div>`).join('')}
           ${as.map(x => `<div class="li"><span>🚨 حادث ${fDT(x.at)}</span><span class="ph2">${x.media.map(m => thumb(m, 'th sm')).join('')}</span></div>`).join('')}</div>`);
         signMedia(s);
+        if (typeof eqHistory === 'function') eqHistory(e.id).then(h => { if (!h || !s.isConnected) return; s.q('#ef').parentNode.insertAdjacentHTML('beforeend', h); signMedia(s); });
       }
       s.q('#ex').onclick = s.close;
       s.q('#es').onclick = async () => { const o = {}; new FormData(s.q('#ef')).forEach((v, k) => o[k] = v || null); o.project_id = o.project_id ? +o.project_id : null; if (await run(sb.from('equipment').update(o).eq('id', e.id), 'تم')) s.close(); };

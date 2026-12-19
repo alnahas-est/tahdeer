@@ -277,7 +277,7 @@ function wHome(v, sh, eq) {
     else if (!eq && !me.is_tech) html += `<div class="bar warn">${esc(T.noTruck)}</div>`;
     if (exToday) html += `<section class="card state done"><div class="pill">${exToday.kind === 'sick' ? '🩺' : '✕'} ${esc(T.absT)}</div><p>${esc(exToday.text || '')}</p>${exStatus(exToday)}</section>`;
     else if (okWin) html += `<section class="hero2"><button class="ring" data-act="in">${ICON.cam}<span>${esc(T.checkIn)}</span></button><p class="mut">${esc(T.tapIn)}</p></section>`;
-    else html += `<section class="card state done"><div class="pill">🔒 ${esc(T.closed)}</div><p>${esc(T.opensAt.replace('{a}', fTT(openAt(sh), lg)).replace('{b}', fTT(sh.last_in, lg)))}</p><p class="mut sm">${esc(T.viewOnly)}</p></section>`;
+    else html += `<section class="card state done"><div class="pill">🔒 ${esc(T.closed)}</div><p>${esc(T.opensAt.replace('{a}', fTT(openAt(sh), lg)).replace('{b}', fTT(sh.end || sh.last_in, lg)))}</p><p class="mut sm">${esc(T.viewOnly)}</p></section>`;
     if (!exToday) html += `<button class="ghost wide" data-act="absent">✕ ${esc(T.notWorked)}</button>`;
   } else {
     const wk = netMs(a, sh, v.stops), end = shiftEnd(ds, sh), left = end - Date.now();
@@ -392,18 +392,27 @@ function textVoiceSheet(title, hint, extra = '') {
   });
 }
 function checklistSheet(eqId) {
+  // كل بند «فيه مشكلة» لازم يتوثق بصورة أو فيديو (كفرات معدومة، زيت ناقص…)
   return new Promise(res => {
-    const T = t(), items = Object.keys(T.ci), val = {};
+    const T = t(), items = Object.keys(T.ci), val = {}, med = {};
     const el = sheet(`<h3>${esc(T.chkT)}</h3><p class="mut">${esc(T.chkHint)} · ${esc(eqId)}</p>
-      ${items.map(k => `<div class="chk"><span>${esc(T.ci[k])}</span><div class="seg"><button data-k="${k}" data-v="ok">${esc(T.okk)}</button><button data-k="${k}" data-v="bad">${esc(T.badk)}</button></div></div>`).join('')}
+      ${items.map(k => `<div class="chk"><span>${esc(T.ci[k])}</span><div class="seg"><button data-k="${k}" data-v="ok">${esc(T.okk)}</button><button data-k="${k}" data-v="bad">${esc(T.badk)}</button></div></div>
+        <div class="chkm" id="cm-${k}" hidden><p class="err">📸 ${esc(T.chkMedia)}</p><div class="row2"><button class="btn dark" data-m="photo" data-mk="${k}">📷 ${esc(T.photo2)}</button><button class="btn dark" data-m="video" data-mk="${k}">🎥 ${esc(T.video)}</button></div><div class="mprev"></div></div>`).join('')}
       <div class="row2"><button class="ghost" id="cc">${esc(T.cancel)}</button><button class="btn" id="co" disabled>${esc(T.confirm)}</button></div>`, T.dir);
+    const ok = () => el.q('#co').disabled = Object.keys(val).length < items.length || items.some(k => val[k] === 'bad' && !med[k]);
     el.querySelectorAll('[data-k]').forEach(b => b.onclick = () => {
-      val[b.dataset.k] = b.dataset.v;
-      el.querySelectorAll(`[data-k="${b.dataset.k}"]`).forEach(x => x.className = x === b ? (b.dataset.v === 'ok' ? 'on' : 'on bad') : '');
-      el.q('#co').disabled = Object.keys(val).length < items.length;
+      const k = b.dataset.k; val[k] = b.dataset.v;
+      el.querySelectorAll(`[data-k="${k}"]`).forEach(x => x.className = x === b ? (b.dataset.v === 'ok' ? 'on' : 'on bad') : '');
+      el.q('#cm-' + k).hidden = val[k] !== 'bad'; if (val[k] !== 'bad') delete med[k];
+      ok();
+    });
+    el.querySelectorAll('[data-mk]').forEach(b => b.onclick = async () => {
+      const k = b.dataset.mk, v = await capture(b.dataset.m); if (!v) return;
+      med[k] = v; el.q(`#cm-${k} .mprev`).innerHTML = b.dataset.m === 'video' ? `<video src="${v}" controls class="docimg"></video>` : `<img src="${v}" class="docimg" alt="">`;
+      el.q(`#cm-${k} .err`).hidden = true; ok();
     });
     el.q('#cc').onclick = () => { el.close(); res(null); };
-    el.q('#co').onclick = () => { el.close(); res(val); };
+    el.q('#co').onclick = () => { el.close(); res({ val, med }); };
   });
 }
 function stopSheet() {
@@ -477,21 +486,22 @@ async function wAct(act, d) {
   const T = t(), me = S.me, sh = shiftOf(me, W.shifts), ds = shiftDay(sh), s = st();
   if (act === 'in') {
     { const sp = suspOn(W.warns, ds); if (sp) return toast(wt().suspended.replace('{a}', sp.suspend_from).replace('{b}', sp.suspend_to), true); }
-    if (!inWindow(sh) && me.late_ok_day !== ds) return toast(T.closed + ' — ' + T.opensAt.replace('{a}', fTT(openAt(sh))).replace('{b}', fTT(sh.last_in)), true);
+    if (!inWindow(sh) && me.late_ok_day !== ds) return toast(T.closed + ' — ' + T.opensAt.replace('{a}', fTT(openAt(sh))).replace('{b}', fTT(sh.end || sh.last_in)), true);
     const eq = myEq(ds), useEq = eq && !(eq.status === 'broken' && me.temp_day !== ds);
     const loc = getLoc();
     let meter = null;
     if (useEq) { meter = await numSheet(T.meterIn + ' · ' + eq.id); if (meter == null) return; }
     const photo = await capture('selfie'); if (!photo) return;
-    let checklist = null;
-    if (useEq) { checklist = await checklistSheet(eq.id); if (!checklist) return; }
+    let checklist = null, chkMed = {};
+    if (useEq) { const cr = await checklistSheet(eq.id); if (!cr) return; checklist = cr.val; chkMed = cr.med; }
     const at = new Date().toISOString(), p = await locWait(loc), warns = [];
     if (p && W.proj?.lat != null) { const dd = distM(p.lat, p.lng, W.proj.lat, W.proj.lng); if (dd > (W.proj.radius_m || 300)) warns.push(T.outside.replace('{d}', dd)); } else if (!p) warns.push(T.noGps);
-    const op = { t: 'in', day: ds, at, lat: p?.lat ?? null, lng: p?.lng ?? null, meter, files: { photo }, checklist };
-    await enqueue(op);
-    // فحص المعدة فيه مشكلة (رديتر، كفرات…): ينرسل طلب للبنشري تلقائياً ويشوفه المشرف
+    // فحص المعدة فيه مشكلة (رديتر، كفرات…): ينرسل طلب للبنشري تلقائياً ويشوفه المشرف، ومعه الصور والفيديو
     const bad = checklist ? Object.keys(checklist).filter(k => checklist[k] === 'bad') : [];
-    if (bad.length) await enqueue({ t: 'job', kind: 'other', note: `فحص المعدة ${eq.id}: فيه مشكلة في ${bad.map(k => (L.ar.ci || {})[k] || k).join('، ')}`, at, lat: p?.lat ?? null, lng: p?.lng ?? null });
+    const files = { photo }; bad.forEach(k => { if (chkMed[k]) files['c_' + k] = chkMed[k]; });
+    const op = { t: 'in', day: ds, at, lat: p?.lat ?? null, lng: p?.lng ?? null, meter, files, checklist };
+    if (bad.length) op.jobNote = `فحص المعدة ${eq.id}: فيه مشكلة في ${bad.map(k => (L.ar.ci || {})[k] || k).join('، ')}`;
+    await enqueue(op);
     wRender(); doneSheet(T.checkedIn, warns, op);
   } else if (act === 'out') {
     const day = d.day || ds, v = wView(), a = v.att.find(x => x.day === day);

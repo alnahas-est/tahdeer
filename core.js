@@ -161,8 +161,8 @@ async function enqueue(op) {
   flush();
 }
 let flushing = false, onFlushed = null;
-const Q_KEEP = new Set(['in', 'out', 'stop', 'stopEnd', 'excuse', 'ot']);
-const Q_NAME = { in: 'تسجيل بداية الدوام', out: 'تسجيل نهاية الدوام', stop: 'تسجيل التوقف', stopEnd: 'إنهاء التوقف', excuse: 'العذر', ot: 'الأوفر تايم' };
+const Q_KEEP = new Set(['in', 'out', 'stop', 'stopEnd', 'excuse', 'ot', 'tyre']);
+const Q_NAME = { in: 'تسجيل بداية الدوام', out: 'تسجيل نهاية الدوام', stop: 'تسجيل التوقف', stopEnd: 'إنهاء التوقف', excuse: 'العذر', ot: 'الأوفر تايم', tyre: 'فيديو تغيير الكفرات' };
 const isAuthErr = e => /jwt|token|not authenticated|401/i.test(errMsg(e));
 async function flush() {
   if (flushing || !navigator.onLine || S.kind !== 'worker' || !S.me) return;
@@ -203,7 +203,16 @@ async function runOp(op) {
   let r;
   const T = sb.from.bind(sb);
   switch (op.t) {
-    case 'in': r = await T('attendance').insert({ code: c, day: op.day, in_at: op.at, in_photo: f.photo, in_lat: op.lat, in_lng: op.lng, meter_in: op.meter, checklist: op.checklist || null }); if (r.error?.code === '23505') r.error = null; break;
+    case 'in': {
+      const cm = {}; Object.keys(f).filter(k => k.startsWith('c_')).forEach(k => cm[k.slice(2)] = f[k]);
+      const row = { code: c, day: op.day, in_at: op.at, in_photo: f.photo, in_lat: op.lat, in_lng: op.lng, meter_in: op.meter, checklist: op.checklist || null };
+      if (Object.keys(cm).length) row.chk_media = cm;
+      r = await T('attendance').insert(row); if (r.error?.code === '23505') r.error = null;
+      if (r.error && row.chk_media && /chk_media/.test(errMsg(r.error))) { delete row.chk_media; r = await T('attendance').insert(row); if (r.error?.code === '23505') r.error = null; }
+      // مشكلة في الفحص: طلب للبنشري والمشرف ومعه الصور/الفيديو
+      if (!r.error && op.jobNote) { try { const jr = { kind: 'other', note: op.jobNote, lat: op.lat, lng: op.lng, photo_path: Object.values(cm)[0] || null, req_media: Object.values(cm) }; let q = await T('jobs').insert(jr); if (q.error && /req_media/.test(errMsg(q.error))) { delete jr.req_media; q = await T('jobs').insert(jr); } } catch (_) { } }
+      break;
+    }
     case 'out': r = await T('attendance').update({ out_at: op.at, out_photo: f.photo || null, out_lat: op.lat, out_lng: op.lng, meter_out: op.meter ?? null, out_reason: op.reason || null }).eq('code', c).eq('day', op.day); break;
     case 'ot': {
       const row = { ot_claim: op.v }; if (op.reason !== undefined) row.ot_reason = op.v ? op.reason || null : null;
@@ -255,10 +264,12 @@ function confirmSheet(msg, okLabel, cancelLabel) {
 }
 
 /* الكاميرا: selfie (أمامية) | photo (خلفية) | video (خلفية) — تصوير مباشر فقط */
-function capture(mode = 'selfie') {
+// mode: selfie | photo | video (حتى 20 ثانية) | vlong (فيديو طويل حتى 5 دقائق بجودة أخف — لتغيير الكفرات). hint: تعليمات فوق الكاميرا
+const VLONG_SEC = 300;
+function capture(mode = 'selfie', hint) {
   return new Promise(async res => {
-    const T = t(), vid = mode === 'video', facing = mode === 'selfie' ? 'user' : 'environment';
-    const el = sheet(`<h3>${esc(mode === 'selfie' ? T.camT : vid ? T.video : T.photo2)}</h3><p class="mut sm">${esc(T.camHint)}</p>
+    const T = t(), long = mode === 'vlong', vid = mode === 'video' || long, facing = mode === 'selfie' ? 'user' : 'environment', maxS = long ? VLONG_SEC : 20;
+    const el = sheet(`<h3>${esc(mode === 'selfie' ? T.camT : vid ? T.video : T.photo2)}</h3>${hint ? `<p class="bar warn">${esc(hint)}</p>` : ''}<p class="mut sm">${esc(T.camHint)}</p>
       <div class="cam ${mode === 'selfie' ? 'mirror' : ''}"><video playsinline autoplay muted></video><canvas hidden></canvas><img hidden alt=""><video class="pv" hidden playsinline controls></video><b class="rect" hidden>● REC <span></span></b></div>
       <p class="err" hidden></p>
       <div class="row2"><button class="ghost" id="cx">${esc(T.cancel)}</button><button class="btn" id="cs">${esc(vid ? T.rec : T.snap)}</button></div>
@@ -269,19 +280,19 @@ function capture(mode = 'selfie') {
     const done = v => { stop(); clearInterval(timer); el.close(); res(v); };
     el.q('#cx').onclick = () => { if (rec && rec.state === 'recording') { rec.onstop = null; rec.stop(); } done(null); };
     const fromImage = src => { const w = Math.min(mode === 'selfie' ? 480 : 1000, src.width || 1000), h = Math.round(w * src.height / src.width) || 640; canvas.width = w; canvas.height = h; canvas.getContext('2d').drawImage(src, 0, 0, w, h); return canvas.toDataURL('image/jpeg', 0.72); };
-    const confirmMode = () => { btn.textContent = T.confirm; btn.onclick = () => done(shot); const rt = document.createElement('button'); rt.className = 'ghost'; rt.textContent = T.retake; rt.onclick = () => { stop(); el.close(); capture(mode).then(res); }; el.q('#cx').replaceWith(rt); };
+    const confirmMode = () => { btn.textContent = T.confirm; btn.onclick = () => done(shot); const rt = document.createElement('button'); rt.className = 'ghost'; rt.textContent = T.retake; rt.onclick = () => { stop(); el.close(); capture(mode, hint).then(res); }; el.q('#cx').replaceWith(rt); };
     const fallback = () => {
       video.hidden = true; const f = el.q('#cf'); btn.textContent = T.openCam; btn.onclick = () => f.click();
       f.onchange = async () => {
         const file = f.files[0]; if (!file) return;
         if (Date.now() - file.lastModified > 3 * 6e4) { err.textContent = T.oldPhoto; err.hidden = false; f.value = ''; return; }
         err.hidden = true;
-        if (vid) { if (file.size > 24e6) { err.textContent = 'max 24MB'; err.hidden = false; return; } shot = await blobToDataURL(file); pv.src = URL.createObjectURL(file); pv.hidden = false; confirmMode(); }
+        if (vid) { const mx = long ? 48e6 : 24e6; if (file.size > mx) { err.textContent = 'max ' + mx / 1e6 + 'MB'; err.hidden = false; return; } shot = await blobToDataURL(file); pv.src = URL.createObjectURL(file); pv.hidden = false; confirmMode(); }
         else { const im = new Image(); im.onload = () => { shot = fromImage(im); img.src = shot; img.hidden = false; confirmMode(); }; im.src = URL.createObjectURL(file); }
       };
     };
     try {
-      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing, width: { ideal: vid ? 640 : 1280 } }, audio: vid });
+      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing, width: { ideal: long ? 480 : vid ? 640 : 1280 } }, audio: vid });
       video.srcObject = stream;
       if (!vid) btn.onclick = () => {
         if (!video.videoWidth) return;
@@ -292,11 +303,11 @@ function capture(mode = 'selfie') {
       else btn.onclick = () => {
         if (rec && rec.state === 'recording') return rec.stop();
         const mt = ['video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4'].find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || '';
-        rec = new MediaRecorder(stream, { mimeType: mt || undefined, videoBitsPerSecond: 700000 }); chunks = [];
+        rec = new MediaRecorder(stream, { mimeType: mt || undefined, videoBitsPerSecond: long ? 450000 : 700000, audioBitsPerSecond: 32000 }); chunks = [];
         rec.ondataavailable = e => chunks.push(e.data);
         rec.onstop = async () => { clearInterval(timer); rect.hidden = true; const b = new Blob(chunks, { type: (rec.mimeType || 'video/webm').split(';')[0] }); shot = await blobToDataURL(b); stop(); video.hidden = true; pv.src = URL.createObjectURL(b); pv.hidden = false; confirmMode(); };
         rec.start(500); const t0 = Date.now(); rect.hidden = false; btn.textContent = L[S.lang].stopRec || '■';
-        timer = setInterval(() => { const s = Math.round((Date.now() - t0) / 1000); rect.querySelector('span').textContent = '0:' + pad(s); if (s >= 20) rec.stop(); }, 300);
+        timer = setInterval(() => { const s = Math.round((Date.now() - t0) / 1000); rect.querySelector('span').textContent = Math.floor(s / 60) + ':' + pad(s % 60) + (long ? ' / ' + VLONG_SEC / 60 + ':00' : ''); if (s >= maxS) rec.stop(); }, 300);
       };
     } catch (e) { fallback(); }
   });
@@ -400,11 +411,11 @@ function shiftOf(c, shifts) {
   return { kind: n ? 'night' : 'day', name: n ? 'ليلي' : 'نهاري', start: t5(n ? s.night_start : s.day_start), end: t5(n ? s.night_end : s.day_end), last_in: t5(n ? s.last_in_night : s.last_in_day), bf: n ? '' : t5(s.break_from), bt: n ? '' : t5(s.break_to) };
 }
 function shiftEnd(ds, sh) { const s = at(ds, sh.start); let e = at(ds, sh.end); if (e <= s) e = at(addDays(ds, 1), sh.end); return e; }
-// نافذة التسجيل: من قبل البداية بساعتين إلى آخر وقت للتسجيل
+// نافذة التسجيل: من قبل البداية بساعتين إلى نهاية الدوام — المتأخر يسجل عادي وتنحسب ساعاته من وقت دخوله
 function inWindow(sh, now = new Date()) {
   const lt = new Intl.DateTimeFormat('en-GB', { timeZone: TZ, hour: '2-digit', minute: '2-digit', hour12: false }).format(now);
   const mins = x => { const [h, m] = x.split(':').map(Number); return h * 60 + m; };
-  const n = mins(lt), op = (mins(sh.start) - 120 + 1440) % 1440, cl = mins(sh.last_in);
+  const n = mins(lt), op = (mins(sh.start) - 120 + 1440) % 1440, cl = mins(sh.end || sh.last_in);
   return op <= cl ? n >= op && n <= cl : n >= op || n <= cl;
 }
 const openAt = sh => { const [h, m] = sh.start.split(':').map(Number); const x = (h * 60 + m - 120 + 1440) % 1440; return pad(Math.floor(x / 60)) + ':' + pad(x % 60); };

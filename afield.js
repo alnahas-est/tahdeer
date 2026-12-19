@@ -40,8 +40,9 @@ function truckField(e) {
 function aField() {
   const D = D_(), sec = A.fsec || 'jobs';
   const secs = [['jobs', '🔧 طلبات البنشري', D.jobs.filter(j => ['open', 'taken', 'arrived'].includes(j.status)).length], ['custody', '📦 العهد'], ['fuel', '⛽ الديزل'], ['warns', '⚠ الإنذارات'], ['viols', '🚦 المخالفات', D.viols.filter(v => v.status === 'open').length], ['accs', '🚨 الحوادث', D.accs.filter(a => a.status === 'open').length]];
+  secs.push(['dmg', '🔨 أضرار المعدات'], ['tyres', '🛞 الكفرات']);
   if (isMgr() || canMoney()) secs.push(['debts', '💳 المديونيات']);
-  const body = { jobs: fJobs, custody: fCustody, fuel: fFuel, warns: fWarns, viols: fViols, accs: fAccs, debts: fDebts }[sec]();
+  const body = ({ jobs: fJobs, custody: fCustody, fuel: fFuel, warns: fWarns, viols: fViols, accs: fAccs, debts: fDebts, dmg: fDmg, tyres: fTyres }[sec] || fJobs)();
   return `<h2>الميدان</h2><div class="seg wide">${secs.map(([k, l, n]) => `<button data-a="fsec" data-v="${k}" class="${sec === k ? 'on' : ''}">${l}${n ? ` <b class="dot">${n}</b>` : ''}</button>`).join('')}</div>${body}`;
 }
 function jobCard(j) {
@@ -50,8 +51,9 @@ function jobCard(j) {
     <small>طلب: <button class="lnk" data-w="${j.code}">${esc(j.req_name || cName(j.code))}</button> · ${fDT(j.created_at)}${j.note ? ' · ' + esc(j.note) : ''}</small>
     ${j.tech_code ? `<small>البنشري: <button class="lnk" data-w="${j.tech_code}">${esc(j.tech_name || cName(j.tech_code))}</button>${j.taken_at ? ' · استلم ' + fT(j.taken_at) : ''}${j.arrive_at ? ' · وصل ' + fT(j.arrive_at) + ` (بعد ${minTxt(mins(j.created_at, j.arrive_at))})` : ''}${j.done_at ? ' · انتهى ' + fT(j.done_at) + ` · <b>مدة الشغل ${minTxt(mins(j.arrive_at, j.done_at))}</b>` : ''}</small>` : ''}
     ${j.work_note ? `<small>🛠 ${esc(j.work_note)}${j.meter != null ? ' · عداد ' + j.meter : ''}</small>` : ''}
-    <div class="ph2">${j.photo_path ? thumb(j.photo_path) : ''}${j.arrive_photo ? thumb(j.arrive_photo) : ''}${(j.media || []).map(m => thumb(m)).join('')}${j.done_photo ? thumb(j.done_photo) : ''}${j.voice_path ? `<audio controls preload="none" data-path="${esc(j.voice_path)}"></audio>` : ''}</div>
-    ${['open', 'taken'].includes(j.status) ? `<div class="acts"><select class="auto" id="jt${j.id}">${techs().map(t => `<option value="${t.code}" ${t.code === j.tech_code ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}</select><button class="ghost xs" data-a="jobAssign" data-id="${j.id}">تكليف</button><button class="ghost xs red" data-a="jobCancelA" data-id="${j.id}">إلغاء</button></div>` : ''}</div>`;
+    ${j.ext_name ? `<small>🏪 بنشري خارجي: <b>${esc(j.ext_name)}</b>${j.ext_cost != null ? ' · التكلفة ' + money(j.ext_cost) + ' ريال' : ''}</small>` : ''}
+    <div class="ph2">${(j.req_media || []).length ? j.req_media.map(m => thumb(m)).join('') : j.photo_path ? thumb(j.photo_path) : ''}${j.ext_photo ? thumb(j.ext_photo) : ''}${j.arrive_photo ? thumb(j.arrive_photo) : ''}${(j.media || []).map(m => thumb(m)).join('')}${j.done_photo ? thumb(j.done_photo) : ''}${j.voice_path ? `<audio controls preload="none" data-path="${esc(j.voice_path)}"></audio>` : ''}</div>
+    ${['open', 'taken'].includes(j.status) ? `<div class="acts"><select class="auto" id="jt${j.id}">${techs().map(t => `<option value="${t.code}" ${t.code === j.tech_code ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}</select><button class="ghost xs" data-a="jobAssign" data-id="${j.id}">تكليف</button><button class="ghost xs red" data-a="jobCancelA" data-id="${j.id}">إلغاء</button><button class="ghost xs" data-a="jobExt" data-id="${j.id}">🏪 بنشري خارجي</button></div>` : ''}</div>`;
 }
 function fJobs() {
   const D = D_(), active = D.jobs.filter(j => ['open', 'taken', 'arrived'].includes(j.status)), done = D.jobs.filter(j => !['open', 'taken', 'arrived'].includes(j.status));
@@ -362,7 +364,7 @@ aActField = async function (act, d, el, ev, run) {
 
 /* ---------- العهد المالية والمديونيات (عمال، مشرفين، إداريين) ----------
    كل حركة سطر: عهدة نقدية أو دين/سلفة أو عهدة أغراض (+ عليه) — أو سداد/ترجيع (− عليه). والإلغاء بسبب بدل الحذف */
-const DB_K = { cash: ['💵 عهدة نقدية', 1], debt: ['🧾 دين / سلفة', 1], item: ['📦 عهدة أغراض', 1], back: ['↩ سداد / ترجيع', -1] };
+const DB_K = { cash: ['💵 عهدة نقدية', 1], debt: ['🧾 دين / سلفة / سحب', 1], item: ['📦 عهدة أغراض', 1], back: ['↩ سداد / ترجيع', -1] };
 let DEBTS = null, DEBTS_ERR = '';
 function debtsLoad() {
   sb.from('debts').select('*').order('day', { ascending: false }).order('id', { ascending: false }).then(r => {
@@ -386,8 +388,11 @@ function fDebts() {
       <label>الشيء (لعهدة الأغراض)<input name="i" placeholder="جوال، عدة، مفتاح…"></label>
       <label>التاريخ<input name="d" type="date" value="${rDate()}"></label>
       <label>السبب / التفاصيل<input name="n" placeholder="مثال: عهدة لشراء ديزل، سلفة على الراتب"></label>
+      <label>طريقة السداد (للسداد فقط)<select name="m">${Object.entries(DB_METHOD).map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select></label>
+      <label>من راتب شهر (للخصم من الراتب)<input name="mo" type="month" value="${rYM()}"></label>
       <label class="chkl"><input type="checkbox" name="ph"> صورة أو إيصال (دليل)</label><button class="btn">حفظ</button></form></details>` : ''}
     <div class="kpis"><div><small>المجموع اللي عليهم</small><b class="${tot > 0 ? 'red' : ''}">${money(tot)}</b></div><div><small>الأشخاص</small><b>${list.length}</b></div></div>
     ${list.map(p => `<details class="card sm"><summary class="sp"><span><b>${esc(p.name)}</b> <small class="mut">${esc(p.role || '')}</small>${p.items.length ? `<br><small class="mut">📦 ${esc(p.items.join('، '))}</small>` : ''}</span><b class="${p.bal > 0.005 ? 'red' : p.bal < -0.005 ? 'green' : ''}">${p.bal > 0.005 ? 'عليه ' + money(p.bal) : p.bal < -0.005 ? 'له ' + money(-p.bal) : 'مسدد'}</b></summary>
-      ${isStaffW() ? `<div class="acts"><button class="ghost xs" data-a="debtQuick" data-v="${esc(p.name)}" data-r="${esc(p.role || '')}">↩ سجّل سداد منه</button></div>` : ''}${p.rows.map(row).join('')}</details>`).join('') || '<p class="mut">ما فيه عهد أو مديونيات مسجلة.</p>'}`;
+      ${isStaffW() ? `<div class="acts"><button class="ghost xs" data-a="debtQuick" data-v="${esc(p.name)}" data-r="${esc(p.role || '')}">↩ سجّل سداد منه</button></div>` : ''}${debtPersonExtra(p)}${debtStatement(p)}</details>`).join('') || '<p class="mut">ما فيه عهد أو مديونيات مسجلة.</p>'}
+    <p class="hint">مثال: عليه دين 2500، وكل شهر ينخصم من راتبه 300: حدد له «القسط الشهري» 300، وآخر كل شهر اضغط «خصم قسط». الرصيد ينزل لحاله (2200، 1900…). وإذا سحب فلوس جديدة سجّلها «دين / سلفة / سحب» وتنضاف على رصيده.</p>`;
 }
