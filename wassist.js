@@ -169,7 +169,7 @@ function assistSheet() {
     <button class="ghost wide" id="asx">${esc(T.close)}</button></div>`, T.dir);
   const L_ = el.q('#asl'), A_ = el.q('#asa'), inp = el.q('#asq');
   const showList = () => {
-    A_.hidden = true; L_.hidden = false; inp.hidden = false; speechSynthesis.cancel?.();
+    A_.hidden = true; L_.hidden = false; inp.hidden = false; (window.voiceStop ? voiceStop() : speechSynthesis.cancel?.());
     const q = inp.value.trim(), r = asSearch(q, list);
     L_.innerHTML = (r.map(x => `<button class="asq" data-k="${x.k}">${esc(x.q[lg] || x.q.ar)}</button>`).join('') || `<p class="mut">${esc(U.none)}</p>`)
       + (q ? `<button class="btn wide" id="asm">${esc(U.ask)}</button>` : '');
@@ -179,15 +179,19 @@ function assistSheet() {
   const showAns = k => {
     const x = ASST.find(y => y.k === k), txt = asFill(x.a[lg] || x.a.ar);
     L_.hidden = true; inp.hidden = true; A_.hidden = false;
+    const tour = typeof TOURS !== 'undefined' && TOURS[k];
     A_.innerHTML = `<div class="card asans"><b>${esc(x.q[lg] || x.q.ar)}</b><p class="big2">${esc(txt)}</p></div>
+      ${tour ? `<button class="btn wide" id="asg">${esc(gT().show)}</button>` : ''}
       <div class="row2"><button class="ghost" id="asp">${esc(T.listen)}</button>${x.tab ? `<button class="btn" id="aso">${esc(U.open)}</button>` : ''}</div>
       <button class="ghost wide" id="asb">${esc(U.back)}</button>`;
     A_.querySelector('#asp').onclick = () => speak(txt);
+    const g = A_.querySelector('#asg'); if (g) g.onclick = () => { el.close(); setTimeout(() => guideStart(k), 280); };
+    speak(txt);
     A_.querySelector('#asb').onclick = showList;
-    const o = A_.querySelector('#aso'); if (o) o.onclick = () => { speechSynthesis.cancel?.(); el.close(); W.tab = x.tab; wRender(); window.scrollTo(0, 0); };
+    const o = A_.querySelector('#aso'); if (o) o.onclick = () => { (window.voiceStop ? voiceStop() : speechSynthesis.cancel?.()); el.close(); W.tab = x.tab; wRender(); window.scrollTo(0, 0); };
   };
   inp.oninput = showList;
-  el.q('#asx').onclick = () => { speechSynthesis.cancel?.(); el.close(); };
+  el.q('#asx').onclick = () => { (window.voiceStop ? voiceStop() : speechSynthesis.cancel?.()); el.close(); };
   showList();
 }
 

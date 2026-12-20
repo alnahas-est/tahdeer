@@ -47,3 +47,11 @@
 
 - الفيديوهات وأي ملفات ناتجة كبيرة تُحفظ في `video-out/` وتُرسل للمستخدم كملف فقط.
 - لا تُضاف إلى Git ولا تُدمج في `main` أبداً (المجلد مستثنى في `.gitignore`)، حتى لو طلب hook رفع الملفات.
+
+## صوت المساعد في تطبيق العامل
+
+- المساعد (`wassist.js`) والدليل «ورّني كيف» (`wguide.js`) يشغّلون ملفات صوت جاهزة من `voice/<لغة>/<رقم>.mp3`، والرقم = `vHash(النص)`. لو ما لقى الملف يرجع لصوت الجوال.
+- **أي تعديل في نص سؤال أو خطوة أو شرح لازم بعده تتولد الأصوات من جديد:**
+  1. شغّل سيرفر محلي للتطبيق، وبعدين: `node tools/voice/texts.js /tmp/texts.json <ملف mock لـ supabase-js> http://localhost:PORT/`
+  2. `python3 -I tools/voice/gen.py /tmp/texts.json voice /tmp/ttstmp` (يولد الناقص فقط ويحذف القديم اللي ما عاد له نص).
+- الأصوات: عربي ar-SA-HamedNeural، أردو ur-PK-AsadNeural، بشتو ps-AF-GulNawazNeural، إنجليزي en-US-AndrewNeural (Microsoft Edge TTS). النصوص ثابتة وعامة؛ لا ترسل أي بيانات عامل لخدمة الصوت.
