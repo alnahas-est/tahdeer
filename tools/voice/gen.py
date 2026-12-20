@@ -10,9 +10,10 @@ async def one(sem, lg, h, text, out, tmp):
     async with sem:
         for a in range(4):
             try:
-                await edge_tts.Communicate(text, VOICE[lg], rate='-8%').save(tmp)
-                subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', tmp, '-ac', '1', '-ar', '24000', '-b:a', '32k', out], check=True)
-                os.remove(tmp); return
+                # الجودة الأصلية بدون ضغط إضافي (أوضح)، وأبطأ شوي عشان يكون مفهوم
+                await edge_tts.Communicate(text, VOICE[lg], rate='-10%').save(tmp)
+                if os.path.getsize(tmp) < 2000: raise RuntimeError('empty audio')
+                os.replace(tmp, out); return
             except Exception as e:
                 await asyncio.sleep(2 + a * 3); err = e
         print('FAILED', lg, h, err)

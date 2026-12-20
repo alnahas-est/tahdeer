@@ -14,7 +14,7 @@ function bindHelp(root) {
   root.querySelectorAll('[data-help]').forEach(b => b.onclick = () => {
     const T = t(), txt = T.help[b.dataset.help] || '';
     const el = sheet(`<h3>❔</h3><p class="big2">${esc(txt)}</p><div class="row2"><button class="ghost" id="hl">${esc(T.listen)}</button><button class="btn" id="hc">${esc(T.close)}</button></div>`, T.dir);
-    el.q('#hl').onclick = () => speak(txt); el.q('#hc').onclick = () => { speechSynthesis.cancel?.(); el.close(); };
+    el.q('#hl').onclick = () => speak(txt); el.q('#hc').onclick = () => { (window.voiceStop ? voiceStop() : speechSynthesis.cancel?.()); el.close(); };
   });
 }
 
@@ -125,7 +125,7 @@ function wTerms() {
     <label class="agree"><input type="checkbox" id="ta"> <b>${esc(T.termsAgree)}</b></label>
     <button class="btn big" id="tn" disabled>${esc(T.next)}</button><p class="err" hidden></p></section></div>`;
   bindLang(wTerms);
-  $('#tl').onclick = () => speak(T.terms.concat(S.me.sponsored === false && T.termsNS ? [T.termsNS] : []).map(fill).join('. '));
+  $('#tl').onclick = () => { const L_ = T.terms.concat(S.me.sponsored === false && T.termsNS ? [T.termsNS] : []); speak(typeof voiceNum === 'function' ? L_.map(x => voiceNum(x)) : L_.map(fill).join('. ')); };
   $('#ta').onchange = e => $('#tn').disabled = !e.target.checked;
   $('#tn').onclick = async () => {
     $('#tn').disabled = true;

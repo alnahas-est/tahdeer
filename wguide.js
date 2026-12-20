@@ -8,18 +8,30 @@
 /* ---------- الصوت ---------- */
 function vHash(s) { let h = 5381; s = String(s).trim(); for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0; return h.toString(16).padStart(8, '0'); }
 const VOICE_LANGS = ['ar', 'en', 'ur', 'ps'];
-const _speakTTS = speak;
 let VAUDIO = null, VTOKEN = 0;
 function voiceStop() { VTOKEN++; try { VAUDIO && VAUDIO.pause(); } catch (e) { } try { speechSynthesis.cancel(); } catch (e) { } }
-// يشغّل الملف الجاهز، ولو ما فيه ملف يرجع لصوت الجوال
+// يشغّل ملفات الصوت الطبيعي الجاهزة فقط (بدون صوت الجوال الآلي أبداً).
+// text: نص أو قائمة جمل تنقال ورا بعض. الجملة اللي ما لها ملف تنتخطى.
 speak = function (text, lg) {
   lg = lg || S.lang; voiceStop(); const tok = VTOKEN;
-  if (!VOICE_LANGS.includes(lg) || !text) return _speakTTS(text, lg);
+  const list = (Array.isArray(text) ? text : [text]).map(x => String(x || '').trim()).filter(Boolean);
+  if (!list.length) return;
+  if (!VOICE_LANGS.includes(lg)) lg = 'ar';
   if (!VAUDIO) VAUDIO = new Audio();
-  VAUDIO.onerror = () => { if (tok === VTOKEN) _speakTTS(text, lg); };
-  VAUDIO.src = `voice/${lg}/${vHash(text)}.mp3`;
-  const p = VAUDIO.play(); if (p && p.catch) p.catch(e => { if (tok === VTOKEN && e && e.name !== 'AbortError') _speakTTS(text, lg); });
+  let i = 0;
+  const next = () => {
+    if (tok !== VTOKEN || i >= list.length) return;
+    const x = list[i++];
+    VAUDIO.onended = next; VAUDIO.onerror = next;
+    VAUDIO.src = `voice/${lg}/${vHash(x)}.mp3`;
+    const p = VAUDIO.play();
+    if (p && p.catch) p.catch(e => { if (tok !== VTOKEN || !e) return; if (e.name === 'NotAllowedError') toast('🔊 ' + (t().listen || '')); });
+  };
+  next();
 };
+// أرقام الشروط تختلف من عامل لعامل، فالصوت يقول «المكتوب في الشاشة» بدل الرقم
+const VNUM = { ar: 'الرقم المكتوب في الشاشة', en: 'the number shown on the screen', ur: 'اسکرین پر لکھا نمبر', ps: 'په سکرین لیکلی شمېر' };
+const voiceNum = (x, lg) => x.replace(/\{(sal|day|hr|std|ot)\}/g, VNUM[lg || S.lang] || VNUM.ar);
 // iPhone: أول لمسة تفتح الصوت عشان الخطوات اللي بعدها تتكلم لحالها
 document.addEventListener('touchend', function unlock() { if (!VAUDIO) { VAUDIO = new Audio(); VAUDIO.muted = true; VAUDIO.play().catch(() => { }); VAUDIO.muted = false; } document.removeEventListener('touchend', unlock); }, { passive: true });
 
@@ -202,6 +214,7 @@ function voiceTexts() {
     Object.values(TOURS).forEach(st => st.forEach(s => set.add(gTxt(s.s))));
     set.add(GUIDE_UI[lg].done);
     Object.values(T.help || {}).forEach(h => typeof h === 'string' && set.add(h));
+    (T.terms || []).concat(T.termsNS ? [T.termsNS] : []).forEach(x => set.add(voiceNum(x, lg)));
     out[lg] = [...set].map(s => s.trim()).filter(Boolean);
   }
   S.lang = keep; return out;
