@@ -1,0 +1,26 @@
+# المهارات (Skills) المشتركة
+
+مهارات Claude المركّبة في المشروع. تشتغل تلقائياً في كل جلسة على هذا المستودع.
+لنسخها لمشروع ثاني: `tools/skills/copy-to.sh /path/to/other-repo`
+
+| المهارة | الفائدة | المصدر والرخصة |
+|---|---|---|
+| brainstorming, writing-plans, executing-plans, systematic-debugging, verification-before-completion, test-driven-development, receiving-code-review | فكرة ← خطة ← تنفيذ ← تحقق، وتصحيح الأخطاء بمنهجية | obra/superpowers (MIT) |
+| grill-me, improve-codebase-architecture | استجواب الخطة قبل البدء، وتحسين بنية الكود | mattpocock/skills (MIT) |
+| taste-copywriting | نصوص المواقع والواجهات بلغة بسيطة | Leonxlnx/taste-skill (MIT) |
+| hyperframes, hyperframes-cli | فيديو وموشن من HTML | heygen-com/hyperframes (Apache-2.0) |
+| frontend-design, canvas-design, theme-factory, algorithmic-art, webapp-testing | تصميم واجهات، بوسترات، ثيمات، فن بالكود، فحص المواقع بالمتصفح | anthropics/skills (الرخصة في LICENSE.txt داخل كل مهارة) |
+| humanizer | يخلي النص يبان مكتوب بيد إنسان (إنجليزي أساساً) | blader/humanizer (MIT) |
+| seo, seo-audit, seo-technical, seo-page, seo-schema, seo-content, seo-local, seo-geo, seo-sitemap, seo-images | فحص وتحسين SEO للمواقع | AgriciDaniel/claude-seo (MIT) |
+| impeccable | (مركبة من قبل) تدقيق التصميم | — |
+
+أدوات SEO البرمجية في `.claude/vendor/claude-seo/`. أول مرة في الجلسة: `.claude/vendor/claude-seo/scripts/claude-seo setup`
+(ينشئ `.venv` محلي مستثنى من git). المتصفح المدمج للصفحات المرسومة ما ينزل لأن cdn.playwright.dev محجوب؛ الفحوص الأساسية تشتغل.
+
+ما رُكّب من المقطع وليش:
+- Claude Mem: يحتاج خدمة خلفية وقاعدة بيانات دائمة؛ الجلسات السحابية مؤقتة، وعندنا ذاكرة أصلاً.
+- last30days: يحتاج مفاتيح مدفوعة (ScrapeCreators / X)، و Reddit و X محجوبة في الشبكة.
+- Game Studios: 78 مهارة لتطوير الألعاب؛ ما لها علاقة بشغلنا.
+- taste-skill الكبير: 122MB صور وخطاف يشتغل بعد كل رد، ويتداخل مع impeccable. أخذنا taste-copywriting فقط.
+- Word/Excel/PowerPoint/PDF و skill-creator من anthropics/skills متوفرة من قبل.
+- بقية مهارات Matt و SEO والإضافات (Shopify، DataForSEO…): تُضاف عند الحاجة.
