@@ -56,4 +56,5 @@
   2. `python3 -I tools/voice/gen.py /tmp/texts.json voice /tmp/ttstmp` (يولد الناقص فقط ويحذف القديم اللي ما عاد له نص).
 - الأصوات: عربي ar-SA-HamedNeural، أردو ur-PK-AsadNeural، بشتو ps-AF-GulNawazNeural، إنجليزي en-US-AndrewNeural (Microsoft Edge TTS). النصوص ثابتة وعامة؛ لا ترسل أي بيانات عامل لخدمة الصوت.
 - **العربي بصوت صاحب المؤسسة:** النصوص المرقمة في `tools/voice/ar-script.json` (رقم ← نص ← hash). لما يرسل تسجيلات باسم رقم الجملة (1.mp3، 2.m4a…) ركّبها بـ `python3 -I tools/voice/import_ar.py <مجلد> voice`. لو تغير نص عربي لازم تطلب منه تسجيل الجملة الجديدة (رقمها يتحدث في ar-script.json)، وإلى ذاك الوقت تنولد بالصوت الآلي. gen.py ما يكتب فوق ملف موجود، فتسجيلاته تبقى.
+- لو أرسل **صوتية وحدة** فيها كل الجمل (أو جزئين): `python3 -I tools/voice/split_ar.py 1 ملف.mp3 --out /tmp/arsplit` (للجزء الثاني رقم البداية 45، أو مرر الملفين مع بعض)، راجع المدد المطبوعة، وبعدين import_ar.py على المجلد.
 - اختيار المستخدم: أردو صوت 1 (Asad)، بشتو صوت 1 (GulNawaz).
