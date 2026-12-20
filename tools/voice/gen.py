@@ -11,7 +11,7 @@ async def one(sem, lg, h, text, out, tmp):
         for a in range(4):
             try:
                 # الجودة الأصلية بدون ضغط إضافي (أوضح)، وأبطأ شوي عشان يكون مفهوم
-                await edge_tts.Communicate(text, VOICE[lg], rate='-10%').save(tmp)
+                await edge_tts.Communicate(text, VOICE[lg], rate='-3%').save(tmp)
                 if os.path.getsize(tmp) < 2000: raise RuntimeError('empty audio')
                 os.replace(tmp, out); return
             except Exception as e:

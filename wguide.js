@@ -119,6 +119,28 @@ const TOURS = {
     { sel: '[data-act=jobDone]', s: { ar: 'بعد ما تخلص اضغط «{finish}» وصوّر الشغل.', en: 'When finished tap «{finish}» and photograph the work.', ur: 'کام ختم ہونے پر «{finish}» دبائیں اور کام کی تصویر لیں۔', ps: 'چې کار پای ته ورسېد «{finish}» کېکاږئ او د کار عکس واخلئ.' } }
   ]
 };
+// خطوات الأسئلة الإضافية
+const S1 = (ar, en, ur, ps) => ({ ar, en, ur, ps });
+Object.assign(TOURS, {
+  forgot: [
+    { tab: 'home', sel: '.warnc [data-act=out]', s: S1('اضغط «{checkOut}» اللي في كرت أمس.', 'Tap «{checkOut}» on yesterday\'s card.', 'کل والے کارڈ میں «{checkOut}» دبائیں۔', 'د پرون په کارت کې «{checkOut}» کېکاږئ.') },
+    { sel: '.ov.in #nv', s: GS.meter }, { sel: '.ov.in #cs', s: GS.selfie }],
+  short: [
+    { tab: 'home', sel: '[data-act=short]', s: S1('اضغط هذا الزر الأحمر.', 'Tap this red button.', 'یہ سرخ بٹن دبائیں۔', 'دا سره تڼۍ کېکاږئ.') },
+    { sel: '.ov.in .sheet:has(#xo)', s: S1('اكتب السبب أو سجّله بصوتك، بعدين اضغط «{send}».', 'Write the reason or record your voice, then tap «{send}».', 'وجہ لکھیں یا آواز ریکارڈ کریں، پھر «{send}» دبائیں۔', 'لامل ولیکئ یا غږ ثبت کړئ، بیا «{send}» کېکاږئ.') }],
+  report: [{ tab: 'home', sel: '[data-act=report]', s: S1('اضغط هنا وصوّر التقرير الطبي.', 'Tap here and photograph the medical report.', 'یہاں دبائیں اور میڈیکل رپورٹ کی تصویر لیں۔', 'دلته کېکاږئ او د طبي راپور عکس واخلئ.') }],
+  exst: [{ tab: 'month', sel: '.wbody .days', info: 1, s: S1('جنب كل يوم فيه عذر تشوف حالته: قيد المراجعة، احتُسب، أو لم يُحتسب.', 'Next to each day with an excuse you see its status: under review, accepted or not accepted.', 'ہر عذر والے دن کے ساتھ اس کی حالت لکھی ہے: زیر غور، منظور یا نامنظور۔', 'د هرې عذر لرونکې ورځې تر څنګ یې حالت لیکل شوی: د کتنې لاندې، ومنل شو یا ونه منل شو.') }],
+  endStop: [{ tab: 'home', sel: '[data-act=stopEnd]', s: S1('اضغط «{endStop}».', 'Tap «{endStop}».', '«{endStop}» دبائیں۔', '«{endStop}» کېکاږئ.') }],
+  techCancel: [{ tab: 'home', sel: '.wbody .jobc', info: 1, s: S1('هذا طلبك. من هنا تتصل بالبنشري أو تلغي الطلب.', 'This is your request. From here you can call the tyre-man or cancel.', 'یہ آپ کی درخواست ہے۔ یہاں سے پنکچر والے کو کال کریں یا منسوخ کریں۔', 'دا ستاسو غوښتنه ده. له دې ځایه پنچر والا ته زنګ ووهئ یا یې لغوه کړئ.') }],
+  rcpt: [{ tab: 'home', sel: '.rcptc[onclick^="wRcptSign"]', s: S1('اضغط على السند، وقّع بإصبعك وصوّر وجهك.', 'Tap the receipt, sign with your finger and take a selfie.', 'رسید پر دبائیں، انگلی سے دستخط کریں اور سیلفی لیں۔', 'پر رسید کېکاږئ، په ګوته لاسلیک وکړئ او خپل عکس واخلئ.') }],
+  ts: [{ tab: 'home', sel: '.rcptc[onclick^="wTsOpen"]', s: S1('اضغط هنا تفتح كشف دوامك.', 'Tap here to open your timesheet.', 'ٹائم شیٹ کھولنے کے لیے یہاں دبائیں۔', 'د حاضرۍ پاڼې د خلاصولو لپاره دلته کېکاږئ.') }],
+  oldmonth: [{ tab: 'month', sel: '#wym', info: 1, s: S1('من هنا تختار الشهر.', 'Choose the month here.', 'یہاں سے مہینہ چنیں۔', 'دلته میاشت وټاکئ.') }],
+  qerr: [{ tab: 'home', sel: '#qre', s: S1('اضغط هنا عشان يعيد الإرسال.', 'Tap here to send again.', 'دوبارہ بھیجنے کے لیے یہاں دبائیں۔', 'د بیا لېږلو لپاره دلته کېکاږئ.') }],
+  jmedia: [{ tab: 'jobs', sel: '.jobc:has([data-act=jobDone])', info: 1, s: S1('صوّر الشغل بزر الصورة أو الفيديو، وبعدين اضغط «{finish}».', 'Photograph the work with the photo or video button, then tap «{finish}».', 'تصویر یا ویڈیو بٹن سے کام کی تصویر لیں، پھر «{finish}» دبائیں۔', 'د عکس یا ویډیو تڼۍ سره د کار عکس واخلئ، بیا «{finish}» کېکاږئ.') }],
+  release: [{ tab: 'jobs', sel: '[data-act=jobRelease]', s: S1('اضغط هنا عشان يرجع الطلب لبنشري ثاني.', 'Tap here to give the job back for another tyre-man.', 'درخواست دوسرے پنکچر والے کو دینے کے لیے یہاں دبائیں۔', 'غوښتنه بل پنچر والا ته د ورکولو لپاره دلته کېکاږئ.') }],
+  self: [{ tab: 'jobs', sel: '[data-act=jobSelf]', s: S1('اضغط «{selfJob}».', 'Tap «{selfJob}».', '«{selfJob}» دبائیں۔', '«{selfJob}» کېکاږئ.') }]
+});
+TOURS.maint = TOURS.tech;
 TOURS.late = TOURS.in; TOURS.chk = TOURS.in;
 
 /* ---------- المحرك ---------- */

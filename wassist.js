@@ -140,6 +140,162 @@ const ASST = [
       ps: 'په «{tab_jobs}» کې پر غوښتنه واخلئ کېکاږئ، چې ورسېدئ ورسېدم کېکاږئ، او د کار له پای وروسته عکس واخلئ او بشپړ کېکاږئ.' } }
 ];
 
+/* ---------- أسئلة إضافية: كل شي يحتاجه العامل ---------- */
+ASST.push(
+  { k: 'closed', tab: 'home', kw: 'مقفول مغلق التسجيل ما يفتح closed locked بند تړل',
+    q: { ar: 'مكتوب «التسجيل مغلق»، ليش؟', en: 'It says «Registration closed». Why?', ur: '«حاضری بند ہے» لکھا ہے، کیوں؟', ps: 'لیکل شوي «ثبت بند دی»، ولې؟' },
+    a: { ar: 'التسجيل يفتح قبل بداية دوامك بساعتين ويبقى مفتوح لين نهاية الدوام. إذا انتهى دوامك ما تقدر تسجل حضور. وإذا عندك ظرف كلّم المشرف.',
+      en: 'Check-in opens two hours before your shift and stays open until the shift ends. After the shift ends you cannot check in. If you have a problem, call your supervisor.',
+      ur: 'حاضری شفٹ سے دو گھنٹے پہلے کھلتی ہے اور شفٹ ختم ہونے تک کھلی رہتی ہے۔ شفٹ ختم ہو جائے تو حاضری نہیں لگتی۔ مسئلہ ہو تو سپروائزر سے بات کریں۔',
+      ps: 'حاضري له شفټ دوه ساعته مخکې خلاصېږي او د شفټ تر پایه خلاصه وي. چې شفټ پای ته ورسېږي حاضري نه لګېږي. که ستونزه لرئ له سرپرست سره خبرې وکړئ.' } },
+  { k: 'forgot', tab: 'home', kw: 'نسيت انصراف امس مفتوح forgot yesterday بھول گیا کل هېر پرون',
+    q: { ar: 'نسيت أسجل انصراف أمس', en: 'I forgot to check out yesterday', ur: 'کل کام ختم درج کرنا بھول گیا', ps: 'پرون مې د کار پای ثبتول هېر کړل' },
+    a: { ar: 'في الرئيسية يطلع لك كرت فيه يوم أمس ووقت دخولك. اضغط «{checkOut}» اللي فيه وصوّر وجهك. وإذا الوقت غلط كلّم المشرف يعدله.',
+      en: 'On Home you will see a card with yesterday and your start time. Tap «{checkOut}» on it and take a selfie. If the time is wrong, ask your supervisor to fix it.',
+      ur: 'ہوم میں کل کی تاریخ اور آپ کے آنے کے وقت والا کارڈ نظر آئے گا۔ اس میں «{checkOut}» دبائیں اور سیلفی لیں۔ وقت غلط ہو تو سپروائزر سے ٹھیک کروائیں۔',
+      ps: 'په کور کې د پرون نېټې او ستاسو د راتګ وخت کارت ښکاري. په هغه کې «{checkOut}» کېکاږئ او خپل عکس واخلئ. که وخت غلط وي، سرپرست ته ووایاست چې سم یې کړي.' } },
+  { k: 'short', tab: 'home', kw: 'ساعات ناقصة نقص عذر طلعت بدري short hours excuse early کم گھنٹے کم ساعتونه',
+    q: { ar: 'ساعاتي اليوم ناقصة، وش أسوي؟', en: 'My hours today are short. What do I do?', ur: 'آج میرے گھنٹے کم ہیں، کیا کروں؟', ps: 'نن زما ساعتونه کم دي، څه وکړم؟' },
+    a: { ar: 'بعد الانصراف يطلع لك زر أحمر «{shortH}». اضغطه واكتب السبب أو سجّله بصوتك. الإدارة تقرر تحتسب اليوم كامل أو حسب ساعاتك.',
+      en: 'After checking out a red button appears. Tap it and write the reason or record your voice. Management decides whether the day counts in full or by your hours.',
+      ur: 'کام ختم کرنے کے بعد سرخ بٹن آئے گا۔ اسے دبائیں اور وجہ لکھیں یا آواز ریکارڈ کریں۔ انتظامیہ فیصلہ کرے گی کہ پورا دن گنا جائے یا گھنٹوں کے حساب سے۔',
+      ps: 'د کار له پای وروسته سره تڼۍ راځي. هغه کېکاږئ او لامل ولیکئ یا غږ ثبت کړئ. اداره پرېکړه کوي چې ټوله ورځ حسابېږي که د ساعتونو په اندازه.' } },
+  { k: 'report', tab: 'home', kw: 'تقرير طبي مستشفى ارفق مرض report medical hospital رپورٹ ہسپتال راپور روغتون',
+    q: { ar: 'كيف أرفق التقرير الطبي؟', en: 'How do I attach the medical report?', ur: 'میڈیکل رپورٹ کیسے لگاؤں؟', ps: 'طبي راپور څنګه ورزیات کړم؟' },
+    a: { ar: 'إذا سجلت مرض بدون تقرير، يطلع لك في الرئيسية كرت «{attachRep}». اضغطه وصوّر التقرير.',
+      en: 'If you reported sick without a report, a card appears on Home. Tap «{attachRep}» and photograph the report.',
+      ur: 'اگر بیماری بغیر رپورٹ کے درج کی تو ہوم میں کارڈ آئے گا۔ «{attachRep}» دبائیں اور رپورٹ کی تصویر لیں۔',
+      ps: 'که مو ناروغي بې راپوره ثبت کړې وي، په کور کې کارت راځي. «{attachRep}» کېکاږئ او د راپور عکس واخلئ.' } },
+  { k: 'exst', tab: 'month', kw: 'عذري قبلوه احتسب رفض حالة excuse accepted rejected status عذر منظور قبول',
+    q: { ar: 'عذري قبلوه ولا لا؟', en: 'Was my excuse accepted?', ur: 'کیا میرا عذر منظور ہوا؟', ps: 'زما عذر ومنل شو که نه؟' },
+    a: { ar: 'افتح «{tab_month}». جنب اليوم تشوف: «{exP}» يعني ما انرد عليه، «{exA}» يعني انقبل، «{exR}» يعني ما انقبل.',
+      en: 'Open «{tab_month}». Next to the day you see: «{exP}» means not decided yet, «{exA}» accepted, «{exR}» not accepted.',
+      ur: '«{tab_month}» کھولیں۔ دن کے ساتھ لکھا ہوگا: «{exP}» یعنی ابھی فیصلہ نہیں ہوا، «{exA}» منظور، «{exR}» منظور نہیں۔',
+      ps: '«{tab_month}» خلاص کړئ. د ورځې تر څنګ ګورئ: «{exP}» یعنې لا پرېکړه نه ده شوې، «{exA}» ومنل شو، «{exR}» ونه منل شو.' } },
+  { k: 'endStop', tab: 'home', kw: 'رجعت للعمل خلص العطل كمل back to work resume واپس کام بیا کار',
+    q: { ar: 'رجعت للشغل بعد التوقف', en: 'I am back to work after a stop', ur: 'رکنے کے بعد کام پر واپس آ گیا', ps: 'له درېدو وروسته کار ته راستون شوم' },
+    a: { ar: 'في الرئيسية اضغط الزر الأخضر «{endStop}». وقت التوقف ينحسب لحاله.',
+      en: 'On Home tap the green «{endStop}» button. The stop time is calculated automatically.',
+      ur: 'ہوم میں سبز بٹن «{endStop}» دبائیں۔ رکنے کا وقت خود حساب ہو جاتا ہے۔',
+      ps: 'په کور کې شنه تڼۍ «{endStop}» کېکاږئ. د درېدو وخت پخپله حسابېږي.' } },
+  { k: 'notruck', tab: 'home', kw: 'ما عندي معدة قلاب معطل خربان no truck broken گاڑی نہیں موټر نشته',
+    q: { ar: 'مكتوب ما عندي معدة أو معدتي معطلة', en: 'It says I have no truck, or my truck is broken', ur: 'لکھا ہے میری گاڑی نہیں یا خراب ہے', ps: 'لیکل شوي موټر نلرم یا موټر خراب دی' },
+    a: { ar: 'هذا يعني المشرف ما حدد لك معدة اليوم، أو معدتك مسجلة معطلة. كلّم المشرف يعطيك معدة ثانية، وبعدها سجّل حضورك عادي.',
+      en: 'It means your supervisor has not assigned you a truck today, or your truck is marked broken. Ask your supervisor for another truck, then check in as usual.',
+      ur: 'اس کا مطلب ہے سپروائزر نے آج آپ کو گاڑی نہیں دی، یا آپ کی گاڑی خراب درج ہے۔ سپروائزر سے دوسری گاڑی لیں، پھر عام طرح حاضری لگائیں۔',
+      ps: 'دا په دې مانا چې سرپرست نن تاسو ته موټر نه دی ټاکلی، یا ستاسو موټر خراب ثبت دی. له سرپرست بل موټر وغواړئ، بیا عادي حاضري ولګوئ.' } },
+  { k: 'maint', tab: 'home', kw: 'تغيير زيت صيانة فلتر تشحيم موعد oil change service maintenance تیل سروس تېل',
+    q: { ar: 'طلع لي تنبيه صيانة (زيت، فلتر…)', en: 'I got a maintenance alert (oil, filter…)', ur: 'سروس کا الرٹ آیا (تیل، فلٹر…)', ps: 'د ساتنې خبرتیا راغله (تېل، فلټر…)' },
+    a: { ar: 'يعني موعد صيانة معدتك فات. اضغط «{reqTech}» واختر نوع الصيانة، والبنشري يجيك.',
+      en: 'It means your truck is due for service. Tap «{reqTech}» and choose the service type; the tyre-man will come.',
+      ur: 'یعنی آپ کی گاڑی کی سروس کا وقت گزر گیا۔ «{reqTech}» دبائیں اور سروس کی قسم چنیں، پنکچر والا آ جائے گا۔',
+      ps: 'یعنې ستاسو د موټر د ساتنې وخت تېر شوی. «{reqTech}» کېکاږئ او د ساتنې ډول وټاکئ، پنچر والا به راشي.' } },
+  { k: 'techCancel', tab: 'home', kw: 'الغاء طلب البنشري اتصل وين البنشري cancel call where tyre-man منسوخ کال لغوه زنګ',
+    q: { ar: 'أبي ألغي طلب البنشري أو أتصل فيه', en: 'Cancel or call the tyre-man', ur: 'پنکچر والے کی درخواست منسوخ کرنی ہے یا کال کرنی ہے', ps: 'د پنچر والا غوښتنه لغوه کول یا زنګ وهل' },
+    a: { ar: 'طلبك يطلع فوق في الرئيسية. لما البنشري يستلمه يطلع اسمه وزر «{call}» تتصل فيه. وإذا ما تحتاجه اضغط «{cancelReq}».',
+      en: 'Your request shows at the top of Home. When the tyre-man accepts it, his name and a «{call}» button appear. If you no longer need it, tap «{cancelReq}».',
+      ur: 'آپ کی درخواست ہوم میں اوپر نظر آتی ہے۔ جب پنکچر والا قبول کرے تو اس کا نام اور «{call}» بٹن آئے گا۔ ضرورت نہ ہو تو «{cancelReq}» دبائیں۔',
+      ps: 'ستاسو غوښتنه د کور په سر کې ښکاري. چې پنچر والا یې ومني، نوم یې او د «{call}» تڼۍ راځي. که اړتیا نه لرئ «{cancelReq}» کېکاږئ.' } },
+  { k: 'rcpt', tab: 'home', kw: 'سند استلام راتب توقيع مخالصة receipt sign salary رسید دستخط تنخواہ رسید لاسلیک',
+    q: { ar: 'كيف أوقّع سند استلام الراتب؟', en: 'How do I sign the salary receipt?', ur: 'تنخواہ کی رسید پر دستخط کیسے کروں؟', ps: 'د معاش رسید څنګه لاسلیک کړم؟' },
+    a: { ar: 'لما الإدارة تصرف راتبك يطلع لك كرت السند في الرئيسية. اضغطه، اقرأ المبلغ، وقّع بإصبعك وصوّر وجهك.',
+      en: 'When management pays your salary, a receipt card appears on Home. Tap it, check the amount, sign with your finger and take a selfie.',
+      ur: 'جب انتظامیہ تنخواہ دے تو ہوم میں رسید کا کارڈ آئے گا۔ اسے دبائیں، رقم دیکھیں، انگلی سے دستخط کریں اور سیلفی لیں۔',
+      ps: 'کله چې اداره معاش ورکړي، په کور کې د رسید کارت راځي. هغه کېکاږئ، اندازه وګورئ، په ګوته لاسلیک وکړئ او خپل عکس واخلئ.' } },
+  { k: 'ts', tab: 'home', kw: 'كشف الدوام تايم شيت طباعة timesheet print ٹائم شیٹ حاضري پاڼه',
+    q: { ar: 'وين كشف دوامي (تايم شيت)؟', en: 'Where is my timesheet?', ur: 'میری ٹائم شیٹ کہاں ہے؟', ps: 'زما د حاضرۍ پاڼه چېرته ده؟' },
+    a: { ar: 'من يوم 25 لين يوم 10 يطلع لك في الرئيسية كرت «كشف الدوام». اضغطه تشوف أيام الشهر كاملة.',
+      en: 'From the 25th to the 10th a timesheet card appears on Home. Tap it to see the whole month.',
+      ur: 'مہینے کی 25 سے 10 تاریخ تک ہوم میں ٹائم شیٹ کا کارڈ آتا ہے۔ اسے دبا کر پورا مہینہ دیکھیں۔',
+      ps: 'د میاشتې له 25 تر 10 پورې په کور کې د حاضرۍ پاڼې کارت راځي. هغه کېکاږئ او ټوله میاشت وګورئ.' } },
+  { k: 'oldmonth', tab: 'month', kw: 'الشهر الماضي شهر قديم previous month old پچھلا مہینہ تېره میاشت',
+    q: { ar: 'أبي أشوف دوام الشهر الماضي', en: 'I want to see last month', ur: 'پچھلے مہینے کی حاضری دیکھنی ہے', ps: 'د تېرې میاشتې حاضري ګورم' },
+    a: { ar: 'في «{tab_month}» فوق فيه خانة الشهر. اختر الشهر اللي تبيه.',
+      en: 'In «{tab_month}» there is a month box at the top. Choose the month you want.',
+      ur: '«{tab_month}» میں اوپر مہینے کا خانہ ہے۔ جو مہینہ چاہیے چنیں۔',
+      ps: 'په «{tab_month}» کې په سر کې د میاشتې ځای دی. هغه میاشت وټاکئ چې غواړئ یې.' } },
+  { k: 'custody', tab: 'docs', kw: 'عهدة جوال عدة مفتاح custody tools items سامان امانت سامان',
+    q: { ar: 'وين أشوف العهدة اللي عندي؟', en: 'Where do I see items in my custody?', ur: 'میرے پاس کون سا سامان ہے، کہاں دیکھوں؟', ps: 'زما سره سپارل شوي شیان چېرته وګورم؟' },
+    a: { ar: 'في تبويب «{tab_docs}» تحت تشوف العهدة اللي مسلمة لك (جوال، عدة…) وتاريخ استلامها. لا ترجعها إلا للمشرف عشان تنسجل.',
+      en: 'In the «{tab_docs}» tab, at the bottom, you see the items given to you (phone, tools…) and when. Return them only to your supervisor so it is recorded.',
+      ur: '«{tab_docs}» ٹیب میں نیچے آپ کو دیا گیا سامان (فون، اوزار…) اور تاریخ نظر آتی ہے۔ واپسی صرف سپروائزر کو کریں تاکہ درج ہو۔',
+      ps: 'په «{tab_docs}» برخه کې لاندې هغه شیان (ټیلیفون، اوزار…) او نېټه ګورئ چې تاسو ته درکړل شوي. یوازې سرپرست ته یې ورکړئ چې ثبت شي.' } },
+  { k: 'qerr', tab: 'home', kw: 'ما انرسل خطأ احمر اعادة الارسال error not sent retry نہیں گیا غلطی ونه لېږل',
+    q: { ar: 'طلع لي شريط أحمر: ما انرسل', en: 'A red bar says something was not sent', ur: 'سرخ پٹی آئی: نہیں بھیجا گیا', ps: 'سره پټۍ راغله: ونه لېږل شو' },
+    a: { ar: 'اتأكد إن النت شغال واضغط زر إعادة الإرسال اللي في الشريط. إذا بقي نفس الشي صوّر الشاشة وأرسلها للمشرف. لا تسجل خروج.',
+      en: 'Make sure the internet is on and tap the retry button in the bar. If it stays, send a screenshot to your supervisor. Do not log out.',
+      ur: 'انٹرنیٹ چیک کریں اور پٹی میں دوبارہ بھیجنے والا بٹن دبائیں۔ پھر بھی رہے تو اسکرین کی تصویر سپروائزر کو بھیجیں۔ لاگ آؤٹ نہ کریں۔',
+      ps: 'ډاډ ترلاسه کړئ چې انټرنېټ روښانه دی او په پټۍ کې د بیا لېږلو تڼۍ کېکاږئ. که پاتې شو، د سکرین عکس سرپرست ته ولېږئ. مه وځئ.' } },
+  { k: 'gps', tab: 'home', kw: 'موقع جي بي اس بعيد الموقع location gps far لوکیشن دور ځای لرې',
+    q: { ar: 'يقول ما قدر يحدد موقعي أو إني بعيد', en: 'It says it cannot find my location, or I am far away', ur: 'کہتا ہے لوکیشن نہیں ملی یا میں دور ہوں', ps: 'وایي ځای مې نه شو موندل یا زه لرې یم' },
+    a: { ar: 'شغّل الموقع (GPS) في الجوال واسمح للتطبيق يستخدمه. إذا كنت بعيد عن المشروع يتسجل عادي بس توصل ملاحظة للإدارة، فسجل وأنت في الموقع.',
+      en: 'Turn on location (GPS) and allow the app to use it. If you are far from the site it still records, but management gets a note, so check in at the site.',
+      ur: 'فون میں لوکیشن (GPS) آن کریں اور ایپ کو اجازت دیں۔ پروجیکٹ سے دور ہوں تو حاضری لگ جاتی ہے مگر انتظامیہ کو اطلاع جاتی ہے، اس لیے جگہ پر پہنچ کر لگائیں۔',
+      ps: 'په ټیلیفون کې ځای (GPS) روښانه کړئ او ایپ ته اجازه ورکړئ. که له پروژې لرې یاست حاضري لګېږي خو اداري ته خبر ځي، نو په ځای کې حاضري ولګوئ.' } },
+  { k: 'install', tab: null, kw: 'تثبيت التطبيق الشاشة الرئيسية ايقونة install home screen icon انسٹال آئیکن نصب',
+    q: { ar: 'كيف أحط التطبيق في شاشة الجوال؟', en: 'How do I put the app on my home screen?', ur: 'ایپ فون کی اسکرین پر کیسے لگاؤں؟', ps: 'ایپ د ټیلیفون پر سکرین څنګه کېږدم؟' },
+    a: { ar: 'في أندرويد: افتح القائمة (النقاط الثلاث) واختر «إضافة إلى الشاشة الرئيسية». في آيفون: زر المشاركة ثم «Add to Home Screen».',
+      en: 'On Android: open the menu (three dots) and choose «Add to Home screen». On iPhone: the Share button, then «Add to Home Screen».',
+      ur: 'اینڈرائیڈ میں: مینو (تین نقطے) کھولیں اور «Add to Home screen» چنیں۔ آئی فون میں: شیئر بٹن پھر «Add to Home Screen»۔',
+      ps: 'په اندروید کې: مینو (درې ټکي) خلاص کړئ او «Add to Home screen» وټاکئ. په آیفون کې: د شریکولو تڼۍ بیا «Add to Home Screen».' } },
+  { k: 'jmedia', tab: 'jobs', tech: true, kw: 'صور الشغل فيديو انجاز تم photos video done finish تصویر ختم عکس',
+    q: { ar: 'كيف أصوّر الشغل وأقفل الطلب؟', en: 'How do I photograph the work and close the job?', ur: 'کام کی تصویر لے کر درخواست کیسے بند کروں؟', ps: 'د کار عکس واخلم او غوښتنه څنګه وتړم؟' },
+    a: { ar: 'بعد «وصلت» يطلع لك زر صورة وزر فيديو. صوّر الشغل قبل وبعد، بعدين اضغط «{finish}».',
+      en: 'After «Arrived» you get photo and video buttons. Photograph the work before and after, then tap «{finish}».',
+      ur: '«پہنچ گیا» کے بعد تصویر اور ویڈیو کے بٹن آتے ہیں۔ کام سے پہلے اور بعد کی تصویر لیں، پھر «{finish}» دبائیں۔',
+      ps: 'له «ورسېدم» وروسته د عکس او ویډیو تڼۍ راځي. د کار مخکې او وروسته عکس واخلئ، بیا «{finish}» کېکاږئ.' } },
+  { k: 'release', tab: 'jobs', tech: true, kw: 'اترك الطلب ما اقدر ارجع release leave job چھوڑ پرېږدم',
+    q: { ar: 'استلمت طلب وما أقدر أروح له', en: 'I took a job but cannot go', ur: 'درخواست لی مگر نہیں جا سکتا', ps: 'غوښتنه مې واخیسته خو تللی نه شم' },
+    a: { ar: 'اضغط «{release}» في الطلب، يرجع مفتوح لبنشري ثاني.',
+      en: 'Tap «{release}» on the job; it becomes open again for another tyre-man.',
+      ur: 'درخواست میں «{release}» دبائیں، یہ دوسرے پنکچر والے کے لیے کھل جائے گی۔',
+      ps: 'په غوښتنه کې «{release}» کېکاږئ، بیا به بل پنچر والا ته خلاصه شي.' } },
+  { k: 'self', tab: 'jobs', tech: true, kw: 'شغل بدون طلب سجل شغل بنفسي self job without request خود کام پخپله کار',
+    q: { ar: 'سويت شغل بدون ما أحد يطلبني', en: 'I did a job nobody requested', ur: 'بغیر درخواست کے کام کیا', ps: 'بې له غوښتنې مې کار وکړ' },
+    a: { ar: 'في «{tab_jobs}» تحت اضغط «{selfJob}»، اختر المعدة ونوع الشغل وصوّره.',
+      en: 'In «{tab_jobs}» at the bottom tap «{selfJob}», choose the truck and the job type and photograph it.',
+      ur: '«{tab_jobs}» میں نیچے «{selfJob}» دبائیں، گاڑی اور کام کی قسم چنیں اور تصویر لیں۔',
+      ps: 'په «{tab_jobs}» کې لاندې «{selfJob}» کېکاږئ، موټر او د کار ډول وټاکئ او عکس یې واخلئ.' } },
+  { k: 'keep', tab: 'jobs', tech: true, kw: 'ما توصلني الطلبات تنبيه صوت notifications alerts not coming اطلاع خبرتیا',
+    q: { ar: 'الطلبات الجديدة ما توصلني', en: 'New jobs do not reach me', ur: 'نئی درخواستیں نہیں آتیں', ps: 'نوې غوښتنې نه راځي' },
+    a: { ar: 'خل التطبيق مفتوح وقت الدوام والنت شغال، والجوال يصفّر لك أول ما يجي طلب جديد. وارفع صوت الجوال.',
+      en: 'Keep the app open during work with internet on; the phone beeps when a new job comes. Turn the volume up.',
+      ur: 'کام کے دوران ایپ کھلی رکھیں اور انٹرنیٹ آن رکھیں، نئی درخواست آتے ہی فون آواز دے گا۔ فون کی آواز اونچی رکھیں۔',
+      ps: 'د کار پر مهال ایپ خلاص او انټرنېټ روښانه وساتئ، چې نوې غوښتنه راشي ټیلیفون غږ کوي. د ټیلیفون غږ پورته کړئ.' } }
+);
+// تصحيح: الرسائل نص فقط
+(x => { if (x) x.a = { ar: 'في تبويب «{tab_inbox}» اكتب رسالتك واضغط «{send}». ردود الإدارة توصلك في نفس المكان.', en: 'In the «{tab_inbox}» tab write your message and tap «{send}». Replies come in the same place.', ur: '«{tab_inbox}» ٹیب میں پیغام لکھیں اور «{send}» دبائیں۔ جواب وہیں آئے گا۔', ps: 'په «{tab_inbox}» برخه کې خپل پیغام ولیکئ او «{send}» کېکاږئ. ځوابونه همالته راځي.' }; })(ASST.find(x => x.k === 'msg'));
+
+/* ---------- الأقسام ---------- */
+const AS_CATS = [
+  ['day', '🕐', { ar: 'الدوام والحضور', en: 'Attendance', ur: 'حاضری', ps: 'حاضري' }, ['in', 'late', 'closed', 'out', 'forgot', 'short', 'ot', 'abs', 'report', 'exst', 'leave']],
+  ['truck', '🚛', { ar: 'المعدة والأعطال', en: 'Truck & breakdowns', ur: 'گاڑی اور خرابی', ps: 'موټر او خرابي' }, ['chk', 'stop', 'endStop', 'tech', 'techCancel', 'maint', 'notruck', 'fuel', 'acc']],
+  ['money', '💰', { ar: 'الراتب والسلفة', en: 'Salary & advance', ur: 'تنخواہ اور ایڈوانس', ps: 'معاش او پور' }, ['pay', 'oldmonth', 'adv', 'rcpt', 'ts']],
+  ['msgs', '✉️', { ar: 'الرسائل والإنذارات', en: 'Messages & warnings', ur: 'پیغامات اور وارننگ', ps: 'پیغامونه او خبرتیاوې' }, ['msg', 'warn']],
+  ['docs', '📄', { ar: 'الوثائق والعهدة', en: 'Documents & custody', ur: 'کاغذات اور سامان', ps: 'کاغذونه او شیان' }, ['docs', 'custody']],
+  ['app', '📱', { ar: 'الجوال والتطبيق', en: 'Phone & app', ur: 'فون اور ایپ', ps: 'ټیلیفون او ایپ' }, ['net', 'qerr', 'gps', 'phone', 'lang', 'install']],
+  ['techc', '🔧', { ar: 'للبنشري', en: 'For the tyre-man', ur: 'پنکچر والے کے لیے', ps: 'د پنچر والا لپاره' }, ['jobs', 'jmedia', 'tyre', 'release', 'self', 'keep'], true]
+];
+// اقتراحات حسب وضع العامل الحين (من اللي ظاهر في شاشته)
+function asSuggest() {
+  const has = s => !!document.querySelector('.wk ' + s), out = [];
+  const add = (c, k) => c && !out.includes(k) && out.push(k);
+  add(has('#qre'), 'qerr');
+  add(has('.warnc [data-act=out]'), 'forgot');
+  add(has('[data-act=report]'), 'report');
+  add(has('[data-act=short]'), 'short');
+  add(has('.rcptc[onclick^="wRcptSign"]'), 'rcpt');
+  add((W.warns || []).some(w => !w.ack_at), 'warn');
+  add(has('.bar.bad [data-tab-go=docs]'), 'docs');
+  add(has('[data-act=in]'), 'in');
+  add(has('[data-act=stopEnd]'), 'endStop');
+  add(has('.row2 [data-act=out]'), 'out');
+  add(has('[data-act=stop]'), 'stop');
+  add(S.me?.is_tech, 'jobs');
+  add(true, 'tech');
+  return out.slice(0, 4);
+}
+
 const asT = () => ASST_UI[S.lang] || ASST_UI.ar;
 // يبدّل {key} باسم الزر في التطبيق، بدون الإيموجي اللي في أوله
 function asFill(s) {
@@ -168,13 +324,29 @@ function assistSheet() {
     <div id="asl" class="asl"></div><div id="asa" hidden></div>
     <button class="ghost wide" id="asx">${esc(T.close)}</button></div>`, T.dir);
   const L_ = el.q('#asl'), A_ = el.q('#asa'), inp = el.q('#asq');
+  const UI2 = { ar: ['💡 يمكن تحتاج الحين', 'اختر الموضوع'], en: ['💡 You may need now', 'Choose a topic'], ur: ['💡 شاید ابھی ضرورت ہو', 'موضوع چنیں'], ps: ['💡 ښايي اوس اړتیا ولرئ', 'موضوع وټاکئ'] }[lg] || ['💡', ''];
+  const qBtn = x => `<button class="asq" data-k="${x.k}">${typeof TOURS !== 'undefined' && TOURS[x.k] ? '👆 ' : ''}${esc(x.q[lg] || x.q.ar)}</button>`;
+  const cats = AS_CATS.filter(c => !c[4] || S.me?.is_tech);
+  let cat = null;
+  const bindQ = () => L_.querySelectorAll('[data-k]').forEach(b => b.onclick = () => showAns(b.dataset.k));
   const showList = () => {
     A_.hidden = true; L_.hidden = false; inp.hidden = false; (window.voiceStop ? voiceStop() : speechSynthesis.cancel?.());
-    const q = inp.value.trim(), r = asSearch(q, list);
-    L_.innerHTML = (r.map(x => `<button class="asq" data-k="${x.k}">${esc(x.q[lg] || x.q.ar)}</button>`).join('') || `<p class="mut">${esc(U.none)}</p>`)
-      + (q ? `<button class="btn wide" id="asm">${esc(U.ask)}</button>` : '');
-    L_.querySelectorAll('[data-k]').forEach(b => b.onclick = () => showAns(b.dataset.k));
-    const m = el.q('#asm'); if (m) m.onclick = () => { enqueue({ t: 'msg', text: '❓ ' + q }); W.msgs?.unshift({ body: '❓ ' + q, created_at: new Date().toISOString(), from_staff: false }); toast(U.asked); el.close(); wRender(); };
+    const q = inp.value.trim();
+    if (q) {
+      const r = asSearch(q, list);
+      L_.innerHTML = (r.map(qBtn).join('') || `<p class="mut">${esc(U.none)}</p>`) + `<button class="btn wide" id="asm">${esc(U.ask)}</button>`;
+      el.q('#asm').onclick = () => { enqueue({ t: 'msg', text: '❓ ' + q }); W.msgs?.unshift({ body: '❓ ' + q, created_at: new Date().toISOString(), from_staff: false }); toast(U.asked); el.close(); wRender(); };
+    } else if (cat) {
+      const c = cats.find(x => x[0] === cat);
+      L_.innerHTML = `<h4 class="ascat">${c[1]} ${esc(c[2][lg] || c[2].ar)}</h4>` + c[3].map(k => list.find(x => x.k === k)).filter(Boolean).map(qBtn).join('') + `<button class="ghost wide" id="ascb">${esc(U.back)}</button>`;
+      el.q('#ascb').onclick = () => { cat = null; showList(); };
+    } else {
+      const sug = asSuggest().map(k => list.find(x => x.k === k)).filter(Boolean);
+      L_.innerHTML = (sug.length ? `<h4 class="ascat">${esc(UI2[0])}</h4>${sug.map(qBtn).join('')}` : '')
+        + `<h4 class="ascat">${esc(UI2[1])}</h4><div class="ascats">${cats.map(c => `<button class="ascard" data-c="${c[0]}"><span>${c[1]}</span><b>${esc(c[2][lg] || c[2].ar)}</b></button>`).join('')}</div>`;
+      L_.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { cat = b.dataset.c; showList(); L_.scrollTop = 0; });
+    }
+    bindQ();
   };
   const showAns = k => {
     const x = ASST.find(y => y.k === k), txt = asFill(x.a[lg] || x.a.ar);
@@ -199,8 +371,9 @@ function assistSheet() {
 (function () {
   const st = document.createElement('style');
   st.textContent = `.asfab{position:fixed;left:14px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:40;display:flex;align-items:center;gap:6px;border:0;border-radius:999px;padding:10px 16px;font:inherit;font-weight:700;font-size:15px;background:#1b1f2e;color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer}
-.asl{display:flex;flex-direction:column;gap:8px;margin:12px 0;max-height:52vh;overflow:auto}.asq{font:inherit;font-size:16px;text-align:start;padding:12px 14px;border:1px solid #e3e6ee;border-radius:14px;background:#fff;color:inherit;cursor:pointer;min-height:48px}
-.asans{margin:10px 0}.asans p{margin:8px 0 0;line-height:1.9}`;
+.asl{display:flex;flex-direction:column;gap:8px;margin:12px 0;max-height:58vh;overflow:auto}.asq{font:inherit;font-size:16px;text-align:start;padding:12px 14px;border:1px solid #e3e6ee;border-radius:14px;background:#fff;color:inherit;cursor:pointer;min-height:48px}
+.asans{margin:10px 0}.asans p{margin:8px 0 0;line-height:1.9}
+.ascat{margin:6px 0 0;font-size:15px;color:#6b7280}.ascats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ascard{font:inherit;display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px 8px;border:1px solid #e3e6ee;border-radius:16px;background:#fff;color:inherit;cursor:pointer;min-height:96px}.ascard span{font-size:30px}.ascard b{font-size:15px;text-align:center}`;
   document.head.appendChild(st);
   const _wRender = wRender;
   wRender = function () {

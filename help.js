@@ -83,7 +83,7 @@ const HELP_KEYS = Object.keys(HELP).sort((a, b) => b.length - a.length);
 function helpFind(txt) { const t = helpNorm(txt); return HELP_KEYS.find(k => t === k || t.startsWith(k + ' ') || t.startsWith(k + ' —') || t.startsWith(k)) || null; }
 // يحط «؟» جنب كل عنوان له شرح
 function helpScan(root) {
-  if (!root) return;
+  if (!root || (typeof S !== 'undefined' && S.kind === 'worker')) return;  // شروح الإدارة فقط، مو في تطبيق العامل
   const sel = 'h2, h3, h4, .ach .brand b', list = [...root.querySelectorAll(sel)];
   if (root.matches?.(sel)) list.push(root);
   list.forEach(h => {
