@@ -55,3 +55,5 @@
   1. شغّل سيرفر محلي للتطبيق، وبعدين: `node tools/voice/texts.js /tmp/texts.json <ملف mock لـ supabase-js> http://localhost:PORT/`
   2. `python3 -I tools/voice/gen.py /tmp/texts.json voice /tmp/ttstmp` (يولد الناقص فقط ويحذف القديم اللي ما عاد له نص).
 - الأصوات: عربي ar-SA-HamedNeural، أردو ur-PK-AsadNeural، بشتو ps-AF-GulNawazNeural، إنجليزي en-US-AndrewNeural (Microsoft Edge TTS). النصوص ثابتة وعامة؛ لا ترسل أي بيانات عامل لخدمة الصوت.
+- **العربي بصوت صاحب المؤسسة:** النصوص المرقمة في `tools/voice/ar-script.json` (رقم ← نص ← hash). لما يرسل تسجيلات باسم رقم الجملة (1.mp3، 2.m4a…) ركّبها بـ `python3 -I tools/voice/import_ar.py <مجلد> voice`. لو تغير نص عربي لازم تطلب منه تسجيل الجملة الجديدة (رقمها يتحدث في ar-script.json)، وإلى ذاك الوقت تنولد بالصوت الآلي. gen.py ما يكتب فوق ملف موجود، فتسجيلاته تبقى.
+- اختيار المستخدم: أردو صوت 1 (Asad)، بشتو صوت 1 (GulNawaz).
