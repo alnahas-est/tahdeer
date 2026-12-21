@@ -22,6 +22,10 @@ for f in sorted(os.listdir(src)):
           'highpass=f=80,loudnorm=I=-16:TP=-1.5:LRA=11')
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', os.path.join(src, f), '-af', af, '-ac', '1', '-ar', '44100', '-b:a', '64k', out], check=True)
     done.append(x['n'])
-missing = sorted(set(by_n) - set(done))
+rec_p = os.path.join(os.path.dirname(__file__), 'ar-recorded.json')
+rec = set(json.load(open(rec_p))) if os.path.exists(rec_p) else set()
+rec |= {by_n[n]['h'] for n in done}
+json.dump(sorted(rec), open(rec_p, 'w'), indent=0)
+missing = sorted(n for n, x in by_n.items() if x['h'] not in rec)
 print(f'ركّبت {len(done)} تسجيل.', 'ملفات ما عرفت رقمها:', skipped or 'لا شي')
 print('جمل باقي ما لها تسجيل (تبقى بالصوت المولّد):', missing or 'لا شي')

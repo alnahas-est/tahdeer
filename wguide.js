@@ -194,7 +194,8 @@ function guideStart(k) {
     G.i = i; G.el = null; G.t0 = Date.now(); G.gone = 0;
     if (gStaff()) {
       // يفتح الصفحة المطلوبة (ومعها القسم الفرعي في set)، إلا إذا كان فاتح ملف عامل والخطوة تسمح
-      const need = st.tab && !(st.keepView && A.view) && (A.tab !== st.tab || A.view || A.slip || Object.entries(st.set || {}).some(([x, v]) => A[x] !== v));
+      const kv = st.keepView === 'slip' ? A.slip : st.keepView ? A.view : null;
+      const need = st.tab && !kv && (A.tab !== st.tab || A.view || A.slip || Object.entries(st.set || {}).some(([x, v]) => A[x] !== v));
       if (need) { A.tab = st.tab; A.view = null; A.slip = null; Object.assign(A, st.set || {}); aRender(); window.scrollTo(0, 0); }
     } else if (st.tab && W.tab !== st.tab) { W.tab = st.tab; wRender(); }
     bub.querySelector('.gn').textContent = steps.length > 1 ? '●'.repeat(i + 1) + '○'.repeat(steps.length - i - 1) : '';
