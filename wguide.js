@@ -13,7 +13,7 @@ function voiceStop() { VTOKEN++; try { VAUDIO && VAUDIO.pause(); } catch (e) { }
 // يشغّل ملفات الصوت الطبيعي الجاهزة فقط (بدون صوت الجوال الآلي أبداً).
 // text: نص أو قائمة جمل تنقال ورا بعض. الجملة اللي ما لها ملف تنتخطى.
 speak = function (text, lg) {
-  lg = lg || S.lang; voiceStop(); const tok = VTOKEN;
+  lg = lg || (S.kind === 'staff' ? 'ar' : S.lang); voiceStop(); const tok = VTOKEN;
   const list = (Array.isArray(text) ? text : [text]).map(x => String(x || '').trim()).filter(Boolean);
   if (!list.length) return;
   if (!VOICE_LANGS.includes(lg)) lg = 'ar';
@@ -144,8 +144,12 @@ TOURS.maint = TOURS.tech;
 TOURS.late = TOURS.in; TOURS.chk = TOURS.in;
 
 /* ---------- المحرك ---------- */
-const gT = () => GUIDE_UI[S.lang] || GUIDE_UI.ar;
-const gTxt = s => asFill(s[S.lang] || s.ar);
+// الإدارة (المدير التنفيذي والمشرف) عربي فقط، وجولاتها في ATOURS (aassist.js)
+const gStaff = () => S.kind === 'staff';
+const gLg = () => gStaff() ? 'ar' : S.lang;
+const gT = () => GUIDE_UI[gLg()] || GUIDE_UI.ar;
+const gTxt = s => gStaff() ? s.ar : asFill(s[S.lang] || s.ar);
+const gTours = () => gStaff() ? (typeof ATOURS !== 'undefined' ? ATOURS : {}) : TOURS;
 let GUIDE = null;
 (function () {
   const st = document.createElement('style');
@@ -175,18 +179,24 @@ function guideEnd(msg) {
   GUIDE = null;
 }
 function guideStart(k) {
-  const steps = TOURS[k]; if (!steps) return;
+  const steps = gTours()[k]; if (!steps) return;
   guideEnd();
   const U = gT(), ring = document.createElement('div'), hand = document.createElement('div'), bub = document.createElement('div');
-  ring.className = 'gring'; hand.className = 'ghand'; hand.textContent = '👆'; bub.className = 'gbub'; bub.dir = t().dir;
+  ring.className = 'gring'; hand.className = 'ghand'; hand.textContent = '👆'; bub.className = 'gbub'; bub.dir = gStaff() ? 'rtl' : t().dir;
   bub.innerHTML = `<div class="gn"></div><div class="gtx"></div><div class="row2"><button class="ghost" id="gl">🔊</button><button class="ghost" id="gx">${esc(U.end)}</button></div>`;
   document.body.append(ring, hand, bub);
   const G = GUIDE = { k, steps, i: -1, el: null, ring, hand, bub, t0: Date.now(), gone: 0 };
   bub.querySelector('#gl').onclick = () => G.i >= 0 && speak(gTxt(steps[G.i].s));
   bub.querySelector('#gx').onclick = () => guideEnd();
   const go = i => {
-    G.i = i; G.el = null; G.t0 = Date.now(); G.gone = 0; const st = steps[i];
-    if (st.tab && W.tab !== st.tab) { W.tab = st.tab; wRender(); }
+    const st = steps[i];
+    if (st.done && st.done() && i < steps.length - 1) return go(i + 1);   // الخطوة متسوية من قبل
+    G.i = i; G.el = null; G.t0 = Date.now(); G.gone = 0;
+    if (gStaff()) {
+      // يفتح الصفحة المطلوبة (ومعها القسم الفرعي في set)، إلا إذا كان فاتح ملف عامل والخطوة تسمح
+      const need = st.tab && !(st.keepView && A.view) && (A.tab !== st.tab || A.view || A.slip || Object.entries(st.set || {}).some(([x, v]) => A[x] !== v));
+      if (need) { A.tab = st.tab; A.view = null; A.slip = null; Object.assign(A, st.set || {}); aRender(); window.scrollTo(0, 0); }
+    } else if (st.tab && W.tab !== st.tab) { W.tab = st.tab; wRender(); }
     bub.querySelector('.gn').textContent = steps.length > 1 ? '●'.repeat(i + 1) + '○'.repeat(steps.length - i - 1) : '';
     bub.querySelector('.gtx').textContent = gTxt(st.s);
     const r2 = bub.querySelector('.row2'); r2.querySelector('#gk')?.remove();
@@ -207,13 +217,15 @@ function guideStart(k) {
   };
   G.iv = setInterval(() => {
     if (GUIDE !== G) return;
+    const sd = steps[G.i].done;   // خطوة زرها يبقى ظاهر بعد الضغط: تخلص لما يتحقق شرطها
+    if (sd && sd()) { if (G.i < steps.length - 1) go(G.i + 1); else guideEnd(U.done); return; }
     const cur = gVisible(steps[G.i].sel);
     if (cur) {
       if (cur !== G.el) { G.el = cur; G.seen = true; cur.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
       G.gone = 0; return;
     }
     for (let j = G.i + 1; j < steps.length; j++) if (gVisible(steps[j].sel)) { go(j); return; }
-    if (!G.seen) { if (Date.now() - G.t0 > 2500 && G.i === 0) { const a = ASST.find(x => x.k === k); guideEnd(); return missSheet(a); } return; }
+    if (!G.seen) { if (Date.now() - G.t0 > 2500 && G.i === 0) { const a = (gStaff() ? AASST : ASST).find(x => x.k === k); guideEnd(); return missSheet(a); } return; }
     // آخر خطوة: لما يختفي عنصرها من الصفحة نهائياً يكون خلص
     if (G.i === steps.length - 1 && G.el && !document.contains(G.el)) { if (!G.gone) G.gone = Date.now(); else if (Date.now() - G.gone > 900) return guideEnd(U.done); }
     if (Date.now() - G.t0 > 180000) guideEnd();
@@ -222,7 +234,7 @@ function guideStart(k) {
 }
 function missSheet(a) {
   if (!a) return;
-  const U = gT(), T = t(), txt = asFill(a.a[S.lang] || a.a.ar), el = sheet(`<p class="mut">${esc(U.miss)}</p><div class="card asans"><b>${esc(a.q[S.lang] || a.q.ar)}</b><p class="big2">${esc(txt)}</p></div><div class="row2"><button class="ghost" id="ml">${esc(T.listen)}</button><button class="btn" id="mc">${esc(T.close)}</button></div>`, T.dir);
+  const U = gT(), T = gStaff() ? L.ar : t(), txt = gStaff() ? a.a.ar : asFill(a.a[S.lang] || a.a.ar), el = sheet(`<p class="mut">${esc(U.miss)}</p><div class="card asans"><b>${esc(a.q[S.lang] || a.q.ar)}</b><p class="big2">${esc(txt)}</p></div><div class="row2"><button class="ghost" id="ml">${esc(T.listen)}</button><button class="btn" id="mc">${esc(T.close)}</button></div>`, T.dir);
   el.q('#ml').onclick = () => speak(txt); el.q('#mc').onclick = () => { voiceStop(); el.close(); };
   speak(txt);
 }
@@ -236,6 +248,7 @@ function voiceTexts() {
     Object.values(TOURS).forEach(st => st.forEach(s => set.add(gTxt(s.s))));
     set.add(GUIDE_UI[lg].done);
     Object.values(T.help || {}).forEach(h => typeof h === 'string' && set.add(h));
+    if (lg === 'ar' && typeof AASST !== 'undefined') { AASST.forEach(x => set.add(x.a.ar)); Object.values(ATOURS).forEach(st => st.forEach(s => set.add(s.s.ar))); }
     (T.terms || []).concat(T.termsNS ? [T.termsNS] : []).forEach(x => set.add(voiceNum(x, lg)));
     out[lg] = [...set].map(s => s.trim()).filter(Boolean);
   }
