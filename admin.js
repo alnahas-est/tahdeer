@@ -920,11 +920,16 @@ function editDay(code, ds) {
     <label>الحالة<select name="st">${[['present', 'حضور'], ['manual', 'حضور يدوي'], ['absent', 'غياب'], ['leave', 'إجازة مدفوعة']].map(([k, l]) => `<option value="${k}" ${(a.status || 'manual') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
     <label>المعدة<select name="eq"><option value="">—</option>${D.equipment.map(e => `<option ${(a.equipment_id || c.equipment_id) === e.id ? 'selected' : ''}>${esc(e.id)}</option>`).join('')}</select></label>
     <label>وقت البداية<input name="in" type="time" value="${tm(a.in_at)}"></label><label>وقت النهاية<input name="out" type="time" value="${tm(a.out_at)}"></label>
+    <label>أو اكتب عدد الساعات (يحسب وقت النهاية لحاله)<input name="hrs" type="number" step="0.25" min="0.25" max="24" dir="ltr" placeholder="مثلاً 10" value="${a.in_at && a.out_at ? Math.round((new Date(a.out_at) - new Date(a.in_at)) / 9e5) / 4 : ''}"></label>
     <label>عداد البداية<input name="mi" type="number" step="0.1" value="${a.meter_in ?? ''}" dir="ltr"></label><label>عداد النهاية<input name="mo" type="number" step="0.1" value="${a.meter_out ?? ''}" dir="ltr"></label>
     <label>أوفر تايم<select name="ot"><option value="">لم يسجل</option><option value="1" ${a.ot_claim ? 'selected' : ''}>سجل أوفر تايم</option></select></label>
     <label>ملاحظة الإدارة<input name="note" value="${esc(a.note || '')}"></label></form>
     <div class="row2"><button class="ghost" id="dx">إلغاء</button><button class="btn" id="ds">حفظ</button></div>${a.id && isMgr() ? '<button class="ghost xs red" id="dd">حذف السجل</button>' : ''}`, 'rtl');
   s.q('#dx').onclick = s.close;
+  { const f = s.q('#df').elements, mm = v => { const [h, m] = v.split(':'); return +h * 60 + +m; }, hm = n => { n = ((Math.round(n) % 1440) + 1440) % 1440; return String(Math.floor(n / 60)).padStart(2, '0') + ':' + String(n % 60).padStart(2, '0'); };
+    f.hrs.oninput = () => { const h = +f.hrs.value; if (!(h > 0)) return; if (!f.in.value) f.in.value = (shiftOf(c, D.shifts)?.start || '07:00').slice(0, 5); f.out.value = hm(mm(f.in.value) + h * 60); };
+    const back = () => { if (f.in.value && f.out.value) { let d = mm(f.out.value) - mm(f.in.value); if (d <= 0) d += 1440; f.hrs.value = Math.round(d / 15) / 4; } };
+    f.in.onchange = () => f.hrs.value && +f.hrs.value > 0 && f.out.value ? f.hrs.oninput() : back(); f.out.onchange = back; }
   s.q('#ds').onclick = async () => {
     const f = s.q('#df').elements, o = { status: f.st.value, note: f.note.value || null, equipment_id: f.eq.value || null, meter_in: f.mi.value === '' ? null : +f.mi.value, meter_out: f.mo.value === '' ? null : +f.mo.value, ot_claim: f.ot.value === '1' };
     o.in_at = f.in.value ? at(ds, f.in.value).toISOString() : null;
