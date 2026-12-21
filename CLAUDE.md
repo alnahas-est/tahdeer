@@ -36,6 +36,10 @@
 | تقني / تشويش / تحديث | `storycut/glitch/` |
 | فتح/إغلاق، بداية أو نهاية الفيديو | `gate-squeaks/` (`close_thump` للإغلاق، `swing_open_or_close` للفتح) |
 | مشاهد العمل والموقع والورشة، خلفية شغل | `reciprocating-saw/` (`battery_insert` لبداية، `sawing_into_*` كخلفية بصوت منخفض) |
+| حيوان أو حشرة أو طبيعة في المشهد (طيور، ماء، ريح، كهف…) | `sfxmint/animal/`، `sfxmint/ambience-nature/`، `sfxmint/water/` |
+| نحل (طنين، مرور، خلية) | `synth/bee-*` |
+| انتقال سحري / ظهور شعار / تأثير خيالي | `sfxmint/magic-scifi/`، `sfxmint/transition/logo-reveal-01.mp3` |
+| موسيقى خلفية | `synth/music-*` (مولّدة، مؤقتة) أو SFXMint بمفتاح مجاني |
 
 لا تستخدم `storycut/laugh/` و `storycut/meme/` و `storycut/record-scratch/` في فيديوهات المؤسسة الرسمية إلا إذا طلب المستخدم أسلوب مزح.
 
