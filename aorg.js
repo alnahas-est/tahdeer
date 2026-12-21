@@ -24,7 +24,7 @@ async function payLoad(force) {
   } catch (e) { P.err = /relation|does not exist|schema cache/i.test(errMsg(e)) ? 'شغّل تحديث قاعدة البيانات الثاني عشر (fix12) أولاً — ' + errMsg(e) : friendly(e); }
   P.busy = false;
 }
-const payReady = () => { if (P.ym !== A.ym) { P.ym = A.ym; P.busy = true; payLoad(true).then(() => (A.tab === 'pay' || A.tab === 'org') && aRender(true)); } return !P.busy; };
+const payReady = () => { if (P.ym !== A.ym) { P.ym = A.ym; P.busy = true; payLoad(true).then(() => (A.tab === 'pay' || A.tab === 'org' || A.tab === 'slips') && aRender(true)); } return !P.busy; };
 
 /* ---------- صفوف الجدول ---------- */
 function workerPayRow(c) {

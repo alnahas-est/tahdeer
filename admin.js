@@ -444,7 +444,7 @@ function dayTable(c, p, showMoney) {
       <td>${d.a?.in_at ? fT(d.a.in_at) + '–' + (d.a.out_at ? fT(d.a.out_at) : '…') : d.lv ? 'إجازة' : ''}${d.late ? ` <small class="red">تأخر ${d.late}د</small>` : ''}</td><td>${esc(d.a?.equipment_id || '')}</td>
       <td>${d.h ? hNum(d.h) : ''}</td><td>${d.ot ? hNum(d.ot) + (d.otOk === false ? ' ⏳' : '') : d.otUnclaimed ? `<small class="mut">${hNum(d.otUnclaimed)} غير مسجل</small>` : ''}</td>
       ${showMoney ? `<td>${d.kind === 'na' || d.kind === 'pre' || d.kind === 'today' ? '' : money(d.amt + d.otAmt)}</td>` : ''}
-      <td>${d.e ? excTag(d.e) : ''}</td><td>${role() !== 'accountant' ? `<button class="ghost xs" data-a="editDay" data-c="${c.code}" data-d="${d.ds}">تعديل</button>` : ''}</td></tr>`).join('')}</table></div>`;
+      <td>${d.e ? excTag(d.e) + (d.e.decision === 'reject' && !d.e.forgiven_at && isOwnerR() ? ` <button class="ghost xs green" data-a="forgive" data-id="${d.e.id}">🤝 مسامحة</button>` : '') : ''}</td><td>${role() !== 'accountant' ? `<button class="ghost xs" data-a="editDay" data-c="${c.code}" data-d="${d.ds}">تعديل</button>` : ''}</td></tr>`).join('')}</table></div>`;
 }
 
 /* ---------- الأعذار ---------- */
@@ -505,6 +505,17 @@ function slipProj(c, p) {
   return `<section class="card"><h3>🏗 ${segs.length > 1 ? 'المشاريع خلال الشهر (انتقل بينها)' : 'المشروع'}</h3>${segs.map((g, k) => `${k ? `<p class="sm" style="margin:6px 0"><b>↪ انتقل من «${esc(pName(segs[k - 1].pj) || '—')}» إلى «${esc(pName(g.pj) || '—')}» بتاريخ ${dm(g.from)}</b></p>` : ''}
     <div class="li"><span><b>${esc(pName(g.pj) || 'بدون مشروع')}</b><br><small class="mut">من ${dm(g.from)} إلى ${dm(g.to)} · ${g.work} يوم عمل · ${Math.round(hNum(g.ms))} ساعة</small></span><b>${money(r2(g.amt))}</b></div>`).join('')}</section>`;
 }
+// سند استلام الراتب داخل التمشيط (للعامل خارج الكفالة)
+function slipRcptCard(c, appr) {
+  if (c.sponsored !== false || typeof rcOf !== 'function') return '';
+  const h = '<section class="card"><h3>📝 سند استلام الراتب</h3>';
+  if (c.stop_date) return h + `<p class="mut sm">العامل ترك العمل بتاريخ ${esc(c.stop_date)}. راتبه الأخير ومستحقاته تنرسل في <b>المخالصة</b> من ملفه: «إنهاء العمل والمخالصة».</p></section>`;
+  if (!payReady()) return h + '<p class="mut">جاري التحميل…</p></section>';
+  const x = rcOf(c.code);
+  if (x) return h + `<div class="li"><span>${x.status === 'signed' ? '<span class="tag green">✅ وقّع العامل على الاستلام</span>' : '<span class="tag amber">⏳ انرسل السند، بانتظار توقيعه</span>'} <small class="mut">${money(x.amount)} ريال</small></span><button class="ghost xs" onclick="rcptShow(${x.id})">عرض السند</button></div></section>`;
+  if (!appr) return h + '<p class="mut sm">اعتمد التمشيط أول، وبعدها يطلع لك زر إرسال سند الاستلام للعامل.</p></section>';
+  return h + (canPayW() ? `<button class="btn green wide" onclick="rcptIssue('${c.code}')">📝 إرسال سند استلام راتب ${A.ym} للعامل</button><p class="hint">يوصله في تطبيقه، يوقّع بإصبعه مع صورة سيلفي، والسند ينحفظ بكليشة المؤسسة.</p>` : '<p class="mut sm">لم يُرسل السند بعد.</p>') + '</section>';
+}
 function aSlip(code) {
   const D = D_(), c = cOf(code), p = payOf(c), s = D.slips.find(x => x.code === code) || {}, items = D.items.filter(i => i.code === code), appr = s.status === 'approved';
   const otMan = r2(items.filter(i => i.sub === 'ot').reduce((n, i) => n + +i.amount, 0));
@@ -535,6 +546,7 @@ function aSlip(code) {
         <button class="btn" name="go" value="save">حفظ</button><button class="btn green" name="go" value="approve">حفظ واعتماد التمشيط</button></form>`}
       <div class="row2"><button class="btn" data-a="slipDoc" data-c="${code}">📄 التمشيط بالكليشة (PDF · وورد · صورة)</button><button class="ghost" data-a="slipPrint" data-c="${code}">🖨 ورقة الحساب</button></div>
       <button class="ghost wide" style="margin-top:8px" data-a="slipForm" data-c="${code}">📄 تمشيط فاضي للطباعة (نموذج المؤسسة — نفس اللي يوصل العامل)</button></section>
+    ${slipRcptCard(c, appr)}
     <section class="card">${dayTable(c, p, true)}</section>`;
 }
 
@@ -943,19 +955,18 @@ function editDay(code, ds) {
   s.q('#dd') && (s.q('#dd').onclick = async () => { if (!confirm('حذف سجل هذا اليوم؟')) return; const r = await sb.from('attendance').delete().eq('id', a.id); if (r.error) return toast(friendly(r.error), true); s.close(); await aLoad(); aRender(true); });
 }
 
-function printSlip(code) {
+async function printSlip(code) {
   const D = D_(), c = cOf(code), p = payOf(c), s = D.slips.find(x => x.code === code) || {}, items = D.items.filter(i => i.code === code);
-  const w = window.open('', '_blank');
-  w.document.write(`<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>تمشيط ${esc(c.name)} ${A.ym}</title><style>body{font-family:Tahoma,sans-serif;padding:20px;max-width:900px;margin:auto;font-size:13px}table{width:100%;border-collapse:collapse;margin-top:10px}td,th{border:1px solid #999;padding:4px 6px;text-align:right}th{background:#eee}.t{font-size:16px;font-weight:bold;background:#f0fdf4}h2{margin:0}</style></head><body>
-  <h2>${esc(st().company)} — تمشيط شهر ${A.ym}</h2><p>العامل: <b>${esc(c.name)}</b> ${esc(c.name_en || '')} · الرمز ${c.code} · الهوية ${esc(c.iqama_no || '—')} · ${esc(c.nationality || '')} · ${esc(c.profession || '')} · المعدة ${esc(c.equipment_id || '—')} · بداية العمل ${c.start_date || '—'}</p>
+  const title = `ورقة حساب ${c.name || code} — ${A.ym}`;
+  docShow({ title, name: title, cat: 'timesheets', ym: A.ym, html: await docWrap(title, `<div class="ps">
+  <h2>ورقة حساب التمشيط — شهر ${A.ym}</h2><p>العامل: <b>${esc(c.name)}</b> ${esc(c.name_en || '')} · الرمز ${c.code} · الهوية ${esc(c.iqama_no || '—')} · ${esc(c.nationality || '')} · ${esc(c.profession || '')} · المعدة ${esc(c.equipment_id || '—')} · بداية العمل ${c.start_date || '—'}</p>
   <table><tr><th>البند</th><th>القيمة</th></tr><tr><td>أيام العمل / ناقصة / غياب / إجازة</td><td>${p.present} / ${p.short} / ${p.abs} / ${p.lvDays}</td></tr><tr><td>مجموع الساعات</td><td>${hT(p.ms)}</td></tr><tr><td>التقييم</td><td>${esc(s.rating || p.grade)} (${p.pct}%)</td></tr>
   <tr><td>الأساسي</td><td>${money(p.base)}</td></tr><tr><td>الأوفر تايم (${p.otH} ساعة)</td><td>+${money(p.otAmt)}</td></tr>${p.settle ? `<tr><td>تسوية الشهر الثابت</td><td>${money(p.settle)}</td></tr>` : ''}
-  ${items.map(i => `<tr><td>${{ bonus: 'مكافأة', deduction: 'خصم', advance: 'سلفة' }[i.kind]}: ${esc(i.reason)}</td><td>${i.kind === 'bonus' ? '+' : '−'}${money(i.amount)}</td></tr>`).join('')}
+  ${items.map(i => `<tr><td>${itemLabel(i)}: ${esc(i.reason)}</td><td>${i.kind === 'bonus' ? '+' : '−'}${money(i.amount)}</td></tr>`).join('')}
   ${D.advs.filter(a => a.code === code && a.month === A.ym && a.status === 'approved').map(a => `<tr><td>سلفة</td><td>−${money(a.amount)}</td></tr>`).join('')}
   <tr><td>حساب النظام</td><td>${money(p.system)}</td></tr><tr class="t"><td>المبلغ النهائي ${s.final_amount != null ? '(يدوي: ' + esc(s.final_reason || '') + ')' : ''}</td><td>${money(p.final)} ريال</td></tr><tr><td>الحالة</td><td>${s.status === 'approved' ? 'معتمد ' + (s.approved_at ? rDate(s.approved_at) : '') : 'غير معتمد'}</td></tr></table>
   <table><tr><th>التاريخ</th><th>اليوم</th><th>الدوام</th><th>المعدة</th><th>الساعات</th><th>أوفر تايم</th><th>المستحق</th><th>العذر</th></tr>${p.days.filter(x => x.kind !== 'na' && x.kind !== 'pre').map(x => `<tr><td>${x.icon} ${x.ds}</td><td>${new Date(x.ds + 'T12:00:00Z').toLocaleDateString('ar-SA-u-ca-gregory', { weekday: 'long' })}</td><td>${x.a?.in_at ? fT(x.a.in_at) + ' – ' + (x.a.out_at ? fT(x.a.out_at) : '') : x.lv ? 'إجازة' : ''}</td><td>${esc(x.a?.equipment_id || '')}</td><td>${x.h ? hNum(x.h) : ''}</td><td>${x.ot ? hNum(x.ot) : ''}</td><td>${x.kind === 'today' ? '' : money(x.amt + x.otAmt)}</td><td>${esc(x.e?.text || '')}${x.e ? ' (' + (x.e.forgiven_at ? 'رُفض ثم سومح: ' : '') + ({ pending: 'قيد المراجعة', hours: 'حسب ساعاته', full: 'يوم كامل', p75: '75%', half: 'نصف يوم', custom: money(x.e.amount), reject: 'مرفوض' }[x.e.decision]) + (x.e.forgive_note ? ' — ' + esc(x.e.forgive_note) : '') + ')' : ''}</td></tr>`).join('')}</table>
-  <p style="margin-top:36px">توقيع العامل: ____________ &nbsp;&nbsp; المحاسب: ____________ &nbsp;&nbsp; الإدارة: ____________</p><script>print()<\/script></body></html>`);
-  w.document.close();
+  <table style="margin-top:30px;border:0"><tr><td style="border:0;text-align:center">توقيع العامل<br><br>__________</td><td style="border:0;text-align:center">المحاسب<br><br>__________</td><td style="border:0;text-align:center">الإدارة<br><br>__________</td></tr></table></div>`, { css: 'body{font-size:12px}.ps table{width:100%;border-collapse:collapse;margin-top:8px}.ps td,.ps th{border:1px solid #999;padding:3px 5px;text-align:right}.ps th{background:#eef1f6}.ps .t{font-size:15px;font-weight:bold;background:#f0fdf4}.ps h2{margin:4px 0;font-size:17px;text-align:center}' }) });
 }
 
 /* ---------- استرجاع تسجيلات ما وصلت: صورة السيلفي وصلت للتخزين لكن سجل الحضور ما انحفظ ---------- */
