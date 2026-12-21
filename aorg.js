@@ -311,7 +311,7 @@ function rcptLines(c) {
   const D = D_(), p = payOf(c), r = workerPayRow(c), out = [];
   out.push({ l: `الراتب عن أيام العمل (${p.present} يوم عمل${p.lvDays ? ` · ${p.lvDays} إجازة` : ''})`, v: r2(p.base + p.settle) });
   if (p.otAmt) out.push({ l: `أوفر تايم (${p.otH} ساعة × ${p.otr})`, v: p.otAmt });
-  D.items.filter(i => i.code === c.code && i.month === A.ym).forEach(i => out.push({ l: `${{ bonus: 'إضافة / مكافأة', deduction: 'خصم', advance: 'سلفة' }[i.kind]}: ${i.reason}`, v: i.kind === 'bonus' ? +i.amount : -i.amount }));
+  D.items.filter(i => i.code === c.code && i.month === A.ym).forEach(i => out.push({ l: i.sub ? i.reason : `${{ bonus: 'إضافة / مكافأة', deduction: 'خصم', advance: 'سلفة' }[i.kind]}: ${i.reason}`, v: i.kind === 'bonus' ? +i.amount : -i.amount }));
   D.advs.filter(a => a.code === c.code && a.month === A.ym && a.status === 'approved').forEach(a => out.push({ l: 'سلفة مستلمة', v: -a.amount }));
   if (r.food) out.push({ l: 'إعاشة', v: r.food });
   const sum = r2(out.reduce((n, x) => n + x.v, 0));
@@ -326,8 +326,10 @@ async function rcptIssue(code) {
   await sb.from('messages').insert({ code, body: `📝 سند استلام راتب شهر ${A.ym} بمبلغ ${money(x.amount)} ريال بانتظار توقيعك في الصفحة الرئيسية` });
   toast('انرسل السند للعامل'); await payLoad(true); aRender(true);
 }
+// بنود السند: المصروفة الحين، والباقية للعامل (تنصرف بعدين)، والملاحظات
+const rcSplit = r => { const L = r.lines || []; return { pay: L.filter(x => !x.due && x.note == null), dues: L.filter(x => x.due), notes: L.filter(x => x.note).map(x => x.note) }; };
 function rcptBody(r, c, sign, selfie) {
-  const lines = r.lines || [];
+  const { pay: lines, dues, notes } = rcSplit(r), dueSum = r2(dues.reduce((n, x) => n + +x.v, 0));
   const fin = r.kind === 'final';
   return `<div class="ttl" style="font-size:18px">${fin ? 'مخالصة نهائية — استلام آخر راتب ومستحقات' : 'سند استلام راتب'}</div><div class="sub" dir="ltr">${fin ? 'Final Settlement — last working day ' + esc(r.last_day || '') : 'Salary Receipt — ' + esc(r.month)}</div>
   <table class="box"><tr><td>الاسم: <span>${esc(c.name || '')}${c.name_en ? ' — ' + esc(c.name_en) : ''}</span></td><td>رقم الإقامة: <span dir="ltr">${esc(c.iqama_no || '—')}</span></td><td>الشهر: <span>${esc(ymAr(r.month))}</span></td></tr>
@@ -335,7 +337,9 @@ function rcptBody(r, c, sign, selfie) {
   <table class="g"><tr><th style="width:70%">البيان</th><th>المبلغ (ريال)</th></tr>
   ${lines.map(x => `<tr><td class="l">${esc(x.l)}</td><td class="${x.v < 0 ? 'red' : ''}" dir="ltr">${x.v < 0 ? '−' : x.v > 0 && lines[0] !== x ? '+' : ''}${money(Math.abs(x.v))}</td></tr>`).join('')}
   <tr class="tot"><td>الصافي المستلم</td><td dir="ltr">${money(r.amount)}</td></tr></table>
-  <p style="font-size:14px;margin:12px 0">${fin ? `أقر أنا الموقّع أدناه <b>${esc(c.name || '')}</b> بأنني استلمت كامل مستحقاتي عن فترة عملي لدى المؤسسة حتى آخر يوم عمل <b>${esc(r.last_day || '')}</b>، بمبلغ <b>${money(r.amount)} ريال</b> حسب التفاصيل الموضحة أعلاه.` : `أقر أنا الموقّع أدناه <b>${esc(c.name || '')}</b> بأنني استلمت راتبي عن شهر <b>${esc(ymAr(r.month))}</b> بمبلغ <b>${money(r.amount)} ريال</b> كاملاً حسب التفاصيل أعلاه، ولا أطالب المؤسسة بأي مبلغ عن هذا الشهر.`}</p>
+  ${dues.length ? `<table class="g" style="margin-top:10px"><tr><th style="width:70%">مستحقات باقية للعامل (لم تُصرف مع هذه المخالصة)</th><th>المبلغ (ريال)</th></tr>${dues.map(x => `<tr><td class="l">${esc(x.l)}</td><td dir="ltr">${money(x.v)}</td></tr>`).join('')}<tr class="tot"><td>مجموع الباقي للعامل</td><td dir="ltr">${money(dueSum)}</td></tr></table>` : ''}
+  ${notes.length ? `<div style="margin:10px 0;font-size:14px"><b>ملاحظات:</b>${notes.map(n => `<p style="margin:4px 0;white-space:pre-line">${esc(n)}</p>`).join('')}</div>` : ''}
+  <p style="font-size:14px;margin:12px 0">${fin && dues.length ? `أقر أنا الموقّع أدناه <b>${esc(c.name || '')}</b> بأنني استلمت مبلغ <b>${money(r.amount)} ريال</b> عن فترة عملي لدى المؤسسة حتى آخر يوم عمل <b>${esc(r.last_day || '')}</b> حسب التفاصيل الموضحة أعلاه، وتبقى لي المستحقات الموضحة في جدول «مستحقات باقية للعامل» بمبلغ <b>${money(dueSum)} ريال</b> وتلتزم المؤسسة بصرفها.` : fin ? `أقر أنا الموقّع أدناه <b>${esc(c.name || '')}</b> بأنني استلمت كامل مستحقاتي عن فترة عملي لدى المؤسسة حتى آخر يوم عمل <b>${esc(r.last_day || '')}</b>، بمبلغ <b>${money(r.amount)} ريال</b> حسب التفاصيل الموضحة أعلاه.` : `أقر أنا الموقّع أدناه <b>${esc(c.name || '')}</b> بأنني استلمت راتبي عن شهر <b>${esc(ymAr(r.month))}</b> بمبلغ <b>${money(r.amount)} ريال</b> كاملاً حسب التفاصيل أعلاه، ولا أطالب المؤسسة بأي مبلغ عن هذا الشهر.`}</p>
   <table class="sig"><tr><td><b>توقيع العامل</b>${sign ? `<img class="signimg" src="${sign}" alt="">` : '<i></i>'}</td>
     <td><b>صورة العامل عند التوقيع</b>${selfie ? `<img class="selfie" src="${selfie}" alt="">` : '<i></i>'}</td>
     <td><b>المحاسب / الإدارة</b><i></i></td></tr></table>
@@ -384,30 +388,37 @@ async function finalForm(code) {
   if (A.ym !== ym) { A.ym = ym; await aLoad(); }
   await payLoad(true);
   const base = rcptLines(cOf(code)), slip = D_().slips.find(x => x.code === code);
-  const PRE = [['مكافأة نهاية الخدمة', 1], ['بدل إجازة لم تُستخدم', 1], ['تذكرة سفر', 1], ['راتب شهر سابق لم يُصرف', 1], ['خصم عهدة لم تُرجع', -1], ['سلفة متبقية', -1]];
+  const PRE = [['راتب شهر … لم يُصرف', 1], ['أوفر تايم شهر … لم يُصرف', 1], ['مكافأة نهاية الخدمة', 1], ['بدل إجازة لم تُستخدم', 1], ['تذكرة سفر', 1], ['خصم عهدة لم تُرجع', -1], ['سلفة متبقية', -1], ['باقي له: راتب شهر …', 0], ['باقي له: أوفر تايم شهر …', 0]];
   const el = sheet(`<h3>🤝 مخالصة نهائية — ${esc(c.name || code)}</h3>
     <p class="mut sm">آخر يوم عمل: <b>${esc(c.stop_date)}</b> — راتب شهر ${esc(ymAr(ym))} محسوب من الحضور لين آخر يوم.</p>
     ${slip?.status === 'approved' ? '' : '<div class="bar warn">تمشيط هذا الشهر غير معتمد. راجع أيامه قبل الإرسال.</div>'}
     <div class="rclines">${base.lines.map(x => `<div class="li"><span>${esc(x.l)}</span><b dir="ltr" class="${x.v < 0 ? 'red' : ''}">${x.v < 0 ? '−' : ''}${money(Math.abs(x.v))}</b></div>`).join('')}</div>
-    <h4>إضافات أو خصومات أخرى</h4><div class="chips">${PRE.map(([l, s], i) => `<button type="button" class="ghost xs" data-pre="${i}">${s > 0 ? '＋' : '−'} ${esc(l)}</button>`).join('')}<button type="button" class="ghost xs" data-pre="x">＋ بند آخر</button></div>
+    <h4>إضافات أو خصومات أخرى</h4><div class="chips">${PRE.map(([l, s], i) => `<button type="button" class="ghost xs" data-pre="${i}">${s > 0 ? '＋' : s < 0 ? '−' : '⏳'} ${esc(l)}</button>`).join('')}<button type="button" class="ghost xs" data-pre="x">＋ بند آخر</button></div>
+    <p class="hint">«يُصرف الحين» ينضاف للمبلغ اللي يستلمه. «باقي له» ما ينضاف، وينكتب في المخالصة إنه مستحق له وينصرف بعدين. اكتب الشهر مكان النقاط.</p>
     <div id="fx"></div>
+    <label>ملاحظات تنكتب في المخالصة<textarea id="fnote" rows="3" placeholder="مثال: باقي له راتب شهر نوفمبر وأوفر تايم شهر أكتوبر، ينصرفون مع رواتب الشهر الجاي"></textarea></label>
     <label>طريقة الاستلام<select id="fmth"><option value="cash" ${base.method !== 'bank' ? 'selected' : ''}>نقداً (كاش)</option><option value="bank" ${base.method === 'bank' ? 'selected' : ''}>تحويل بنكي</option></select></label>
     <div class="li tot"><span>الصافي اللي يستلمه</span><b dir="ltr" id="ftot"></b></div>
+    <div class="li"><span>باقي له (ينصرف بعدين)</span><b dir="ltr" id="fdue">0.00</b></div>
+    <button class="ghost wide" id="fpv">📄 معاينة المخالصة بكليشة المؤسسة</button>
     <div class="row2"><button class="ghost" id="fc">إلغاء</button><button class="btn green" id="fs">إرسال للعامل للتوقيع</button></div>`, 'rtl');
   const rowH = (l, s) => `<div class="frow row2" style="grid-template-columns:1fr auto auto;align-items:center;gap:6px;margin:8px 0;padding-top:8px;border-top:1px dashed var(--line)"><input class="fl" style="grid-column:1/-1" value="${esc(l)}" placeholder="البيان"><input class="fv" type="number" step="0.01" min="0" placeholder="المبلغ" dir="ltr">
-    <select class="fsg"><option value="1" ${s > 0 ? 'selected' : ''}>＋ إضافة</option><option value="-1" ${s < 0 ? 'selected' : ''}>− خصم</option></select><button type="button" class="ghost xs red fdel">✕</button></div>`;
-  const extra = () => [...el.querySelectorAll('.frow')].map(r => ({ l: r.querySelector('.fl').value.trim(), v: r2((+toLatin(r.querySelector('.fv').value) || 0) * +r.querySelector('.fsg').value) })).filter(x => x.v);
+    <select class="fsg"><option value="1" ${s > 0 ? 'selected' : ''}>＋ يُصرف الحين</option><option value="-1" ${s < 0 ? 'selected' : ''}>− خصم</option><option value="0" ${s === 0 ? 'selected' : ''}>⏳ باقي له (بعدين)</option></select><button type="button" class="ghost xs red fdel">✕</button></div>`;
+  const rows = () => [...el.querySelectorAll('.frow')].map(r => { const g = +r.querySelector('.fsg').value, a = +toLatin(r.querySelector('.fv').value) || 0; return g === 0 ? { l: r.querySelector('.fl').value.trim(), v: r2(a), due: 1 } : { l: r.querySelector('.fl').value.trim(), v: r2(a * g) }; }).filter(x => x.v);
+  const extra = () => rows().filter(x => !x.due), dues = () => rows().filter(x => x.due);
+  const notes = () => { const n = el.q('#fnote').value.trim(); return n ? [{ l: '', v: 0, note: n }] : []; };
   const total = () => r2(base.lines.reduce((n, x) => n + x.v, 0) + extra().reduce((n, x) => n + x.v, 0));
-  const upd = () => { const t_ = total(); el.q('#ftot').textContent = money(t_); el.q('#ftot').className = t_ < 0 ? 'red' : ''; };
+  const upd = () => { const t_ = total(); el.q('#ftot').textContent = money(t_); el.q('#ftot').className = t_ < 0 ? 'red' : ''; el.q('#fdue').textContent = money(dues().reduce((n, x) => n + x.v, 0)); };
+  el.q('#fpv').onclick = async () => { if (rows().some(x => !x.l)) return toast('اكتب البيان لكل بند', true); docShow(await rcptDoc({ code, month: ym, kind: 'final', last_day: c.stop_date, amount: total(), lines: [...base.lines, ...extra(), ...dues(), ...notes()], method: el.q('#fmth').value, status: 'pending' })); };
   const add = (l, s) => { el.q('#fx').insertAdjacentHTML('beforeend', rowH(l, s)); const r = el.q('#fx').lastElementChild; r.querySelector('.fdel').onclick = () => { r.remove(); upd(); }; r.querySelectorAll('input,select').forEach(i => i.oninput = upd); r.querySelector(l ? '.fv' : '.fl').focus(); };
   el.querySelectorAll('[data-pre]').forEach(b => b.onclick = () => { const p = PRE[b.dataset.pre]; add(p ? p[0] : '', p ? p[1] : 1); });
   el.q('#fc').onclick = el.close; upd();
   el.q('#fs').onclick = async () => {
-    const ex = extra(); if (ex.some(x => !x.l)) return toast('اكتب البيان لكل بند', true);
+    const ex = extra(); if (rows().some(x => !x.l)) return toast('اكتب البيان لكل بند', true);
     const amount = total(); if (amount < 0) return toast('الصافي بالسالب. راجع الخصومات', true);
-    if (!confirm(`إرسال المخالصة النهائية لـ ${c.name || code} بمبلغ ${money(amount)} ريال؟\nيوقّع عليها من تطبيقه بإصبعه مع صورة سيلفي.`)) return;
+    if (!confirm(`إرسال المخالصة النهائية لـ ${c.name || code} بمبلغ ${money(amount)} ريال؟${dues().length ? `\nوباقي له ${money(dues().reduce((n, x) => n + x.v, 0))} ريال ينصرف بعدين.` : ''}\nيوقّع عليها من تطبيقه بإصبعه مع صورة سيلفي.`)) return;
     el.q('#fs').disabled = true;
-    const r = await sb.from('salary_receipts').insert({ code, month: ym, kind: 'final', last_day: c.stop_date, amount, lines: [...base.lines, ...ex], method: el.q('#fmth').value });
+    const r = await sb.from('salary_receipts').insert({ code, month: ym, kind: 'final', last_day: c.stop_date, amount, lines: [...base.lines, ...ex, ...dues(), ...notes()], method: el.q('#fmth').value });
     if (r.error) { el.q('#fs').disabled = false; return toast(/kind|last_day|column/i.test(errMsg(r.error)) ? 'شغّل التحديث رقم 18 في Supabase أولاً' : friendly(r.error), true); }
     await sb.from('messages').insert({ code, body: `🤝 المخالصة النهائية بمبلغ ${money(amount)} ريال بانتظار توقيعك. ادخل التطبيق بكودك ووقّع.` });
     el.close(); delete FIN[code]; toast('انرسلت المخالصة للعامل ✅'); await payLoad(true); aRender(true);
@@ -416,10 +427,10 @@ async function finalForm(code) {
 
 /* ---------- العامل: توقيع السند ---------- */
 const RC = {
-  ar: { ft: 'مخالصة نهائية', fm: 'مستحقاتك النهائية: {a} ريال — اضغط للاطلاع والتوقيع', fack: 'أقر بأنني استلمت كامل مستحقاتي عن فترة عملي حتى آخر يوم عمل {d} بمبلغ {a} ريال حسب التفاصيل أعلاه.', endT: 'انتهت خدمتك لدى المؤسسة', endS: 'اطلع على مستحقاتك النهائية ووقّع على المخالصة.', done: 'تم التوقيع وحُفظ السند. شكراً لك وبالتوفيق 🤝', out: 'خروج', t: 'سند استلام راتب', m: 'راتب شهر {m}: {a} ريال — اضغط للاطلاع والتوقيع', ack: 'أقر بأنني استلمت راتب شهر {m} بمبلغ {a} ريال كاملاً حسب التفاصيل أعلاه.', sign: 'وقّع بإصبعك داخل المربع', clr: 'مسح', go: 'التالي: صورة سيلفي وتأكيد', need: 'وقّع أولاً داخل المربع', ok: 'تم التوقيع ✅ شكراً', net: 'لازم إنترنت للتوقيع', sar: 'ريال', tot: 'الصافي' },
-  en: { ft: 'Final settlement', fm: 'Your final dues: {a} SAR — tap to review and sign', fack: 'I confirm I received all my dues for my work up to my last working day {d}, amount {a} SAR, as detailed above.', endT: 'Your service with the company has ended', endS: 'Review your final dues and sign the settlement.', done: 'Signed and saved. Thank you and good luck 🤝', out: 'Exit', t: 'Salary receipt', m: 'Salary for {m}: {a} SAR — tap to review and sign', ack: 'I confirm I received my full salary for {m}, amount {a} SAR, as detailed above.', sign: 'Sign with your finger in the box', clr: 'Clear', go: 'Next: selfie and confirm', need: 'Please sign in the box first', ok: 'Signed ✅ Thank you', net: 'Internet is needed to sign', sar: 'SAR', tot: 'Net' },
-  ur: { ft: 'حتمی تصفیہ', fm: 'آپ کے حتمی واجبات: {a} ریال — دیکھنے اور دستخط کے لیے دبائیں', fack: 'میں تصدیق کرتا ہوں کہ میں نے آخری کام کے دن {d} تک اپنے کام کے تمام واجبات {a} ریال اوپر کی تفصیل کے مطابق وصول کر لیے ہیں۔', endT: 'کمپنی کے ساتھ آپ کی ملازمت ختم ہو گئی ہے', endS: 'اپنے حتمی واجبات دیکھیں اور تصفیہ پر دستخط کریں۔', done: 'دستخط ہو گئے اور رسید محفوظ ہو گئی۔ شکریہ، اللہ کامیاب کرے 🤝', out: 'باہر نکلیں', t: 'تنخواہ کی رسید', m: '{m} کی تنخواہ: {a} ریال — دیکھنے اور دستخط کے لیے دبائیں', ack: 'میں تصدیق کرتا ہوں کہ میں نے {m} کی پوری تنخواہ {a} ریال اوپر کی تفصیل کے مطابق وصول کر لی ہے۔', sign: 'خانے میں انگلی سے دستخط کریں', clr: 'مٹائیں', go: 'اگلا: سیلفی اور تصدیق', need: 'پہلے خانے میں دستخط کریں', ok: 'دستخط ہو گئے ✅ شکریہ', net: 'دستخط کے لیے انٹرنیٹ ضروری ہے', sar: 'ریال', tot: 'خالص' },
-  ps: { ft: 'وروستی تصفیه', fm: 'ستاسو وروستي حقونه: {a} ریال — د کتلو او لاسلیک لپاره کېکاږئ', fack: 'زه تاییدوم چې ما د کار تر وروستۍ ورځې {d} پورې خپل ټول حقونه {a} ریال د پورته تفصیل سره سم ترلاسه کړل.', endT: 'په شرکت کې ستاسو دنده پای ته ورسېده', endS: 'خپل وروستي حقونه وګورئ او په تصفیه لاسلیک وکړئ.', done: 'لاسلیک وشو او رسید خوندي شو. مننه، بریالي اوسئ 🤝', out: 'وتل', t: 'د معاش رسید', m: 'د {m} معاش: {a} ریال — د کتلو او لاسلیک لپاره کېکاږئ', ack: 'زه تاییدوم چې ما د {m} بشپړ معاش {a} ریال د پورته تفصیل سره سم ترلاسه کړ.', sign: 'په بکس کې په ګوته لاسلیک وکړئ', clr: 'پاکول', go: 'بل: سیلفي او تایید', need: 'لومړی په بکس کې لاسلیک وکړئ', ok: 'لاسلیک وشو ✅ مننه', net: 'د لاسلیک لپاره انټرنیټ اړین دی', sar: 'ریال', tot: 'خالص' }
+  ar: { ft: 'مخالصة نهائية', fm: 'مستحقاتك النهائية: {a} ريال — اضغط للاطلاع والتوقيع', fack: 'أقر بأنني استلمت كامل مستحقاتي عن فترة عملي حتى آخر يوم عمل {d} بمبلغ {a} ريال حسب التفاصيل أعلاه.', endT: 'انتهت خدمتك لدى المؤسسة', endS: 'اطلع على مستحقاتك النهائية ووقّع على المخالصة.', done: 'تم التوقيع وحُفظ السند. شكراً لك وبالتوفيق 🤝', out: 'خروج', t: 'سند استلام راتب', m: 'راتب شهر {m}: {a} ريال — اضغط للاطلاع والتوقيع', ack: 'أقر بأنني استلمت راتب شهر {m} بمبلغ {a} ريال كاملاً حسب التفاصيل أعلاه.', sign: 'وقّع بإصبعك داخل المربع', clr: 'مسح', go: 'التالي: صورة سيلفي وتأكيد', need: 'وقّع أولاً داخل المربع', ok: 'تم التوقيع ✅ شكراً', net: 'لازم إنترنت للتوقيع', sar: 'ريال', tot: 'الصافي' , fackDue: 'أقر بأنني استلمت المبلغ الموضح أعلاه {a} ريال عن فترة عملي حتى آخر يوم عمل {d}، وتبقى لي المستحقات المذكورة تحت «باقي لك» بمبلغ {r} ريال.', due: 'باقي لك (يُصرف لاحقاً)', notes: 'ملاحظات' },
+  en: { ft: 'Final settlement', fm: 'Your final dues: {a} SAR — tap to review and sign', fack: 'I confirm I received all my dues for my work up to my last working day {d}, amount {a} SAR, as detailed above.', endT: 'Your service with the company has ended', endS: 'Review your final dues and sign the settlement.', done: 'Signed and saved. Thank you and good luck 🤝', out: 'Exit', t: 'Salary receipt', m: 'Salary for {m}: {a} SAR — tap to review and sign', ack: 'I confirm I received my full salary for {m}, amount {a} SAR, as detailed above.', sign: 'Sign with your finger in the box', clr: 'Clear', go: 'Next: selfie and confirm', need: 'Please sign in the box first', ok: 'Signed ✅ Thank you', net: 'Internet is needed to sign', sar: 'SAR', tot: 'Net' , fackDue: 'I confirm I received the amount shown above, {a} SAR, for my work up to my last working day {d}. The dues listed under «Still owed to you», {r} SAR, remain owed to me.', due: 'Still owed to you (paid later)', notes: 'Notes' },
+  ur: { ft: 'حتمی تصفیہ', fm: 'آپ کے حتمی واجبات: {a} ریال — دیکھنے اور دستخط کے لیے دبائیں', fack: 'میں تصدیق کرتا ہوں کہ میں نے آخری کام کے دن {d} تک اپنے کام کے تمام واجبات {a} ریال اوپر کی تفصیل کے مطابق وصول کر لیے ہیں۔', endT: 'کمپنی کے ساتھ آپ کی ملازمت ختم ہو گئی ہے', endS: 'اپنے حتمی واجبات دیکھیں اور تصفیہ پر دستخط کریں۔', done: 'دستخط ہو گئے اور رسید محفوظ ہو گئی۔ شکریہ، اللہ کامیاب کرے 🤝', out: 'باہر نکلیں', t: 'تنخواہ کی رسید', m: '{m} کی تنخواہ: {a} ریال — دیکھنے اور دستخط کے لیے دبائیں', ack: 'میں تصدیق کرتا ہوں کہ میں نے {m} کی پوری تنخواہ {a} ریال اوپر کی تفصیل کے مطابق وصول کر لی ہے۔', sign: 'خانے میں انگلی سے دستخط کریں', clr: 'مٹائیں', go: 'اگلا: سیلفی اور تصدیق', need: 'پہلے خانے میں دستخط کریں', ok: 'دستخط ہو گئے ✅ شکریہ', net: 'دستخط کے لیے انٹرنیٹ ضروری ہے', sar: 'ریال', tot: 'خالص' , fackDue: 'میں تصدیق کرتا ہوں کہ میں نے آخری کام کے دن {d} تک اپنے کام کی اوپر دکھائی گئی رقم {a} ریال وصول کر لی ہے، اور «آپ کا باقی» میں لکھی رقم {r} ریال ابھی مجھے ملنی باقی ہے۔', due: 'آپ کا باقی (بعد میں ادا ہوگا)', notes: 'نوٹس' },
+  ps: { ft: 'وروستی تصفیه', fm: 'ستاسو وروستي حقونه: {a} ریال — د کتلو او لاسلیک لپاره کېکاږئ', fack: 'زه تاییدوم چې ما د کار تر وروستۍ ورځې {d} پورې خپل ټول حقونه {a} ریال د پورته تفصیل سره سم ترلاسه کړل.', endT: 'په شرکت کې ستاسو دنده پای ته ورسېده', endS: 'خپل وروستي حقونه وګورئ او په تصفیه لاسلیک وکړئ.', done: 'لاسلیک وشو او رسید خوندي شو. مننه، بریالي اوسئ 🤝', out: 'وتل', t: 'د معاش رسید', m: 'د {m} معاش: {a} ریال — د کتلو او لاسلیک لپاره کېکاږئ', ack: 'زه تاییدوم چې ما د {m} بشپړ معاش {a} ریال د پورته تفصیل سره سم ترلاسه کړ.', sign: 'په بکس کې په ګوته لاسلیک وکړئ', clr: 'پاکول', go: 'بل: سیلفي او تایید', need: 'لومړی په بکس کې لاسلیک وکړئ', ok: 'لاسلیک وشو ✅ مننه', net: 'د لاسلیک لپاره انټرنیټ اړین دی', sar: 'ریال', tot: 'خالص', fackDue: 'زه تاییدوم چې ما د خپل کار تر وروستۍ ورځې {d} پورې پورته ښودل شوې پیسې {a} ریال ترلاسه کړې، او د «ستاسو پاتې» لاندې لیکلې پیسې {r} ریال لا ماته پاتې دي.', due: 'ستاسو پاتې (وروسته ورکول کیږي)', notes: 'یادښتونه' }
 };
 const rcT = () => RC[S.lang] || RC.ar;
 function wRcptLoad() {
@@ -436,11 +447,13 @@ function wRcptCard() {
 }
 function wRcptSign(id) {
   const T = rcT(), r = (W.rcpt || []).find(x => x.id === id); if (!r) return;
-  const fin = r.kind === 'final';
+  const fin = r.kind === 'final', RS = rcSplit(r);
   const el = sheet(`<h3>${fin ? '🤝 ' + esc(T.ft) : '📝 ' + esc(T.t) + ' — ' + esc(r.month)}</h3>
-    <div class="rclines">${(r.lines || []).map(x => `<div class="li"><span dir="rtl">${esc(x.l)}</span><b dir="ltr" class="${x.v < 0 ? 'red' : ''}">${x.v < 0 ? '−' : ''}${money(Math.abs(x.v))}</b></div>`).join('')}
+    <div class="rclines">${RS.pay.map(x => `<div class="li"><span dir="rtl">${esc(x.l)}</span><b dir="ltr" class="${x.v < 0 ? 'red' : ''}">${x.v < 0 ? '−' : ''}${money(Math.abs(x.v))}</b></div>`).join('')}
     <div class="li tot"><span>${esc(T.tot)}</span><b dir="ltr">${money(r.amount)} ${esc(T.sar)}</b></div></div>
-    <p class="big2">${esc(fin ? T.fack.replace('{d}', r.last_day || '').replace('{a}', money(r.amount)) : T.ack.replace('{m}', r.month).replace('{a}', money(r.amount)))}</p>
+    ${RS.dues.length ? `<h4>${esc(T.due)}</h4><div class="rclines">${RS.dues.map(x => `<div class="li"><span dir="rtl">${esc(x.l)}</span><b dir="ltr">${money(x.v)}</b></div>`).join('')}</div>` : ''}
+    ${RS.notes.length ? `<div class="card sm"><b>${esc(T.notes)}</b>${RS.notes.map(n => `<p dir="rtl" style="white-space:pre-line;margin:4px 0">${esc(n)}</p>`).join('')}</div>` : ''}
+    <p class="big2">${esc(fin && RS.dues.length ? T.fackDue.replace('{d}', r.last_day || '').replace('{a}', money(r.amount)).replace('{r}', money(RS.dues.reduce((n, x) => n + +x.v, 0))) : fin ? T.fack.replace('{d}', r.last_day || '').replace('{a}', money(r.amount)) : T.ack.replace('{m}', r.month).replace('{a}', money(r.amount)))}</p>
     <p class="mut sm">${esc(T.sign)}</p><canvas id="sg" class="signpad" width="600" height="260"></canvas>
     <div class="row2"><button class="ghost" id="sc">${esc(T.clr)}</button><button class="btn green" id="sn">${esc(T.go)}</button></div>`);
   const cv = el.q('#sg'), x = cv.getContext('2d'); let drawn = false, last = null;

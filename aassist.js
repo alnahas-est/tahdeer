@@ -233,9 +233,17 @@ const AX = [
   { k: 'o_slips', r: 'o', c: 'opay', q: 'كيف تنحسب التماشيط؟', kw: 'تمشيط تماشيط حساب راتب',
     a: 'التمشيط ينحسب لحاله من حضور العامل: الأيام، والساعات، والأوفر تايم، والخصومات، والسلف. افتح «التماشيط» واختر الشهر، واضغط على العامل تشوف تمشيطه بالتفصيل.',
     tour: [{ tab: 'slips', sel: '.abody > .codes', info: 1, s: 'اضغط على أي عامل تشوف تمشيطه بالتفصيل.' }] },
-  { k: 'o_item', r: 'o', c: 'opay', q: 'كيف أضيف مكافأة أو خصم أو ساعات للعامل؟', kw: 'مكافأة خصم ساعات بند اضافة',
-    a: 'افتح تمشيط العامل، وتحت «بنود التمشيط» اختر النوع: ساعات، أو راتب متبقي، أو إضافة، أو مكافأة، أو خصم، أو سلفة. اكتب المبلغ والسبب واضغط إضافة.',
+  { k: 'o_item', r: 'o', c: 'opay', q: 'كيف أضيف مكافأة أو خصم أو ساعات للعامل؟', kw: 'مكافأة خصم ساعات بند اضافة اوفر تايم تعديل',
+    a: 'افتح تمشيط العامل، وتحت «بنود التمشيط» اختر النوع: أوفر تايم، أو ساعات عادية، أو راتب متبقي، أو مكافأة، أو خصم، أو سلفة، أو نوع أضفته أنت. اكتب المبلغ والسبب واضغط إضافة. وتقدر تعدّل البند أو تحذفه قبل الاعتماد.',
     tour: [{ tab: 'slips', keepView: 'slip', sel: '.abody > .codes .code', s: 'اضغط على اسم العامل.' }, { sel: 'form[data-f=itemAdd]', info: 1, s: 'من هنا تضيف البند: اختر النوع، واكتب المبلغ والسبب.' }] },
+  { k: 'o_otadd', r: 'o', c: 'opay', q: 'كيف أضيف أوفر تايم للعامل؟', kw: 'اوفر تايم ساعات اضافية overtime',
+    a: 'في تمشيط العامل، تحت «بنود التمشيط» اختر «أوفر تايم» واكتب عدد الساعات. المبلغ ينحسب لحاله: الساعة بعشرة ريال. اكتب السبب واضغط إضافة.',
+    tour: [{ tab: 'slips', keepView: 'slip', sel: '.abody > .codes .code', s: 'اضغط على اسم العامل.' }, { sel: 'form[data-f=itemAdd]', info: 1, s: 'اختر «أوفر تايم»، واكتب عدد الساعات، والمبلغ ينحسب لحاله.' }] },
+  { k: 'o_types', r: 'o', c: 'opay', q: 'أبغى أضيف نوع بند جديد، مثل بدل سكن', kw: 'نوع بند جديد بدل سكن اضافة نوع',
+    a: 'من «الإعدادات» في كرت «أنواع بنود التمشيط»، اكتب اسم النوع واختر هل يضاف للراتب أو ينخصم منه، واضغط «إضافة نوع». بعدها يطلع في قائمة البنود في كل تمشيط.',
+    tour: [{ tab: 'set', sel: 'form[data-f=itAdd]', info: 1, s: 'اكتب اسم النوع، واختر يضاف أو ينخصم، واضغط «إضافة نوع».' }] },
+  { k: 'o_fdue', r: 'o', c: 'opay', q: 'كيف أكتب في المخالصة إن العامل باقي له فلوس؟', kw: 'مخالصة باقي له ملاحظات مستحقات راتب شهرين',
+    a: 'في نموذج المخالصة، اضغط «باقي له: راتب شهر» أو «باقي له: أوفر تايم»، واكتب الشهر والمبلغ. هذي ما تنصرف مع المخالصة، تنكتب كمستحقات باقية. واكتب أي ملاحظة في خانة الملاحظات، وقبل الإرسال اضغط «معاينة المخالصة بكليشة المؤسسة».' },
   { k: 'o_approve', r: 'o', c: 'opay', q: 'كيف أعتمد التماشيط آخر الشهر؟', kw: 'اعتماد تماشيط اخر الشهر',
     a: 'في «التماشيط» اختر الشهر اللي خلص، واضغط «اعتماد كل التماشيط الجاهزة». التمشيط اللي فيه عذر ينتظر، قرّر العذر أول وبعدين يعتمد. وتقدر تعتمد كل عامل لحاله من تمشيطه.',
     tour: [{ tab: 'slips', sel: '[data-a=slipApproveAll]', info: 1, s: 'اضغط هنا تعتمد كل التماشيط الجاهزة.' }] },
@@ -348,7 +356,7 @@ const axRole = () => S.kind === 'staff' && S.me ? { exec: 'x', supervisor: 's', 
 // الرئيس ياخذ أسئلته + أسئلة المشرف (ما عدا اللي جوابها «القرار من الرئيس») + تثبيت التطبيق
 const AX_NOT_OWNER = new Set(['s_ot', 's_exc', 's_code']);
 // المحاسب: أسئلته + اللي يخصه من أسئلة الرئيس والمشرف (صفحاته: التماشيط، الرواتب، الأرشيف، المديونيات، الحضور، التقارير، الرسائل)
-const AX_ACC = { o_slips: 'opay', o_item: 'opay', o_manual: 'opay', o_slipdoc: 'opay', o_payx: 'opay', o_rcpt: 'opay', o_paid: 'opay', o_extra: 'opay', o_debt: 'opay', o_org: 'aorg', o_snap: 'aorg', s_today: 'sday', s_day: 'sday', s_reports: 'sday', s_archive: 'sday', s_msg: 'smore', s_help: 'smore', o_sec_pass: 'smore', o_sec_asst: 'smore', x_install: 'smore', s_logout: 'smore' };
+const AX_ACC = { o_slips: 'opay', o_item: 'opay', o_otadd: 'opay', o_fdue: 'opay', o_manual: 'opay', o_slipdoc: 'opay', o_payx: 'opay', o_rcpt: 'opay', o_paid: 'opay', o_extra: 'opay', o_debt: 'opay', o_org: 'aorg', o_snap: 'aorg', s_today: 'sday', s_day: 'sday', s_reports: 'sday', s_archive: 'sday', s_msg: 'smore', s_help: 'smore', o_sec_pass: 'smore', o_sec_asst: 'smore', x_install: 'smore', s_logout: 'smore' };
 const axList = () => { const r = axRole(); return AASST.filter(x => x.r === r || (r !== 'a' && x.r === 'b') || (r === 's' && x.k === 'x_install') || (r === 'o' && x.r === 's' && !AX_NOT_OWNER.has(x.k)) || (r === 'a' && AX_ACC[x.k])); };
 const axInCat = (x, cat) => axRole() === 'a' && AX_ACC[x.k] ? AX_ACC[x.k] === cat : x.c === cat || (x.k === 'x_install' && cat === (axRole() === 'o' ? 'osec' : 'xacc'));
 
@@ -360,11 +368,11 @@ function axSuggest() {
     if (has('[data-a=ot][data-v=approved]')) out.push('o_ot');
     if (has('[data-a=adv][data-v=approved]')) out.push('o_adv');
     if (has('[data-a=slipApproveAll]')) out.push('o_approve');
-    if (A.slip) out.push('o_item', 'o_manual');
+    if (A.slip) out.push('o_item', 'o_otadd', 'o_manual');
     if (A.view) out.push('o_stop', 'o_newcode');
     out.push('o_slips', 's_alerts', 'o_sec_who');
   } else if (axRole() === 'a') {
-    if (A.slip) out.push('o_item', 'o_manual', 'o_slipdoc');
+    if (A.slip) out.push('o_item', 'o_otadd', 'o_manual', 'o_slipdoc');
     if (A.tab === 'pay') out.push('o_payx', 'o_rcpt', 'o_paid');
     if (A.tab === 'org') out.push('a_upload', 'a_letter');
     out.push('o_slips', 'a_role');
