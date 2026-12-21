@@ -149,7 +149,10 @@ const gStaff = () => S.kind === 'staff';
 const gLg = () => gStaff() ? 'ar' : S.lang;
 const gT = () => GUIDE_UI[gLg()] || GUIDE_UI.ar;
 const gTxt = s => gStaff() ? s.ar : asFill(s[S.lang] || s.ar);
-const gTours = () => gStaff() ? (typeof ATOURS !== 'undefined' ? ATOURS : {}) : TOURS;
+// تطبيق الحسابات (acc.html) له جولاته في CTOURS (cassist.js)، وصفحاته بالرابط (#/route) بدل A.tab
+const gAcc = () => typeof CTOURS !== 'undefined';
+const gTours = () => gAcc() ? CTOURS : gStaff() ? (typeof ATOURS !== 'undefined' ? ATOURS : {}) : TOURS;
+const gList = () => gAcc() ? CASST : gStaff() ? AASST : ASST;
 let GUIDE = null;
 (function () {
   const st = document.createElement('style');
@@ -192,7 +195,14 @@ function guideStart(k) {
     const st = steps[i];
     if (st.done && st.done() && i < steps.length - 1) return go(i + 1);   // الخطوة متسوية من قبل
     G.i = i; G.el = null; G.t0 = Date.now(); G.gone = 0;
-    if (gStaff()) {
+    if (gAcc()) {
+      const cur = (location.hash.slice(2) || 'home').split('/')[0];
+      const diff = Object.entries(st.set || {}).some(([x, v]) => AC[x] !== v);
+      if (st.route && (cur !== st.route || diff)) {
+        Object.assign(AC, st.set || {});
+        if (cur !== st.route) window.go(st.route); else render();
+      }
+    } else if (gStaff()) {
       // يفتح الصفحة المطلوبة (ومعها القسم الفرعي في set)، إلا إذا كان فاتح ملف عامل والخطوة تسمح
       const kv = st.keepView === 'slip' ? A.slip : st.keepView ? A.view : null;
       const need = st.tab && !kv && (A.tab !== st.tab || A.view || A.slip || Object.entries(st.set || {}).some(([x, v]) => A[x] !== v));
@@ -226,7 +236,7 @@ function guideStart(k) {
       G.gone = 0; return;
     }
     for (let j = G.i + 1; j < steps.length; j++) if (gVisible(steps[j].sel)) { go(j); return; }
-    if (!G.seen) { if (Date.now() - G.t0 > 2500 && G.i === 0) { const a = (gStaff() ? AASST : ASST).find(x => x.k === k); guideEnd(); return missSheet(a); } return; }
+    if (!G.seen) { if (Date.now() - G.t0 > 2500 && G.i === 0) { const a = gList().find(x => x.k === k); guideEnd(); return missSheet(a); } return; }
     // آخر خطوة: لما يختفي عنصرها من الصفحة نهائياً يكون خلص
     if (G.i === steps.length - 1 && G.el && !document.contains(G.el)) { if (!G.gone) G.gone = Date.now(); else if (Date.now() - G.gone > 900) return guideEnd(U.done); }
     if (Date.now() - G.t0 > 180000) guideEnd();
