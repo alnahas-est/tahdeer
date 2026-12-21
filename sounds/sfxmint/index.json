@@ -1,0 +1,3680 @@
+[
+ {
+  "file": "household/abacus-bead-group-01.mp3",
+  "name": "Abacus Bead Group 01",
+  "duration": 3.0,
+  "description": "An abacus sound for math and counting apps, or for classroom scenes, in apps, videos and games.",
+  "tags": [
+   "abacus",
+   "bead",
+   "group"
+  ],
+  "source": "https://sfxmint.com/sounds/abacus-bead-group-01"
+ },
+ {
+  "file": "household/bottle-cap-close-01.mp3",
+  "name": "Bottle Cap Close 01",
+  "duration": 2.5,
+  "description": "A bottle cap sound for drink and kitchen scenes, or for refreshment moments, in videos and games.",
+  "tags": [
+   "bottle",
+   "cap",
+   "close"
+  ],
+  "source": "https://sfxmint.com/sounds/bottle-cap-close-01"
+ },
+ {
+  "file": "household/ceramic-dishes-handling-01.mp3",
+  "name": "Ceramic Dishes Handling 01",
+  "duration": 2.85,
+  "description": "A ceramic cup & mug sound for kitchen and cafe scenes, or for tabletop actions, in videos and games.",
+  "tags": [
+   "ceramic",
+   "dishes",
+   "handling"
+  ],
+  "source": "https://sfxmint.com/sounds/ceramic-dishes-handling-01"
+ },
+ {
+  "file": "household/chopping-01.mp3",
+  "name": "Chopping 01",
+  "duration": 2.71,
+  "description": "A chopping sound for kitchens and cooking games, or for food videos, in games and videos.",
+  "tags": [
+   "chopping"
+  ],
+  "source": "https://sfxmint.com/sounds/chopping-01"
+ },
+ {
+  "file": "household/cutlery-01.mp3",
+  "name": "Cutlery 01",
+  "duration": 0.4,
+  "description": "A cutlery sound for meals and kitchens, or for restaurants, in videos and games.",
+  "tags": [
+   "cutlery"
+  ],
+  "source": "https://sfxmint.com/sounds/cutlery-01"
+ },
+ {
+  "file": "household/fruit-slice-01.mp3",
+  "name": "Fruit Slice 01",
+  "duration": 0.53,
+  "description": "A fruit slice sound for cooking and fruit games, or for kitchens, in games and videos.",
+  "tags": [
+   "fruit",
+   "slice"
+  ],
+  "source": "https://sfxmint.com/sounds/fruit-slice-01"
+ },
+ {
+  "file": "household/food-placed-in-hot-pan.mp3",
+  "name": "Food Placed in Hot Pan",
+  "duration": 3.0,
+  "description": "Food lowered into a hot frying pan with a brief flare of sizzling. Use it for cooking scenes, recipe videos and kitchen gameplay.",
+  "tags": [
+   "food",
+   "placed",
+   "in",
+   "hot",
+   "pan"
+  ],
+  "source": "https://sfxmint.com/sounds/food-placed-in-hot-pan"
+ },
+ {
+  "file": "household/pan-frying.mp3",
+  "name": "Pan Frying",
+  "duration": 4.39,
+  "description": "Food frying steadily in a hot pan with a close sizzle and small crackles, about 4.4 seconds long. Use it for cooking scenes and recipe videos.",
+  "tags": [
+   "pan",
+   "frying"
+  ],
+  "source": "https://sfxmint.com/sounds/pan-frying"
+ },
+ {
+  "file": "household/pot-break-01.mp3",
+  "name": "Pot Break 01",
+  "duration": 1.64,
+  "description": "A pot break sound for dungeons and destruction, or for accidents, in games and videos.",
+  "tags": [
+   "pot",
+   "break"
+  ],
+  "source": "https://sfxmint.com/sounds/pot-break-01"
+ },
+ {
+  "file": "household/sand-pour-01.mp3",
+  "name": "Sand Pour 01",
+  "duration": 1.45,
+  "description": "A sand pour sound for beaches and sandbox games, or for hourglasses, in games and videos.",
+  "tags": [
+   "sand",
+   "pour"
+  ],
+  "source": "https://sfxmint.com/sounds/sand-pour-01"
+ },
+ {
+  "file": "household/service-bell-01.mp3",
+  "name": "Service Bell 01",
+  "duration": 1.27,
+  "description": "A soft service bell, for calm UI.",
+  "tags": [
+   "service",
+   "bell"
+  ],
+  "source": "https://sfxmint.com/sounds/service-bell-01"
+ },
+ {
+  "file": "household/toothbrush-01.mp3",
+  "name": "Toothbrush 01",
+  "duration": 3.15,
+  "description": "A toothbrush sound for bathrooms and mornings, or for routines, in videos, games and apps.",
+  "tags": [
+   "toothbrush"
+  ],
+  "source": "https://sfxmint.com/sounds/toothbrush-01"
+ },
+ {
+  "file": "instrument/acoustic-drum-kit-closed-hat-01.mp3",
+  "name": "Closed Hi-Hat — Single Hit",
+  "duration": 0.9,
+  "description": "AI-generated closed hi-hat one-shot: a wooden stick striking tightly closed hi-hat cymbals once, crisp short metallic tick. Use this independent sample on its matching drum pad or sequencer lane. Dry studio character with natural decay.",
+  "tags": [
+   "acoustic drum kit",
+   "drums",
+   "closed hat",
+   "closed hi-hat",
+   "one-shot",
+   "single hit",
+   "percussion"
+  ],
+  "source": "https://sfxmint.com/sounds/acoustic-drum-kit-closed-hat-01"
+ },
+ {
+  "file": "instrument/acoustic-drum-kit-high-tom-01.mp3",
+  "name": "High Tom Drum — Single Hit",
+  "duration": 2.0,
+  "description": "AI-generated high tom drum one-shot: a wooden stick striking a small high-pitched rack tom once, resonant high tom tone, no snare wires. Use this independent sample on its matching drum pad or sequencer lane. Dry studio character with natural decay.",
+  "tags": [
+   "acoustic drum kit",
+   "drums",
+   "high tom",
+   "high tom drum",
+   "one-shot",
+   "single hit",
+   "percussion"
+  ],
+  "source": "https://sfxmint.com/sounds/acoustic-drum-kit-high-tom-01"
+ },
+ {
+  "file": "instrument/acoustic-drum-kit-pedal-hat-01.mp3",
+  "name": "Pedal Hi-Hat Chick — Single Hit",
+  "duration": 0.9,
+  "description": "AI-generated pedal hi-hat chick one-shot: the foot pedal closing open hi-hat cymbals once, short metallic chick, no stick strike. Use this independent sample on its matching drum pad or sequencer lane. Dry studio character with natural decay.",
+  "tags": [
+   "acoustic drum kit",
+   "drums",
+   "pedal hat",
+   "pedal hi-hat chick",
+   "one-shot",
+   "single hit",
+   "percussion"
+  ],
+  "source": "https://sfxmint.com/sounds/acoustic-drum-kit-pedal-hat-01"
+ },
+ {
+  "file": "instrument/acoustic-drum-kit-snare-cross-stick-01.mp3",
+  "name": "Snare Cross-Stick — Single Hit",
+  "duration": 2.0,
+  "description": "AI-generated snare cross-stick one-shot: a quiet soft wooden click from gently tapping a drumstick against the rim of a snare, with the other end resting on the drum head; a delicate cross-stick tap, no drum head strike. Use this independent sample on its matching drum pad or sequencer lane. Dry studio character with natural decay.",
+  "tags": [
+   "acoustic drum kit",
+   "drums",
+   "snare cross stick",
+   "snare cross-stick",
+   "one-shot",
+   "single hit",
+   "percussion"
+  ],
+  "source": "https://sfxmint.com/sounds/acoustic-drum-kit-snare-cross-stick-01"
+ },
+ {
+  "file": "instrument/coin-dropped-on-wooden-table-01.mp3",
+  "name": "Coin Dropped On Wooden Table 01",
+  "duration": 2.0,
+  "description": "A coin dropped on table sound for tips and payments, or for tabletop scenes, in videos, games and apps.",
+  "tags": [
+   "coin",
+   "dropped",
+   "wooden",
+   "table"
+  ],
+  "source": "https://sfxmint.com/sounds/coin-dropped-on-wooden-table-01"
+ },
+ {
+  "file": "instrument/school-bell-stops.mp3",
+  "name": "School Bell Stops",
+  "duration": 2.5,
+  "description": "Use this isolated school bell stops event in a matching game, animation or film scene.",
+  "tags": [
+   "school",
+   "bell",
+   "stops"
+  ],
+  "source": "https://sfxmint.com/sounds/school-bell-stops"
+ },
+ {
+  "file": "instrument/instrument-chime-bar-36.mp3",
+  "name": "Warm Vibraphone-Style Chime Bar Strike 36",
+  "duration": 2.0,
+  "description": "A chime bar sound for magical moments and rewards in games, apps and videos.",
+  "tags": [
+   "warm",
+   "vibraphone-style",
+   "chime",
+   "bar",
+   "strike",
+   "chime-bar",
+   "instrument"
+  ],
+  "source": "https://sfxmint.com/sounds/instrument-chime-bar-36"
+ },
+ {
+  "file": "instrument/instrument-whistle-08.mp3",
+  "name": "Pea Whistle Trill Referee Whistle Blow 08",
+  "duration": 2.0,
+  "description": "A referee whistle sound for sports games, or for start and stop signals, in games and videos.",
+  "tags": [
+   "pea",
+   "whistle",
+   "trill",
+   "referee",
+   "blow",
+   "instrument"
+  ],
+  "source": "https://sfxmint.com/sounds/instrument-whistle-08"
+ },
+ {
+  "file": "instrument/piano-major-chord-01.mp3",
+  "name": "Piano Major Chord 01",
+  "duration": 3.31,
+  "description": "One middle-register grand piano major chord struck once and allowed to decay naturally.",
+  "tags": [
+   "piano",
+   "major",
+   "chord"
+  ],
+  "source": "https://sfxmint.com/sounds/piano-major-chord-01"
+ },
+ {
+  "file": "instrument/single-harp-pluck-01.mp3",
+  "name": "Single Harp Pluck 01",
+  "duration": 2.92,
+  "description": "One harp string pluck with a natural ringing decay.",
+  "tags": [
+   "single",
+   "harp",
+   "pluck"
+  ],
+  "source": "https://sfxmint.com/sounds/single-harp-pluck-01"
+ },
+ {
+  "file": "instrument/temple-bell-01.mp3",
+  "name": "Temple Bell 01",
+  "duration": 5.09,
+  "description": "A temple bell sound for meditation and ceremonies, or for calm apps, in apps, videos and games.",
+  "tags": [
+   "temple",
+   "bell"
+  ],
+  "source": "https://sfxmint.com/sounds/temple-bell-01"
+ },
+ {
+  "file": "instrument/war-drum-01.mp3",
+  "name": "War Drum 01",
+  "duration": 5.82,
+  "description": "A war drum sound for marching armies and battles, or for rituals, in games and videos.",
+  "tags": [
+   "war",
+   "drum"
+  ],
+  "source": "https://sfxmint.com/sounds/war-drum-01"
+ },
+ {
+  "file": "mechanical/air-hiss-01.mp3",
+  "name": "Air Hiss 01",
+  "duration": 3.47,
+  "description": "An air hiss sound for pipes and machines, or for doors, in games and videos.",
+  "tags": [
+   "air",
+   "hiss"
+  ],
+  "source": "https://sfxmint.com/sounds/air-hiss-01"
+ },
+ {
+  "file": "mechanical/chainsaw-rev-01.mp3",
+  "name": "Chainsaw Rev 01",
+  "duration": 6.0,
+  "description": "A chainsaw sound for horror chases and lumberjack scenes in videos and games.",
+  "tags": [
+   "chainsaw",
+   "rev"
+  ],
+  "source": "https://sfxmint.com/sounds/chainsaw-rev-01"
+ },
+ {
+  "file": "mechanical/fishing-reel-winding-01.mp3",
+  "name": "Fishing Reel Winding 01",
+  "duration": 2.3,
+  "description": "One short fishing-reel winding passage with close mechanical clicks.",
+  "tags": [
+   "fishing",
+   "reel",
+   "winding"
+  ],
+  "source": "https://sfxmint.com/sounds/fishing-reel-winding-01"
+ },
+ {
+  "file": "mechanical/rope-pull.mp3",
+  "name": "Rope Pull",
+  "duration": 2.5,
+  "description": "Use this isolated rope pull event in a matching game, animation or film scene.",
+  "tags": [
+   "rope",
+   "pull"
+  ],
+  "source": "https://sfxmint.com/sounds/rope-pull"
+ },
+ {
+  "file": "mechanical/flashlight-switch-off-mechanical-click.mp3",
+  "name": "Flashlight Switch Off — Mechanical Click",
+  "duration": 0.42,
+  "description": "A single mechanical release click for switching a flashlight off.",
+  "tags": [
+   "flashlight",
+   "switch",
+   "click"
+  ],
+  "source": "https://sfxmint.com/sounds/flashlight-switch-off-mechanical-click"
+ },
+ {
+  "file": "mechanical/hand-saw-01.mp3",
+  "name": "Hand Saw 01",
+  "duration": 2.08,
+  "description": "A hand saw sound for workshop scenes and crafting games in games and videos.",
+  "tags": [
+   "hand",
+   "saw"
+  ],
+  "source": "https://sfxmint.com/sounds/hand-saw-01"
+ },
+ {
+  "file": "mechanical/mechanical-engine-39.mp3",
+  "name": "Sputtering Engine Running 39 (No Reverb)",
+  "duration": 4.0,
+  "description": "An engine running sound for vehicles and machinery backgrounds in games and videos.",
+  "tags": [
+   "sputtering",
+   "engine",
+   "running",
+   "mechanical"
+  ],
+  "source": "https://sfxmint.com/sounds/mechanical-engine-39"
+ },
+ {
+  "file": "mechanical/mechanical-lever-36.mp3",
+  "name": "Smooth Hydraulic Lever Pull 36",
+  "duration": 4.0,
+  "description": "A lever pull sound for puzzles and mechanisms, or for dungeon switches, in games.",
+  "tags": [
+   "smooth",
+   "hydraulic",
+   "lever",
+   "pull",
+   "deep",
+   "mechanical"
+  ],
+  "source": "https://sfxmint.com/sounds/mechanical-lever-36"
+ },
+ {
+  "file": "mechanical/mechanical-siren-02.mp3",
+  "name": "Police Wail Emergency Siren 02",
+  "duration": 6.0,
+  "description": "A siren sound for police and ambulance scenes, or for alarm warnings, in games and videos.",
+  "tags": [
+   "close",
+   "dry",
+   "mechanical",
+   "police",
+   "rich",
+   "siren"
+  ],
+  "source": "https://sfxmint.com/sounds/mechanical-siren-02"
+ },
+ {
+  "file": "mechanical/metronome-ticking-01.mp3",
+  "name": "Metronome Ticking 01",
+  "duration": 4.48,
+  "description": "A mechanical pendulum metronome ticking evenly at a moderate pace.",
+  "tags": [
+   "metronome",
+   "ticking"
+  ],
+  "source": "https://sfxmint.com/sounds/metronome-ticking-01"
+ },
+ {
+  "file": "mechanical/rope-release-01.mp3",
+  "name": "Rope Release 01",
+  "duration": 2.5,
+  "description": "A rope release sound for climbing scenes and ship rigging in games and videos.",
+  "tags": [
+   "rope",
+   "release"
+  ],
+  "source": "https://sfxmint.com/sounds/rope-release-01"
+ },
+ {
+  "file": "mechanical/steel-spike-scrape-01.mp3",
+  "name": "Steel Spike Scrape 01",
+  "duration": 2.12,
+  "description": "A steel spike scrape sound for spike traps and blades scraping metal in games and videos.",
+  "tags": [
+   "steel",
+   "spike",
+   "scrape"
+  ],
+  "source": "https://sfxmint.com/sounds/steel-spike-scrape-01"
+ },
+ {
+  "file": "ambience-nature/airplane-cabin-ambience-01.mp3",
+  "name": "Airplane Cabin Ambience 01",
+  "duration": 7.6,
+  "description": "A short airplane passenger cabin background with steady engine rumble and ventilation.",
+  "tags": [
+   "airplane",
+   "cabin",
+   "ambience"
+  ],
+  "source": "https://sfxmint.com/sounds/airplane-cabin-ambience-01"
+ },
+ {
+  "file": "ambience-nature/ambience-rain-03.mp3",
+  "name": "Lightly Drizzling Rain 03",
+  "duration": 10.0,
+  "description": "An airy rain sound for calm night backgrounds and rainy weather in videos and games.",
+  "tags": [
+   "ambience",
+   "bright",
+   "lightly",
+   "rain",
+   "reverb",
+   "room"
+  ],
+  "source": "https://sfxmint.com/sounds/ambience-rain-03"
+ },
+ {
+  "file": "ambience-nature/blizzard-wind-01.mp3",
+  "name": "Blizzard Wind 01",
+  "duration": 4.9,
+  "description": "A blizzard wind sound for snowstorms and mountains, or for survival games, in games and videos.",
+  "tags": [
+   "blizzard",
+   "wind"
+  ],
+  "source": "https://sfxmint.com/sounds/blizzard-wind-01"
+ },
+ {
+  "file": "ambience-nature/cave-ambience-01.mp3",
+  "name": "Cave Ambience 01",
+  "duration": 17.19,
+  "description": "A cave ambience sound for dungeons and mines, or for exploration levels, in games and videos.",
+  "tags": [
+   "cave",
+   "ambience"
+  ],
+  "source": "https://sfxmint.com/sounds/cave-ambience-01"
+ },
+ {
+  "file": "ambience-nature/factory-machinery-ambience-01.mp3",
+  "name": "Factory Machinery Ambience 01",
+  "duration": 5.91,
+  "description": "A factory machinery ambience sound for industrial levels and workshop scenes in games and videos.",
+  "tags": [
+   "factory",
+   "machinery",
+   "ambience"
+  ],
+  "source": "https://sfxmint.com/sounds/factory-machinery-ambience-01"
+ },
+ {
+  "file": "ambience-nature/wind-inside-a-dark-cave.mp3",
+  "name": "Wind Inside a Dark Cave",
+  "duration": 8.0,
+  "description": "Low wind moving through a dark cave, with soft air currents and a hollow stone resonance, about 8 seconds long. Use it for caves, dungeons and underground levels.",
+  "tags": [
+   "wind",
+   "inside",
+   "a",
+   "dark",
+   "cave"
+  ],
+  "source": "https://sfxmint.com/sounds/wind-inside-a-dark-cave"
+ },
+ {
+  "file": "ambience-nature/leaves-rustling.mp3",
+  "name": "Leaves Rustling",
+  "duration": 3.0,
+  "description": "Tree leaves rustling gently in a light breeze. Use it for forests, autumn scenes and outdoor backgrounds in games and videos.",
+  "tags": [
+   "leaves",
+   "rustling"
+  ],
+  "source": "https://sfxmint.com/sounds/growth-d669a37d4f9b3423686affba-part-1-v1"
+ },
+ {
+  "file": "ambience-nature/laboratory-ambience-01.mp3",
+  "name": "Laboratory Ambience 01",
+  "duration": 3.81,
+  "description": "A laboratory ambience sound for science scenes and labs, or for sci-fi games, in games and videos.",
+  "tags": [
+   "laboratory",
+   "ambience"
+  ],
+  "source": "https://sfxmint.com/sounds/laboratory-ambience-01"
+ },
+ {
+  "file": "ambience-nature/night-ambience-01.mp3",
+  "name": "Night Ambience 01",
+  "duration": 17.8,
+  "description": "A night ambience sound for night scenes and sleep apps in videos, games and apps.",
+  "tags": [
+   "night",
+   "ambience"
+  ],
+  "source": "https://sfxmint.com/sounds/night-ambience-01"
+ },
+ {
+  "file": "ambience-nature/ocean-surf-with-arriving-ship-horn.mp3",
+  "name": "Ocean Surf with Arriving Ship Horn",
+  "duration": 12.0,
+  "description": "Rolling ocean surf with a large ship horn sounding midway, about 12 seconds long. Use it for harbor arrivals, coastal scenes and travel videos.",
+  "tags": [
+   "ocean",
+   "surf",
+   "with",
+   "arriving",
+   "ship",
+   "horn"
+  ],
+  "source": "https://sfxmint.com/sounds/ocean-surf-with-arriving-ship-horn"
+ },
+ {
+  "file": "ambience-nature/river-ambience-05.mp3",
+  "name": "River Ambience 05",
+  "duration": 18.68,
+  "description": "A river ambience sound for nature backgrounds and riverbank scenes in videos, games and apps.",
+  "tags": [
+   "river",
+   "ambience"
+  ],
+  "source": "https://sfxmint.com/sounds/river-ambience-05"
+ },
+ {
+  "file": "ambience-nature/tension-drone-01.mp3",
+  "name": "Tension Drone 01",
+  "duration": 14.59,
+  "description": "A tension drone sound for thrillers and stealth, or for tense menus, in games and videos.",
+  "tags": [
+   "tension",
+   "drone"
+  ],
+  "source": "https://sfxmint.com/sounds/tension-drone-01"
+ },
+ {
+  "file": "vehicle/airplane-engine-01.mp3",
+  "name": "Airplane Engine 01",
+  "duration": 7.7,
+  "description": "An airplane engine sound for airfields and travel, or for vintage planes, in games and videos.",
+  "tags": [
+   "airplane",
+   "engine"
+  ],
+  "source": "https://sfxmint.com/sounds/airplane-engine-01"
+ },
+ {
+  "file": "vehicle/bus-engine-01.mp3",
+  "name": "Bus Engine 01",
+  "duration": 1.97,
+  "description": "A bus engine sound for cities and bus stops, or for travel, in games and videos.",
+  "tags": [
+   "bus",
+   "engine"
+  ],
+  "source": "https://sfxmint.com/sounds/bus-engine-01"
+ },
+ {
+  "file": "vehicle/car-door-opening-and-closing-01.mp3",
+  "name": "Car Door Opening And Closing 01",
+  "duration": 3.81,
+  "description": "One passenger car door opening and closing cycle.",
+  "tags": [
+   "car",
+   "door",
+   "opening",
+   "closing"
+  ],
+  "source": "https://sfxmint.com/sounds/car-door-opening-and-closing-01"
+ },
+ {
+  "file": "vehicle/car-on-gravel-01.mp3",
+  "name": "Car On Gravel 01",
+  "duration": 4.59,
+  "description": "A car on gravel sound for driveway arrivals and rural roads in videos and games.",
+  "tags": [
+   "car",
+   "gravel"
+  ],
+  "source": "https://sfxmint.com/sounds/car-on-gravel-01"
+ },
+ {
+  "file": "vehicle/cart-stops-01.mp3",
+  "name": "Cart Stops 01",
+  "duration": 2.5,
+  "description": "A cart rolling sound for warehouse scenes and market scenes in games and videos.",
+  "tags": [
+   "cart",
+   "stops"
+  ],
+  "source": "https://sfxmint.com/sounds/cart-stops-01"
+ },
+ {
+  "file": "vehicle/bicycle-freewheel-pass-by.mp3",
+  "name": "Bicycle Freewheel Pass By",
+  "duration": 3.0,
+  "description": "A bicycle coasting past with a quiet clicking freewheel and soft rolling tires. Use it for streets, parks and cycling scenes in videos and games.",
+  "tags": [
+   "bicycle",
+   "freewheel",
+   "pass",
+   "by"
+  ],
+  "source": "https://sfxmint.com/sounds/bicycle-freewheel-pass-by"
+ },
+ {
+  "file": "vehicle/train-horn.mp3",
+  "name": "Train Horn",
+  "duration": 3.0,
+  "description": "A distant locomotive sounding one long, low air horn. Use it for railway crossings, stations and travel scenes in films and games.",
+  "tags": [
+   "train",
+   "horn"
+  ],
+  "source": "https://sfxmint.com/sounds/growth-ff535f86871a296b5146422f-part-1-v1"
+ },
+ {
+  "file": "vehicle/jet-engine-01.mp3",
+  "name": "Jet Engine 01",
+  "duration": 3.5,
+  "description": "A jet engine sound for airports and aircraft, or for engines, in games and videos.",
+  "tags": [
+   "jet",
+   "engine"
+  ],
+  "source": "https://sfxmint.com/sounds/jet-engine-01"
+ },
+ {
+  "file": "vehicle/old-car-horn-01.mp3",
+  "name": "Old Car Horn 01",
+  "duration": 1.18,
+  "description": "An old car horn sound for slapstick comedy and old-timey street scenes in videos and games.",
+  "tags": [
+   "old",
+   "car",
+   "horn"
+  ],
+  "source": "https://sfxmint.com/sounds/old-car-horn-01"
+ },
+ {
+  "file": "vehicle/race-car-01.mp3",
+  "name": "Race Car 01",
+  "duration": 3.59,
+  "description": "A race car sound for racing games and motorsport videos in games and videos.",
+  "tags": [
+   "race",
+   "car"
+  ],
+  "source": "https://sfxmint.com/sounds/race-car-01"
+ },
+ {
+  "file": "vehicle/subway-train-01.mp3",
+  "name": "Subway Train 01",
+  "duration": 7.36,
+  "description": "A subway train sound for commutes and stations, or for city scenes, in games and videos.",
+  "tags": [
+   "subway",
+   "train"
+  ],
+  "source": "https://sfxmint.com/sounds/subway-train-01"
+ },
+ {
+  "file": "vehicle/truck-horn-01.mp3",
+  "name": "Truck Horn 01",
+  "duration": 2.24,
+  "description": "A truck horn sound for highway scenes and near misses in videos and games.",
+  "tags": [
+   "truck",
+   "horn"
+  ],
+  "source": "https://sfxmint.com/sounds/truck-horn-01"
+ },
+ {
+  "file": "music-notes/angelic-choir-01.mp3",
+  "name": "Angelic Choir 01",
+  "duration": 4.07,
+  "description": "An angelic choir sound for holy and revelation moments, or for victory screens, in videos and games.",
+  "tags": [
+   "angelic",
+   "choir"
+  ],
+  "source": "https://sfxmint.com/sounds/angelic-choir-01"
+ },
+ {
+  "file": "music-notes/choir-aah-03.mp3",
+  "name": "Choir Aah 03",
+  "duration": 5.04,
+  "description": "A choir aah sound for epic reveals and dark moments in videos and games.",
+  "tags": [
+   "choir",
+   "aah"
+  ],
+  "source": "https://sfxmint.com/sounds/choir-aah-03"
+ },
+ {
+  "file": "music-notes/flute-note-01.mp3",
+  "name": "Flute Note 01",
+  "duration": 3.36,
+  "description": "One middle-register concert flute note, gently tongued, held and released without accompaniment.",
+  "tags": [
+   "flute",
+   "note"
+  ],
+  "source": "https://sfxmint.com/sounds/flute-note-01"
+ },
+ {
+  "file": "music-notes/french-horn-note-01.mp3",
+  "name": "French Horn Note 01",
+  "duration": 3.33,
+  "description": "One sustained middle-register French horn note, softly tongued then held and released, without accompaniment.",
+  "tags": [
+   "french",
+   "horn",
+   "note"
+  ],
+  "source": "https://sfxmint.com/sounds/french-horn-note-01"
+ },
+ {
+  "file": "music-notes/news-intro-02.mp3",
+  "name": "News Intro 02",
+  "duration": 1.99,
+  "description": "A news intro sound for news parodies and video intros in videos.",
+  "tags": [
+   "news",
+   "intro"
+  ],
+  "source": "https://sfxmint.com/sounds/news-intro-02"
+ },
+ {
+  "file": "music-notes/tada-06.mp3",
+  "name": "Tada 06",
+  "duration": 1.58,
+  "description": "A tada sound for reveals and task done moments in apps, videos and games.",
+  "tags": [
+   "tada"
+  ],
+  "source": "https://sfxmint.com/sounds/tada-06"
+ },
+ {
+  "file": "music-notes/theremin-note-01.mp3",
+  "name": "Theremin Note 01",
+  "duration": 4.15,
+  "description": "One sustained theremin note with gentle vibrato and a small smooth pitch glide, without accompaniment.",
+  "tags": [
+   "theremin",
+   "note"
+  ],
+  "source": "https://sfxmint.com/sounds/theremin-note-01"
+ },
+ {
+  "file": "music-notes/trumpet-fanfare-05.mp3",
+  "name": "Trumpet Fanfare 05",
+  "duration": 2.07,
+  "description": "A trumpet fanfare sound for royal arrivals and victory moments in videos and games.",
+  "tags": [
+   "trumpet",
+   "fanfare"
+  ],
+  "source": "https://sfxmint.com/sounds/trumpet-fanfare-05"
+ },
+ {
+  "file": "crowd/angry-crowd-01.mp3",
+  "name": "Angry Crowd 01",
+  "duration": 5.8,
+  "description": "An angry crowd sound for protests and riots, or for hostile crowds, in games and videos.",
+  "tags": [
+   "angry",
+   "crowd"
+  ],
+  "source": "https://sfxmint.com/sounds/angry-crowd-01"
+ },
+ {
+  "file": "crowd/busy-market-crowd-murmur-walla-01.mp3",
+  "name": "Busy Market Crowd Murmur Walla 01",
+  "duration": 12.0,
+  "description": "A crowd murmur sound for busy public backgrounds and restaurant scenes in videos and games.",
+  "tags": [
+   "busy",
+   "market",
+   "crowd",
+   "murmur",
+   "walla"
+  ],
+  "source": "https://sfxmint.com/sounds/busy-market-crowd-murmur-walla-01"
+ },
+ {
+  "file": "crowd/crowd-applause-01.mp3",
+  "name": "Enthusiastic Crowd Applause 01",
+  "duration": 8.0,
+  "description": "An applause sound for performances and awards, or for celebrations, in videos, games and apps.",
+  "tags": [
+   "applause",
+   "crowd",
+   "enthusiastic",
+   "reverb",
+   "rich",
+   "spacious"
+  ],
+  "source": "https://sfxmint.com/sounds/crowd-applause-01"
+ },
+ {
+  "file": "crowd/crowd-boo-08.mp3",
+  "name": "Crowd Boo 08",
+  "duration": 3.26,
+  "description": "A crowd booing sound for failed performances and losing moments in videos and games.",
+  "tags": [
+   "crowd",
+   "boo"
+  ],
+  "source": "https://sfxmint.com/sounds/crowd-boo-08"
+ },
+ {
+  "file": "crowd/crowd-chant-01.mp3",
+  "name": "Crowd Chant 01",
+  "duration": 5.17,
+  "description": "A crowd chant sound for sports scenes and protest scenes in videos and games.",
+  "tags": [
+   "crowd",
+   "chant"
+  ],
+  "source": "https://sfxmint.com/sounds/crowd-chant-01"
+ },
+ {
+  "file": "crowd/crowd-cheer-43.mp3",
+  "name": "Kids Playground-Style Crowd Cheering 43",
+  "duration": 4.0,
+  "description": "A crowd cheer sound for wins and celebrations, or for sports scenes, in videos and games.",
+  "tags": [
+   "kids",
+   "playground-style",
+   "crowd",
+   "cheering",
+   "cheer"
+  ],
+  "source": "https://sfxmint.com/sounds/crowd-cheer-43"
+ },
+ {
+  "file": "crowd/crowd-groan-01.mp3",
+  "name": "Crowd Groan 01",
+  "duration": 2.5,
+  "description": "A crowd groan sound for missed shots and sports fails in videos and games.",
+  "tags": [
+   "crowd",
+   "groan"
+  ],
+  "source": "https://sfxmint.com/sounds/crowd-groan-01"
+ },
+ {
+  "file": "crowd/crowd-laughter-22.mp3",
+  "name": "Big Burst Crowd Laughter 22",
+  "duration": 10.0,
+  "description": "A crowd laughter sound for comedy scenes and funny reactions in videos and games.",
+  "tags": [
+   "big",
+   "crowd",
+   "deep",
+   "distant",
+   "laughter"
+  ],
+  "source": "https://sfxmint.com/sounds/crowd-laughter-22"
+ },
+ {
+  "file": "crowd/crowd-ooh-01.mp3",
+  "name": "Crowd Ooh 01",
+  "duration": 2.52,
+  "description": "A crowd ooh sound for impressive moments and tricks, or for talk shows, in videos and games.",
+  "tags": [
+   "crowd",
+   "ooh"
+  ],
+  "source": "https://sfxmint.com/sounds/crowd-ooh-01"
+ },
+ {
+  "file": "crowd/hushed-crowd-walla-short.mp3",
+  "name": "Hushed Crowd Walla Short",
+  "duration": 4.7,
+  "description": "A hushed crowd murmuring indistinctly in the background, about 4.7 seconds long. Use it for waiting rooms, lobbies and quiet audience scenes.",
+  "tags": [
+   "hushed",
+   "crowd",
+   "walla",
+   "short"
+  ],
+  "source": "https://sfxmint.com/sounds/hushed-crowd-walla-short"
+ },
+ {
+  "file": "crowd/theater-lobby-crowd-murmur-walla.mp3",
+  "name": "Theater Lobby Crowd Murmur Walla",
+  "duration": 7.0,
+  "description": "Soft, indistinct crowd murmur in a theater lobby, about 7 seconds long. Use it for intermissions, foyers and audience backgrounds in films and games.",
+  "tags": [
+   "theater",
+   "lobby",
+   "crowd",
+   "murmur",
+   "walla"
+  ],
+  "source": "https://sfxmint.com/sounds/theater-lobby-crowd-murmur-walla"
+ },
+ {
+  "file": "crowd/restaurant-background-crowd-murmur-walla.mp3",
+  "name": "Restaurant Background Crowd Murmur Walla",
+  "duration": 8.0,
+  "description": "Soft, indistinct restaurant crowd murmur, about 8 seconds long. Use it for dining rooms, cafés and busy interior backgrounds in films and games.",
+  "tags": [
+   "restaurant",
+   "background",
+   "crowd",
+   "murmur",
+   "walla"
+  ],
+  "source": "https://sfxmint.com/sounds/restaurant-background-crowd-murmur-walla"
+ },
+ {
+  "file": "animal/animal-bird-03.mp3",
+  "name": "Melodic Warbling Bird Chirping 03",
+  "duration": 4.0,
+  "description": "A bright bird chirping sound for nature scenes and morning backgrounds in videos and games.",
+  "tags": [
+   "animal",
+   "bird",
+   "melodic",
+   "outdoor",
+   "rich"
+  ],
+  "source": "https://sfxmint.com/sounds/animal-bird-03"
+ },
+ {
+  "file": "animal/animal-owl-01.mp3",
+  "name": "Deep Resonant Owl Hooting 01",
+  "duration": 2.0,
+  "description": "A dark owl hoot sound for night forest scenes and spooky moments in videos and games.",
+  "tags": [
+   "animal",
+   "bright",
+   "close",
+   "deep",
+   "dry",
+   "owl"
+  ],
+  "source": "https://sfxmint.com/sounds/animal-owl-01"
+ },
+ {
+  "file": "animal/camel-grumble-01.mp3",
+  "name": "Camel Grumble 01",
+  "duration": 4.1,
+  "description": "One camel producing a low throaty grumbling call.",
+  "tags": [
+   "camel",
+   "grumble"
+  ],
+  "source": "https://sfxmint.com/sounds/camel-grumble-01"
+ },
+ {
+  "file": "animal/crow-call-sequence-01.mp3",
+  "name": "Crow Call Sequence 01",
+  "duration": 2.5,
+  "description": "A crow caw sound for ominous moments and graveyard scenes in videos and games.",
+  "tags": [
+   "crow",
+   "call",
+   "sequence"
+  ],
+  "source": "https://sfxmint.com/sounds/crow-call-sequence-01"
+ },
+ {
+  "file": "animal/dolphin-01.mp3",
+  "name": "Dolphin 01",
+  "duration": 2.51,
+  "description": "A dolphin sound for ocean scenes and sea life apps in videos, games and apps.",
+  "tags": [
+   "dolphin"
+  ],
+  "source": "https://sfxmint.com/sounds/dolphin-01"
+ },
+ {
+  "file": "animal/grasshopper-01.mp3",
+  "name": "Grasshopper 01",
+  "duration": 2.87,
+  "description": "A grasshopper sound for meadows and summer days, or for nature scenes, in videos and games.",
+  "tags": [
+   "grasshopper"
+  ],
+  "source": "https://sfxmint.com/sounds/grasshopper-01"
+ },
+ {
+  "file": "animal/giraffe-low-hum.mp3",
+  "name": "Giraffe Low Hum",
+  "duration": 3.5,
+  "description": "An isolated low humming vocalization from a giraffe at rest, a soft sustained resonant breath-supported harmonic hum with slight natural wavering, one short phrase ending gently. Natural animal texture. No human humming, words, singing, music, lion roar, cow moo, other animals or background zoo noise.",
+  "tags": [
+   "giraffe",
+   "low",
+   "hum"
+  ],
+  "source": "https://sfxmint.com/sounds/giraffe-low-hum"
+ },
+ {
+  "file": "animal/swallow-bird-call.mp3",
+  "name": "Swallow Bird Call",
+  "duration": 2.5,
+  "description": "Trigger swallow bird call within the established animal calls scene.",
+  "tags": [
+   "swallow",
+   "bird",
+   "call"
+  ],
+  "source": "https://sfxmint.com/sounds/swallow-bird-call"
+ },
+ {
+  "file": "animal/hyena-laugh-01.mp3",
+  "name": "Hyena Laugh 01",
+  "duration": 4.73,
+  "description": "A hyena laugh sound for savanna scenes and villain laughs in videos and games.",
+  "tags": [
+   "hyena",
+   "laugh"
+  ],
+  "source": "https://sfxmint.com/sounds/hyena-laugh-01"
+ },
+ {
+  "file": "animal/peacock-calls-01.mp3",
+  "name": "Peacock Calls 01",
+  "duration": 3.32,
+  "description": "A peacock giving two loud piercing calls outdoors.",
+  "tags": [
+   "peacock",
+   "calls"
+  ],
+  "source": "https://sfxmint.com/sounds/peacock-calls-01"
+ },
+ {
+  "file": "animal/rat-squeak-01.mp3",
+  "name": "Rat Squeak 01",
+  "duration": 1.43,
+  "description": "A rat squeak sound for sewers and pests, or for horror, in games and videos.",
+  "tags": [
+   "rat",
+   "squeak"
+  ],
+  "source": "https://sfxmint.com/sounds/rat-squeak-01"
+ },
+ {
+  "file": "animal/short-dolphin-style-call-01.mp3",
+  "name": "Short Dolphin-Style Call 01",
+  "duration": 2.82,
+  "description": "One short generated dolphin-style vocal phrase with whistles and clicks, without a surrounding water scene.",
+  "tags": [
+   "short",
+   "dolphin-style",
+   "call"
+  ],
+  "source": "https://sfxmint.com/sounds/short-dolphin-style-call-01"
+ },
+ {
+  "file": "human/apple-bite-01.mp3",
+  "name": "Apple Bite 01",
+  "duration": 3.0,
+  "description": "A food crunch sound for snacks and eating in games, or for food videos, in games and videos.",
+  "tags": [
+   "apple",
+   "bite"
+  ],
+  "source": "https://sfxmint.com/sounds/apple-bite-01"
+ },
+ {
+  "file": "human/crying-01.mp3",
+  "name": "Crying 01",
+  "duration": 3.79,
+  "description": "A crying sound for sad scenes and drama in videos and games.",
+  "tags": [
+   "crying"
+  ],
+  "source": "https://sfxmint.com/sounds/crying-01"
+ },
+ {
+  "file": "human/female-scream-01.mp3",
+  "name": "Female Scream 01",
+  "duration": 2.97,
+  "description": "A female scream sound for horror and jump scares, or for panic scenes, in games and videos.",
+  "tags": [
+   "female",
+   "scream"
+  ],
+  "source": "https://sfxmint.com/sounds/female-scream-01"
+ },
+ {
+  "file": "human/single-cough.mp3",
+  "name": "Single Cough",
+  "duration": 2.5,
+  "description": "A single short adult cough. Use it for characters, waiting rooms and awkward pauses in videos, games and animations.",
+  "tags": [
+   "single",
+   "cough"
+  ],
+  "source": "https://sfxmint.com/sounds/single-cough"
+ },
+ {
+  "file": "human/snoring.mp3",
+  "name": "Snoring",
+  "duration": 8.0,
+  "description": "A snoring sound for sleeping characters and comedy scenes in videos and games.",
+  "tags": [
+   "snoring"
+  ],
+  "source": "https://sfxmint.com/sounds/growth-4057608b34711f062d28e83e-retry"
+ },
+ {
+  "file": "human/soft-giggle.mp3",
+  "name": "Soft Giggle",
+  "duration": 2.5,
+  "description": "A soft, brief adult giggle. Use it for playful reactions, flirting and light comedy moments in videos, games and animations.",
+  "tags": [
+   "soft",
+   "giggle"
+  ],
+  "source": "https://sfxmint.com/sounds/soft-giggle"
+ },
+ {
+  "file": "human/exertion-breathing.mp3",
+  "name": "Exertion Breathing",
+  "duration": 2.5,
+  "description": "Heavy, uneven adult breathing after physical effort. Use it for tired characters, workouts and chase aftermaths in games and videos.",
+  "tags": [
+   "exertion",
+   "breathing"
+  ],
+  "source": "https://sfxmint.com/sounds/exertion-breathing"
+ },
+ {
+  "file": "human/closed-mouth-chewing.mp3",
+  "name": "Closed Mouth Chewing",
+  "duration": 3.0,
+  "description": "Gentle closed-mouth chewing after a bite. Use it for eating scenes, food videos and character idle animations.",
+  "tags": [
+   "closed",
+   "mouth",
+   "chewing"
+  ],
+  "source": "https://sfxmint.com/sounds/closed-mouth-chewing"
+ },
+ {
+  "file": "human/quiet-crying.mp3",
+  "name": "Quiet Crying",
+  "duration": 4.5,
+  "description": "Play a short crying passage while a character visibly grieves.",
+  "tags": [
+   "quiet",
+   "crying"
+  ],
+  "source": "https://sfxmint.com/sounds/quiet-crying"
+ },
+ {
+  "file": "human/hiccup-01.mp3",
+  "name": "Hiccup 01",
+  "duration": 0.45,
+  "description": "A hiccup sound for comedy moments and drunk characters in videos and games.",
+  "tags": [
+   "hiccup"
+  ],
+  "source": "https://sfxmint.com/sounds/hiccup-01"
+ },
+ {
+  "file": "human/laugh-01.mp3",
+  "name": "Laugh 01",
+  "duration": 3.42,
+  "description": "A laugh sound for comedy moments and villain reveals in videos and games.",
+  "tags": [
+   "laugh"
+  ],
+  "source": "https://sfxmint.com/sounds/laugh-01"
+ },
+ {
+  "file": "human/pre-sneeze-intake-01.mp3",
+  "name": "Pre-Sneeze Intake 01",
+  "duration": 2.5,
+  "description": "A sneeze and sniffle sound for cold and flu scenes, or for comedy timing, in videos, games and apps.",
+  "tags": [
+   "pre-sneeze",
+   "intake"
+  ],
+  "source": "https://sfxmint.com/sounds/pre-sneeze-intake-01"
+ },
+ {
+  "file": "transition/arrow-flyby-01.mp3",
+  "name": "Arrow Flyby 01",
+  "duration": 1.07,
+  "description": "One arrow flying quickly past the listener with a short airy whoosh.",
+  "tags": [
+   "arrow",
+   "flyby"
+  ],
+  "source": "https://sfxmint.com/sounds/arrow-flyby-01"
+ },
+ {
+  "file": "transition/cinematic-boom-01.mp3",
+  "name": "Cinematic Boom 01",
+  "duration": 3.67,
+  "description": "A heavy cinematic hit with a crunching debris layer and deep boom, for trailers and action beats.",
+  "tags": [
+   "cinematic",
+   "boom"
+  ],
+  "source": "https://sfxmint.com/sounds/cinematic-boom-01"
+ },
+ {
+  "file": "transition/dun-dun-dun-01.mp3",
+  "name": "Dun Dun Dun 01",
+  "duration": 3.0,
+  "description": "A dun dun dun sound for plot twists and reveals, or for comedy timing, in videos and games.",
+  "tags": [
+   "dun"
+  ],
+  "source": "https://sfxmint.com/sounds/dun-dun-dun-01"
+ },
+ {
+  "file": "transition/tape-stop.mp3",
+  "name": "Tape Stop",
+  "duration": 1.6,
+  "description": "A sustained electronic tone slows down like a tape machine losing power, dropping in pitch until it stops.",
+  "tags": [
+   "tape",
+   "stop"
+  ],
+  "source": "https://sfxmint.com/sounds/tape-stop"
+ },
+ {
+  "file": "transition/spinning-shuriken-flyby.mp3",
+  "name": "Spinning Shuriken Flyby",
+  "duration": 1.2,
+  "description": "One small fast spinning steel throwing star passes close by, a tight thin airy metallic whizz with a subtle rapidly fluttering texture, quick approach and clean receding tail. One flight pass only. No impact, sword clash, scraping blade, gunshot, laser tone, repeated throws, voice or music.",
+  "tags": [
+   "spinning",
+   "shuriken",
+   "flyby"
+  ],
+  "source": "https://sfxmint.com/sounds/spinning-shuriken-flyby"
+ },
+ {
+  "file": "transition/reverse-impact.mp3",
+  "name": "Reverse Impact",
+  "duration": 2.0,
+  "description": "A short reversed impact that swells up to a sharp end. Use it for transitions, cuts and reveals in videos and games.",
+  "tags": [
+   "reverse",
+   "impact"
+  ],
+  "source": "https://sfxmint.com/sounds/reverse-impact"
+ },
+ {
+  "file": "transition/logo-reveal-01.mp3",
+  "name": "Logo Reveal 01",
+  "duration": 3.57,
+  "description": "A logo reveal sound for logo intros and app launch screens in videos and apps.",
+  "tags": [
+   "logo",
+   "reveal"
+  ],
+  "source": "https://sfxmint.com/sounds/logo-reveal-01"
+ },
+ {
+  "file": "transition/132-bpm-riser.mp3",
+  "name": "132 BPM Riser",
+  "duration": 4.0,
+  "description": "A rising sound with a steady 132 BPM pulse. Use it to build into a drop or scene change in videos and games.",
+  "tags": [
+   "bpm",
+   "riser"
+  ],
+  "source": "https://sfxmint.com/sounds/132-bpm-riser"
+ },
+ {
+  "file": "transition/short-video-impact-01.mp3",
+  "name": "Short Video Impact 01",
+  "duration": 0.65,
+  "description": "A trailer impact hit sound for trailers and intros, or for title reveals, in videos and games.",
+  "tags": [
+   "impact",
+   "video",
+   "short",
+   "one shot",
+   "edited",
+   "impact hit"
+  ],
+  "source": "https://sfxmint.com/sounds/short-video-impact-01"
+ },
+ {
+  "file": "transition/short-video-whoosh-01.mp3",
+  "name": "Short Video Whoosh 01",
+  "duration": 0.55,
+  "description": "A whoosh sound for transitions and fast motion in videos and games.",
+  "tags": [
+   "whoosh",
+   "video",
+   "short",
+   "one shot",
+   "edited"
+  ],
+  "source": "https://sfxmint.com/sounds/short-video-whoosh-01"
+ },
+ {
+  "file": "transition/transition-glitch-08.mp3",
+  "name": "Soft Digital Glitch Stutter 08 (No Reverb)",
+  "duration": 4.0,
+  "description": "A glitch sound for glitch transitions and tech errors in videos, games and apps.",
+  "tags": [
+   "soft",
+   "digital",
+   "glitch",
+   "stutter",
+   "deep",
+   "transition"
+  ],
+  "source": "https://sfxmint.com/sounds/transition-glitch-08"
+ },
+ {
+  "file": "transition/transition-riser-01.mp3",
+  "name": "Synthetic Cinematic Riser 01",
+  "duration": 2.0,
+  "description": "A dark riser sound for build-ups before drops and trailers in videos and games.",
+  "tags": [
+   "deep",
+   "reverb",
+   "riser",
+   "room",
+   "synthetic",
+   "transition"
+  ],
+  "source": "https://sfxmint.com/sounds/transition-riser-01"
+ },
+ {
+  "file": "impact/arrow-impact-01.mp3",
+  "name": "Arrow Impact 01",
+  "duration": 0.51,
+  "description": "An arrow impact sound for archery and combat, or for hunting games, in games and videos.",
+  "tags": [
+   "arrow",
+   "impact"
+  ],
+  "source": "https://sfxmint.com/sounds/arrow-impact-01"
+ },
+ {
+  "file": "impact/body-fall-01.mp3",
+  "name": "Body Fall 01",
+  "duration": 1.3,
+  "description": "A body fall sound for knockouts and falls, or for fight scenes, in games and videos.",
+  "tags": [
+   "body",
+   "fall"
+  ],
+  "source": "https://sfxmint.com/sounds/body-fall-01"
+ },
+ {
+  "file": "impact/chisel-01.mp3",
+  "name": "Chisel 01",
+  "duration": 3.83,
+  "description": "A chisel sound for sculpting and woodworking, or for workshops, in games and videos.",
+  "tags": [
+   "chisel"
+  ],
+  "source": "https://sfxmint.com/sounds/chisel-01"
+ },
+ {
+  "file": "impact/flamethrower-01.mp3",
+  "name": "Flamethrower 01",
+  "duration": 1.95,
+  "description": "A flamethrower sound for weapons and attacks, or for action games, in games and videos.",
+  "tags": [
+   "flamethrower"
+  ],
+  "source": "https://sfxmint.com/sounds/flamethrower-01"
+ },
+ {
+  "file": "impact/soft-body-heavy-thud.mp3",
+  "name": "Soft Body Heavy Thud",
+  "duration": 1.0,
+  "description": "A soft, heavy body thud with a rounded low impact. Use it for falls, knockdowns and bodies hitting the ground in games and films.",
+  "tags": [
+   "soft",
+   "body",
+   "heavy",
+   "thud"
+  ],
+  "source": "https://sfxmint.com/sounds/soft-body-heavy-thud"
+ },
+ {
+  "file": "impact/hammer-01.mp3",
+  "name": "Hammer 01",
+  "duration": 0.68,
+  "description": "A hammer sound for building and repair, or for crafting games, in games and videos.",
+  "tags": [
+   "hammer"
+  ],
+  "source": "https://sfxmint.com/sounds/hammer-01"
+ },
+ {
+  "file": "impact/impact-crate-break-08.mp3",
+  "name": "Crunchy Wooden Crate Breaking 08 (No Reverb)",
+  "duration": 2.0,
+  "description": "A wooden crate break sound for breakable objects and loot crates in games.",
+  "tags": [
+   "crunchy",
+   "wooden",
+   "crate",
+   "breaking",
+   "crate-break",
+   "impact",
+   "rich"
+  ],
+  "source": "https://sfxmint.com/sounds/impact-crate-break-08"
+ },
+ {
+  "file": "impact/impact-slam-35.mp3",
+  "name": "Short Heavy Object Slam 35",
+  "duration": 1.0,
+  "description": "A heavy slam sound for heavy objects hitting and dramatic hits in games and videos.",
+  "tags": [
+   "close",
+   "dry",
+   "impact",
+   "short",
+   "slam"
+  ],
+  "source": "https://sfxmint.com/sounds/impact-slam-35"
+ },
+ {
+  "file": "impact/knife-stab-01.mp3",
+  "name": "Knife Stab 01",
+  "duration": 0.55,
+  "description": "A knife stab sound for horror kills and combat hits in games and videos.",
+  "tags": [
+   "knife",
+   "stab"
+  ],
+  "source": "https://sfxmint.com/sounds/knife-stab-01"
+ },
+ {
+  "file": "impact/reveal-impact-01.mp3",
+  "name": "Reveal Impact 01",
+  "duration": 1.38,
+  "description": "One compact designed reveal impact with a quick onset and short fading tail.",
+  "tags": [
+   "reveal",
+   "impact"
+  ],
+  "source": "https://sfxmint.com/sounds/reveal-impact-01"
+ },
+ {
+  "file": "impact/shotgun-01.mp3",
+  "name": "Shotgun 01",
+  "duration": 1.57,
+  "description": "A shotgun sound for shooters and action, or for hunting, in games and videos.",
+  "tags": [
+   "shotgun"
+  ],
+  "source": "https://sfxmint.com/sounds/shotgun-01"
+ },
+ {
+  "file": "impact/stylized-bone-crack-01.mp3",
+  "name": "Stylized Bone Crack 01",
+  "duration": 0.99,
+  "description": "A bone crack sound for fight finishers and horror injuries in games and videos.",
+  "tags": [
+   "stylized",
+   "bone",
+   "crack"
+  ],
+  "source": "https://sfxmint.com/sounds/stylized-bone-crack-01"
+ },
+ {
+  "file": "office-tech/restrained-short-wood-tap.mp3",
+  "name": "Restrained Short Wood Tap",
+  "duration": 0.44,
+  "description": "A single soft wooden tap, short and restrained. Use it for subtle button presses, desk knocks and quiet interface feedback in apps and games.",
+  "tags": [
+   "restrained",
+   "short",
+   "wood",
+   "tap"
+  ],
+  "source": "https://sfxmint.com/sounds/restrained-short-wood-tap"
+ },
+ {
+  "file": "office-tech/camera-focus-motor-01.mp3",
+  "name": "Camera Focus Motor 01",
+  "duration": 2.5,
+  "description": "A camera zoom and focus sound for photo apps and surveillance scenes in apps, videos and games.",
+  "tags": [
+   "camera",
+   "focus",
+   "motor"
+  ],
+  "source": "https://sfxmint.com/sounds/camera-focus-motor-01"
+ },
+ {
+  "file": "office-tech/empty-banknote-counter-01.mp3",
+  "name": "Empty Banknote Counter 01",
+  "duration": 2.5,
+  "description": "A money counting sound for banks and shops, or for money games, in games, videos and apps.",
+  "tags": [
+   "empty",
+   "banknote",
+   "counter"
+  ],
+  "source": "https://sfxmint.com/sounds/empty-banknote-counter-01"
+ },
+ {
+  "file": "office-tech/desk-drawer-close.mp3",
+  "name": "Desk Drawer Close",
+  "duration": 3.0,
+  "description": "A small wooden desk drawer sliding shut with a soft wooden stop. Use it for offices, bedrooms and searching scenes in games and videos.",
+  "tags": [
+   "desk",
+   "drawer",
+   "close"
+  ],
+  "source": "https://sfxmint.com/sounds/desk-drawer-close"
+ },
+ {
+  "file": "office-tech/microphone-pickup-click.mp3",
+  "name": "Microphone Pickup Click",
+  "duration": 2.0,
+  "description": "A handheld microphone being picked up, a small casing click and brief handling. Use it for stage, podcast and broadcast scenes in videos.",
+  "tags": [
+   "microphone",
+   "pickup",
+   "click"
+  ],
+  "source": "https://sfxmint.com/sounds/microphone-pickup-click"
+ },
+ {
+  "file": "office-tech/marker-writing-01.mp3",
+  "name": "Marker Writing 01",
+  "duration": 0.65,
+  "description": "A marker writing sound for classroom scenes and drawing apps in videos, apps and games.",
+  "tags": [
+   "marker",
+   "writing"
+  ],
+  "source": "https://sfxmint.com/sounds/marker-writing-01"
+ },
+ {
+  "file": "office-tech/office-camera-08.mp3",
+  "name": "Single Dslr Camera Shutter 08",
+  "duration": 2.0,
+  "description": "A bright camera shutter sound for taking photos and screenshots in apps and videos.",
+  "tags": [
+   "camera",
+   "close",
+   "dry",
+   "office",
+   "rich",
+   "single"
+  ],
+  "source": "https://sfxmint.com/sounds/office-camera-08"
+ },
+ {
+  "file": "office-tech/office-elevator-08.mp3",
+  "name": "Double Elevator Arrival Ding 08",
+  "duration": 2.0,
+  "description": "An elevator ding sound for elevators and arrival cues in videos, games and apps.",
+  "tags": [
+   "double",
+   "elevator",
+   "arrival",
+   "ding",
+   "office"
+  ],
+  "source": "https://sfxmint.com/sounds/office-elevator-08"
+ },
+ {
+  "file": "office-tech/office-pen-17.mp3",
+  "name": "Writing Scribble On Paper Pen Clicking 17",
+  "duration": 2.0,
+  "description": "A bright pen click sound for office scenes and nervous habits in videos and games.",
+  "tags": [
+   "dry",
+   "office",
+   "pen",
+   "punchy",
+   "writing"
+  ],
+  "source": "https://sfxmint.com/sounds/office-pen-17"
+ },
+ {
+  "file": "office-tech/office-ringtone-01.mp3",
+  "name": "Marimba-Style Phone Ringtone 01",
+  "duration": 3.0,
+  "description": "A phone ringtone sound for incoming calls and phone scenes in apps, videos and games.",
+  "tags": [
+   "marimba-style",
+   "office",
+   "reverb",
+   "ringtone",
+   "room"
+  ],
+  "source": "https://sfxmint.com/sounds/office-ringtone-01"
+ },
+ {
+  "file": "office-tech/pa-feedback-01.mp3",
+  "name": "PA Feedback 01",
+  "duration": 2.5,
+  "description": "A microphone feedback sound for stage scenes and awkward announcements in videos and games.",
+  "tags": [
+   "pa",
+   "feedback"
+  ],
+  "source": "https://sfxmint.com/sounds/pa-feedback-01"
+ },
+ {
+  "file": "office-tech/radio-carrier-lock-01.mp3",
+  "name": "Radio Carrier Lock 01",
+  "duration": 4.5,
+  "description": "A radio sound for radio scenes and searching for a signal in games and videos.",
+  "tags": [
+   "radio",
+   "carrier",
+   "lock"
+  ],
+  "source": "https://sfxmint.com/sounds/radio-carrier-lock-01"
+ },
+ {
+  "file": "fire-electric/short-fireplace-crackle.mp3",
+  "name": "Short Fireplace Crackle",
+  "duration": 4.8,
+  "description": "Steady fireplace crackles in a room, about 4.8 seconds long. Use it for cozy interiors, cabins and winter scenes in games and videos.",
+  "tags": [
+   "short",
+   "fireplace",
+   "crackle"
+  ],
+  "source": "https://sfxmint.com/sounds/short-fireplace-crackle"
+ },
+ {
+  "file": "fire-electric/distant-bonfire-fire-crackling-01.mp3",
+  "name": "Distant Bonfire Fire Crackling 01",
+  "duration": 3.55,
+  "description": "A fire crackling sound for campfire scenes and burning objects in videos and games.",
+  "tags": [
+   "distant",
+   "bonfire",
+   "fire",
+   "crackling"
+  ],
+  "source": "https://sfxmint.com/sounds/distant-bonfire-fire-crackling-01"
+ },
+ {
+  "file": "fire-electric/fire-electric-fuse-08.mp3",
+  "name": "Long Bomb Fuse Burning Hiss 08",
+  "duration": 6.0,
+  "description": "A burning fuse sound for bombs about to explode and countdown tension in games and videos.",
+  "tags": [
+   "long",
+   "bomb",
+   "fuse",
+   "burning",
+   "hiss",
+   "deep",
+   "fire-electric"
+  ],
+  "source": "https://sfxmint.com/sounds/fire-electric-fuse-08"
+ },
+ {
+  "file": "fire-electric/fire-electric-hum-39.mp3",
+  "name": "Power Line Electric Hum 39",
+  "duration": 6.0,
+  "description": "An electric hum sound for machines and power rooms, or for sci-fi backgrounds, in games and videos.",
+  "tags": [
+   "power",
+   "line",
+   "electric",
+   "hum",
+   "fire-electric"
+  ],
+  "source": "https://sfxmint.com/sounds/fire-electric-hum-39"
+ },
+ {
+  "file": "fire-electric/fire-electric-whoosh-flame-36.mp3",
+  "name": "Gas Burner Flame Whoosh Burst 36",
+  "duration": 6.0,
+  "description": "A fire whoosh sound for fire spells and fireballs, or for flame bursts, in games and videos.",
+  "tags": [
+   "gas",
+   "burner",
+   "flame",
+   "whoosh",
+   "burst",
+   "fire-electric",
+   "whoosh-flame"
+  ],
+  "source": "https://sfxmint.com/sounds/fire-electric-whoosh-flame-36"
+ },
+ {
+  "file": "fire-electric/fire-electric-zap-36.mp3",
+  "name": "Sci-Fi Styled Electric Zap 36",
+  "duration": 6.0,
+  "description": "An electric zap sound for electric attacks and shocks in games and videos.",
+  "tags": [
+   "sci-fi",
+   "styled",
+   "electric",
+   "zap",
+   "fire-electric"
+  ],
+  "source": "https://sfxmint.com/sounds/fire-electric-zap-36"
+ },
+ {
+  "file": "fire-electric/gentle-fire-crackling-01.mp3",
+  "name": "Gentle Fire Crackling 01",
+  "duration": 6.0,
+  "description": "Gentle fire crackling, about 6 seconds long. Use it for campfires, hearths and cozy background scenes in games and videos.",
+  "tags": [
+   "gentle",
+   "fire",
+   "crackling"
+  ],
+  "source": "https://sfxmint.com/sounds/gentle-fire-crackling-01"
+ },
+ {
+  "file": "fire-electric/firecracker-fuse.mp3",
+  "name": "Firecracker Fuse",
+  "duration": 5.0,
+  "description": "Use this isolated firecracker fuse event in a matching game, animation or film scene.",
+  "tags": [
+   "firecracker",
+   "fuse"
+  ],
+  "source": "https://sfxmint.com/sounds/firecracker-fuse"
+ },
+ {
+  "file": "fire-electric/lighter-flick-01.mp3",
+  "name": "Lighter Flick 01",
+  "duration": 0.49,
+  "description": "A lighter flick sound for smoking scenes and lighting a fire in videos and games.",
+  "tags": [
+   "lighter",
+   "flick"
+  ],
+  "source": "https://sfxmint.com/sounds/lighter-flick-01"
+ },
+ {
+  "file": "fire-electric/match-strike-01.mp3",
+  "name": "Match Strike 01",
+  "duration": 2.46,
+  "description": "One wooden match struck along a matchbox, igniting with a brief flare and settling into a small flame.",
+  "tags": [
+   "match",
+   "strike"
+  ],
+  "source": "https://sfxmint.com/sounds/match-strike-01"
+ },
+ {
+  "file": "fire-electric/sparkler-01.mp3",
+  "name": "Sparkler 01",
+  "duration": 2.59,
+  "description": "A sparkler sound for celebrations and parties, or for emergencies, in videos and games.",
+  "tags": [
+   "sparkler"
+  ],
+  "source": "https://sfxmint.com/sounds/sparkler-01"
+ },
+ {
+  "file": "fire-electric/tape-hiss-01.mp3",
+  "name": "Tape Hiss 01",
+  "duration": 5.82,
+  "description": "A short continuous analog tape recording hiss texture.",
+  "tags": [
+   "tape",
+   "hiss"
+  ],
+  "source": "https://sfxmint.com/sounds/tape-hiss-01"
+ },
+ {
+  "file": "paper-fabric/bag-rummage-01.mp3",
+  "name": "Bag Rummage 01",
+  "duration": 2.32,
+  "description": "A bag sound for inventories and searches, or for arriving home, in games and videos.",
+  "tags": [
+   "bag",
+   "rummage"
+  ],
+  "source": "https://sfxmint.com/sounds/bag-rummage-01"
+ },
+ {
+  "file": "paper-fabric/cardboard-box-close-01.mp3",
+  "name": "Cardboard Box Close 01",
+  "duration": 2.5,
+  "description": "A cardboard box sound for unboxing and deliveries, or for loot crates, in videos, games and apps.",
+  "tags": [
+   "cardboard",
+   "box",
+   "close"
+  ],
+  "source": "https://sfxmint.com/sounds/cardboard-box-close-01"
+ },
+ {
+  "file": "paper-fabric/plastic-crinkle.mp3",
+  "name": "Plastic Crinkle",
+  "duration": 2.5,
+  "description": "Use this isolated plastic crinkle event in a matching game, animation or film scene.",
+  "tags": [
+   "plastic",
+   "crinkle"
+  ],
+  "source": "https://sfxmint.com/sounds/plastic-crinkle"
+ },
+ {
+  "file": "paper-fabric/banknote-rub.mp3",
+  "name": "Banknote Rub",
+  "duration": 2.5,
+  "description": "Paper banknotes rubbed together with a thin, crisp friction. Use it for counting money, payments and shop scenes in games, apps and videos.",
+  "tags": [
+   "banknote",
+   "rub"
+  ],
+  "source": "https://sfxmint.com/sounds/banknote-rub"
+ },
+ {
+  "file": "paper-fabric/bag-adjustment.mp3",
+  "name": "Bag Adjustment",
+  "duration": 2.5,
+  "description": "A backpack being adjusted, with short strap friction and fabric movement. Use it for travel, hiking and character idle movement in games.",
+  "tags": [
+   "bag",
+   "adjustment"
+  ],
+  "source": "https://sfxmint.com/sounds/bag-adjustment"
+ },
+ {
+  "file": "paper-fabric/paper-plane-flight.mp3",
+  "name": "Paper Plane Flight",
+  "duration": 2.5,
+  "description": "A paper airplane gliding past with a very soft papery flutter. Use it for classroom scenes, messages and playful transitions in videos and apps.",
+  "tags": [
+   "paper",
+   "plane",
+   "flight"
+  ],
+  "source": "https://sfxmint.com/sounds/paper-plane-flight"
+ },
+ {
+  "file": "paper-fabric/bag-lift.mp3",
+  "name": "Bag Lift",
+  "duration": 2.5,
+  "description": "Trigger bag lift within the established survival interactions scene.",
+  "tags": [
+   "bag",
+   "lift"
+  ],
+  "source": "https://sfxmint.com/sounds/bag-lift"
+ },
+ {
+  "file": "paper-fabric/paper-fabric-card-flip-06.mp3",
+  "name": "Single Playing Card Flip 06",
+  "duration": 1.0,
+  "description": "A bright card flip sound for card games and flip animations in games and apps.",
+  "tags": [
+   "card-flip",
+   "close",
+   "deep",
+   "dry",
+   "paper-fabric",
+   "single"
+  ],
+  "source": "https://sfxmint.com/sounds/paper-fabric-card-flip-06"
+ },
+ {
+  "file": "paper-fabric/paper-fabric-crumple-36.mp3",
+  "name": "Unfolding Paper Crumpling 36 (No Reverb)",
+  "duration": 4.0,
+  "description": "A paper crumple sound for discarding notes and office scenes in videos, games and apps.",
+  "tags": [
+   "unfolding",
+   "paper",
+   "crumpling",
+   "crumple",
+   "paper-fabric"
+  ],
+  "source": "https://sfxmint.com/sounds/paper-fabric-crumple-36"
+ },
+ {
+  "file": "paper-fabric/paper-fabric-inventory-08.mp3",
+  "name": "Quick Inventory Bag Open Rustle 08 (No Reverb)",
+  "duration": 4.0,
+  "description": "An inventory bag sound for opening inventory and picking up items in games.",
+  "tags": [
+   "quick",
+   "inventory",
+   "bag",
+   "open",
+   "rustle",
+   "deep",
+   "paper-fabric"
+  ],
+  "source": "https://sfxmint.com/sounds/paper-fabric-inventory-08"
+ },
+ {
+  "file": "paper-fabric/paper-fabric-zipper-36.mp3",
+  "name": "Jacket Zipper 36 (No Reverb)",
+  "duration": 4.0,
+  "description": "A zipper sound for bags and clothing, or for inventory opening, in games, videos and apps.",
+  "tags": [
+   "jacket",
+   "zipper",
+   "paper-fabric"
+  ],
+  "source": "https://sfxmint.com/sounds/paper-fabric-zipper-36"
+ },
+ {
+  "file": "paper-fabric/scroll-unroll-01.mp3",
+  "name": "Scroll Unroll 01",
+  "duration": 1.25,
+  "description": "A scroll unroll sound for quests and maps, or for letters, in games.",
+  "tags": [
+   "scroll",
+   "unroll"
+  ],
+  "source": "https://sfxmint.com/sounds/scroll-unroll-01"
+ },
+ {
+  "file": "foley/bag-rummage-02.mp3",
+  "name": "Bag Rummage 02",
+  "duration": 1.51,
+  "description": "A bag sound for inventories and searches, or for arriving home, in games and videos.",
+  "tags": [
+   "bag",
+   "rummage"
+  ],
+  "source": "https://sfxmint.com/sounds/bag-rummage-02"
+ },
+ {
+  "file": "foley/chainmail-01.mp3",
+  "name": "Chainmail 01",
+  "duration": 1.2,
+  "description": "A chainmail sound for knights and armies, or for medieval games, in games.",
+  "tags": [
+   "chainmail"
+  ],
+  "source": "https://sfxmint.com/sounds/chainmail-01"
+ },
+ {
+  "file": "foley/duct-tape-peel-01.mp3",
+  "name": "Duct Tape Peel 01",
+  "duration": 2.42,
+  "description": "A strip of duct tape peeled from its roll in one steady pull with a sticky ripping rasp.",
+  "tags": [
+   "duct",
+   "tape",
+   "peel"
+  ],
+  "source": "https://sfxmint.com/sounds/duct-tape-peel-01"
+ },
+ {
+  "file": "foley/kettle-whistle-01.mp3",
+  "name": "Kettle Whistle 01",
+  "duration": 5.38,
+  "description": "A stovetop kettle boiling with a rising steady steam whistle.",
+  "tags": [
+   "kettle",
+   "whistle"
+  ],
+  "source": "https://sfxmint.com/sounds/kettle-whistle-01"
+ },
+ {
+  "file": "foley/keys-jingling-01.mp3",
+  "name": "Keys Jingling 01",
+  "duration": 2.21,
+  "description": "A small ring of metal house keys jingling briefly in one hand.",
+  "tags": [
+   "keys",
+   "jingling"
+  ],
+  "source": "https://sfxmint.com/sounds/keys-jingling-01"
+ },
+ {
+  "file": "foley/knitting-needle-clicks-01.mp3",
+  "name": "Knitting Needle Clicks 01",
+  "duration": 3.72,
+  "description": "Two knitting needles working yarn, making small regular needle clicks.",
+  "tags": [
+   "knitting",
+   "needle",
+   "clicks"
+  ],
+  "source": "https://sfxmint.com/sounds/knitting-needle-clicks-01"
+ },
+ {
+  "file": "foley/mouse-scroll-wheel-01.mp3",
+  "name": "Mouse Scroll Wheel 01",
+  "duration": 1.06,
+  "description": "A computer mouse wheel rolled through several quiet tactile notches close to the listener.",
+  "tags": [
+   "mouse",
+   "scroll",
+   "wheel"
+  ],
+  "source": "https://sfxmint.com/sounds/mouse-scroll-wheel-01"
+ },
+ {
+  "file": "foley/mud-squelch-01.mp3",
+  "name": "Mud Squelch 01",
+  "duration": 0.53,
+  "description": "A mud squelch sound for swamps and muddy levels, or for gross moments, in games and videos.",
+  "tags": [
+   "mud",
+   "squelch"
+  ],
+  "source": "https://sfxmint.com/sounds/mud-squelch-01"
+ },
+ {
+  "file": "foley/rock-crumbling-01.mp3",
+  "name": "Rock Crumbling 01",
+  "duration": 3.37,
+  "description": "A rock crumbling sound for mining games and breaking walls in games and videos.",
+  "tags": [
+   "rock",
+   "crumbling"
+  ],
+  "source": "https://sfxmint.com/sounds/rock-crumbling-01"
+ },
+ {
+  "file": "foley/sack-drop-01.mp3",
+  "name": "Sack Drop 01",
+  "duration": 1.9,
+  "description": "A sack drop sound for farms and storage, or for loading, in games.",
+  "tags": [
+   "sack",
+   "drop"
+  ],
+  "source": "https://sfxmint.com/sounds/sack-drop-01"
+ },
+ {
+  "file": "foley/shovel-digging-earth-01.mp3",
+  "name": "Shovel Digging Earth 01",
+  "duration": 3.12,
+  "description": "A metal shovel pushed into loose earth and lifting one load, with gritty soil scraping and falling.",
+  "tags": [
+   "shovel",
+   "digging",
+   "earth"
+  ],
+  "source": "https://sfxmint.com/sounds/shovel-digging-earth-01"
+ },
+ {
+  "file": "foley/stone-mill-grinding-01.mp3",
+  "name": "Stone Mill Grinding 01",
+  "duration": 5.46,
+  "description": "A heavy stone mill wheel rotating slowly against another stone surface with a continuous coarse grinding scrape.",
+  "tags": [
+   "stone",
+   "mill",
+   "grinding"
+  ],
+  "source": "https://sfxmint.com/sounds/stone-mill-grinding-01"
+ },
+ {
+  "file": "footsteps/boot-step-on-metal-plate-01.mp3",
+  "name": "Boot Step On Metal Plate 01",
+  "duration": 2.08,
+  "description": "A single footstep sound for single steps and animation timing in games and videos.",
+  "tags": [
+   "boot",
+   "step",
+   "metal",
+   "plate"
+  ],
+  "source": "https://sfxmint.com/sounds/boot-step-on-metal-plate-01"
+ },
+ {
+  "file": "footsteps/footsteps-concrete-03.mp3",
+  "name": "Walking Footsteps On Concrete 03",
+  "duration": 4.0,
+  "description": "Dark footsteps on concrete for walking characters and city scenes in games and videos.",
+  "tags": [
+   "concrete",
+   "deep",
+   "footsteps",
+   "reverb",
+   "room",
+   "walking"
+  ],
+  "source": "https://sfxmint.com/sounds/footsteps-concrete-03"
+ },
+ {
+  "file": "footsteps/footsteps-heels-36.mp3",
+  "name": "Fast High Heels Walking 36",
+  "duration": 4.0,
+  "description": "High heels footsteps for characters walking, or for offices and hallways, in videos and games.",
+  "tags": [
+   "fast",
+   "high",
+   "heels",
+   "walking",
+   "bright",
+   "footsteps"
+  ],
+  "source": "https://sfxmint.com/sounds/footsteps-heels-36"
+ },
+ {
+  "file": "footsteps/footsteps-sand-01.mp3",
+  "name": "Footsteps Sand 01",
+  "duration": 2.77,
+  "description": "A footsteps sand sound for beach and desert walks, or for player movement, in games and videos.",
+  "tags": [
+   "footsteps",
+   "sand"
+  ],
+  "source": "https://sfxmint.com/sounds/footsteps-sand-01"
+ },
+ {
+  "file": "footsteps/footsteps-stairs-36.mp3",
+  "name": "Running Up Metal Footsteps On Stairs 36",
+  "duration": 4.0,
+  "description": "Footsteps on stairs for climbing stairs and house scenes in games and videos.",
+  "tags": [
+   "running",
+   "up",
+   "metal",
+   "footsteps",
+   "stairs"
+  ],
+  "source": "https://sfxmint.com/sounds/footsteps-stairs-36"
+ },
+ {
+  "file": "footsteps/footsteps-stone-01.mp3",
+  "name": "Footsteps Stone 01",
+  "duration": 3.31,
+  "description": "A footsteps on stone sound for castles and halls, or for dungeons, in games and videos.",
+  "tags": [
+   "footsteps",
+   "stone"
+  ],
+  "source": "https://sfxmint.com/sounds/footsteps-stone-01"
+ },
+ {
+  "file": "footsteps/boot-lifted-from-mud.mp3",
+  "name": "Boot Lifted from Mud",
+  "duration": 2.5,
+  "description": "Trigger boot lifted from mud within the established survival interactions scene.",
+  "tags": [
+   "boot",
+   "lifted",
+   "from",
+   "mud"
+  ],
+  "source": "https://sfxmint.com/sounds/boot-lifted-from-mud"
+ },
+ {
+  "file": "footsteps/dress-shoes-walking-on-pavement.mp3",
+  "name": "Dress Shoes Walking on Pavement",
+  "duration": 5.7,
+  "description": "Hard-soled dress shoes walking at a normal pace on pavement. Use it for city streets, offices and formal characters in games and videos.",
+  "tags": [
+   "dress",
+   "shoes",
+   "walking",
+   "on",
+   "pavement"
+  ],
+  "source": "https://sfxmint.com/sounds/dress-shoes-walking-on-pavement"
+ },
+ {
+  "file": "footsteps/footsteps-across-a-wooden-bridge.mp3",
+  "name": "Footsteps Across a Wooden Bridge",
+  "duration": 4.0,
+  "description": "Use this footsteps across a wooden bridge for the matching action or scene.",
+  "tags": [
+   "footsteps",
+   "across",
+   "a",
+   "wooden",
+   "bridge"
+  ],
+  "source": "https://sfxmint.com/sounds/footsteps-across-a-wooden-bridge"
+ },
+ {
+  "file": "footsteps/boot-step-in-mud.mp3",
+  "name": "Boot Step in Mud",
+  "duration": 2.5,
+  "description": "Trigger boot step in mud within the established survival interactions scene.",
+  "tags": [
+   "boot",
+   "step",
+   "in",
+   "mud"
+  ],
+  "source": "https://sfxmint.com/sounds/boot-step-in-mud"
+ },
+ {
+  "file": "footsteps/running-on-grass.mp3",
+  "name": "Running on Grass",
+  "duration": 3.5,
+  "description": "Quick running steps on grass, with cushioned shoe impacts and short grass swishes. Use it for chases, sports and outdoor running in games and videos.",
+  "tags": [
+   "running",
+   "on",
+   "grass"
+  ],
+  "source": "https://sfxmint.com/sounds/running-on-grass"
+ },
+ {
+  "file": "footsteps/marching-footsteps-01.mp3",
+  "name": "Marching Footsteps 01",
+  "duration": 5.91,
+  "description": "A marching footsteps sound for armies and parades, or for war scenes, in games and videos.",
+  "tags": [
+   "marching",
+   "footsteps"
+  ],
+  "source": "https://sfxmint.com/sounds/marching-footsteps-01"
+ },
+ {
+  "file": "water/bottle-pour-01.mp3",
+  "name": "Bottle Pour 01",
+  "duration": 2.5,
+  "description": "A bottle pouring sound for serving drinks and hydration reminders in apps, games and videos.",
+  "tags": [
+   "bottle",
+   "pour"
+  ],
+  "source": "https://sfxmint.com/sounds/bottle-pour-01"
+ },
+ {
+  "file": "water/faucet-01.mp3",
+  "name": "Faucet 01",
+  "duration": 3.5,
+  "description": "A faucet sound for kitchens and bathrooms, or for household scenes, in videos and games.",
+  "tags": [
+   "faucet"
+  ],
+  "source": "https://sfxmint.com/sounds/faucet-01"
+ },
+ {
+  "file": "water/flood-water-rush-01.mp3",
+  "name": "Flood Water Rush 01",
+  "duration": 20.09,
+  "description": "A flood water rush sound for disasters and floods, or for rivers, in games and videos.",
+  "tags": [
+   "flood",
+   "water",
+   "rush"
+  ],
+  "source": "https://sfxmint.com/sounds/flood-water-rush-01"
+ },
+ {
+  "file": "water/fountain-water-splash.mp3",
+  "name": "Fountain Water Splash",
+  "duration": 8.0,
+  "description": "A small outdoor fountain with falling streams splashing into its basin, about 8 seconds long. Use it for parks, gardens and courtyards in games and videos.",
+  "tags": [
+   "fountain",
+   "water",
+   "splash"
+  ],
+  "source": "https://sfxmint.com/sounds/fountain-water-splash"
+ },
+ {
+  "file": "water/river-ambience-01.mp3",
+  "name": "River Ambience 01",
+  "duration": 7.52,
+  "description": "A river ambience sound for nature backgrounds and riverbank scenes in videos, games and apps.",
+  "tags": [
+   "river",
+   "ambience"
+  ],
+  "source": "https://sfxmint.com/sounds/river-ambience-01"
+ },
+ {
+  "file": "water/rowing-oar-stroke-01.mp3",
+  "name": "Rowing Oar Stroke 01",
+  "duration": 4.06,
+  "description": "One wooden rowing oar dipping into water, pulling through it and lifting out with a few drips.",
+  "tags": [
+   "rowing",
+   "oar",
+   "stroke"
+  ],
+  "source": "https://sfxmint.com/sounds/rowing-oar-stroke-01"
+ },
+ {
+  "file": "water/water-bubble-36.mp3",
+  "name": "Rising Stream Underwater Bubbles 36",
+  "duration": 6.0,
+  "description": "Bubbles for underwater scenes, or for potions and liquids, in games and videos.",
+  "tags": [
+   "rising",
+   "stream",
+   "underwater",
+   "bubbles",
+   "bright",
+   "bubble",
+   "water"
+  ],
+  "source": "https://sfxmint.com/sounds/water-bubble-36"
+ },
+ {
+  "file": "water/water-drip-03.mp3",
+  "name": "Slow Rhythmic Water Drip 03",
+  "duration": 2.0,
+  "description": "A bright water drip sound for caves and leaks, or for quiet tension, in games, videos and apps.",
+  "tags": [
+   "close",
+   "drip",
+   "dry",
+   "rich",
+   "slow",
+   "water"
+  ],
+  "source": "https://sfxmint.com/sounds/water-drip-03"
+ },
+ {
+  "file": "water/water-plop-01.mp3",
+  "name": "Water Plop 01",
+  "duration": 0.67,
+  "description": "A water plop sound for casual game feedback, or for fishing and pond scenes, in games, apps and videos.",
+  "tags": [
+   "water",
+   "plop"
+  ],
+  "source": "https://sfxmint.com/sounds/water-plop-01"
+ },
+ {
+  "file": "water/water-pour-10.mp3",
+  "name": "Steady Stream Water Pouring 10",
+  "duration": 2.0,
+  "description": "A bright water pouring sound for drinks and kitchen scenes in videos, games and apps.",
+  "tags": [
+   "deep",
+   "outdoor",
+   "pour",
+   "steady",
+   "water"
+  ],
+  "source": "https://sfxmint.com/sounds/water-pour-10"
+ },
+ {
+  "file": "water/water-stream-39.mp3",
+  "name": "Small Waterfall Flowing Stream 39",
+  "duration": 5.55,
+  "description": "A stream sound for nature backgrounds and relaxing scenes in videos, games and apps.",
+  "tags": [
+   "small",
+   "waterfall",
+   "flowing",
+   "stream"
+  ],
+  "source": "https://sfxmint.com/sounds/water-stream-39"
+ },
+ {
+  "file": "water/water-swirl-36.mp3",
+  "name": "Draining Vortex Water Swirl 36",
+  "duration": 6.0,
+  "description": "A water swirl sound for potions and liquids, or for draining water, in games and videos.",
+  "tags": [
+   "draining",
+   "vortex",
+   "water",
+   "swirl",
+   "bright"
+  ],
+  "source": "https://sfxmint.com/sounds/water-swirl-36"
+ },
+ {
+  "file": "sport/bowling-strike-01.mp3",
+  "name": "Bowling Strike 01",
+  "duration": 4.32,
+  "description": "A bowling ball rolling down a lane and striking a group of pins with a clattering finish.",
+  "tags": [
+   "bowling",
+   "strike"
+  ],
+  "source": "https://sfxmint.com/sounds/bowling-strike-01"
+ },
+ {
+  "file": "sport/fishing-reel-01.mp3",
+  "name": "Fishing Reel 01",
+  "duration": 1.17,
+  "description": "A fishing reel sound for fishing games and lakes in games and videos.",
+  "tags": [
+   "fishing",
+   "reel"
+  ],
+  "source": "https://sfxmint.com/sounds/fishing-reel-01"
+ },
+ {
+  "file": "sport/skateboard-roll-and-landing-01.mp3",
+  "name": "Skateboard Roll And Landing 01",
+  "duration": 4.67,
+  "description": "A skateboard rolling over concrete and landing once after a small hop.",
+  "tags": [
+   "skateboard",
+   "roll",
+   "landing"
+  ],
+  "source": "https://sfxmint.com/sounds/skateboard-roll-and-landing-01"
+ },
+ {
+  "file": "ui/carabiner-gate-click-01.mp3",
+  "name": "Carabiner Gate Click 01",
+  "duration": 1.58,
+  "description": "A metal climbing carabiner spring gate pushed open then snapping closed once.",
+  "tags": [
+   "carabiner",
+   "gate",
+   "click"
+  ],
+  "source": "https://sfxmint.com/sounds/carabiner-gate-click-01"
+ },
+ {
+  "file": "ui/data-processing-01.mp3",
+  "name": "Data Processing 01",
+  "duration": 2.82,
+  "description": "A data processing sound for hacker scenes and loading screens in apps, games and videos.",
+  "tags": [
+   "data",
+   "processing"
+  ],
+  "source": "https://sfxmint.com/sounds/data-processing-01"
+ },
+ {
+  "file": "ui/news-intro-01.mp3",
+  "name": "News Intro 01",
+  "duration": 2.84,
+  "description": "A news intro sound for news parodies and video intros in videos.",
+  "tags": [
+   "news",
+   "intro"
+  ],
+  "source": "https://sfxmint.com/sounds/news-intro-01"
+ },
+ {
+  "file": "ui/ready-alert-04.mp3",
+  "name": "Alert tone 04",
+  "duration": 2.0,
+  "description": "An alert sound for warnings and actions that need attention in apps.",
+  "tags": [
+   "alert",
+   "tone",
+   "procedural",
+   "ready"
+  ],
+  "source": "https://sfxmint.com/sounds/ready-alert-04"
+ },
+ {
+  "file": "ui/ready-pop-01.mp3",
+  "name": "UI pop 01",
+  "duration": 0.1,
+  "description": "A UI pop sound for likes and reactions, or for adding items, in apps and games.",
+  "tags": [
+   "procedural",
+   "ready",
+   "pop"
+  ],
+  "source": "https://sfxmint.com/sounds/ready-pop-01"
+ },
+ {
+  "file": "ui/score-count-up-01.mp3",
+  "name": "Score Count Up 01",
+  "duration": 2.3,
+  "description": "A score count up sound for results screens and reward totals in games and apps.",
+  "tags": [
+   "score",
+   "count",
+   "up"
+  ],
+  "source": "https://sfxmint.com/sounds/score-count-up-01"
+ },
+ {
+  "file": "ui/short-ui-modal-03.mp3",
+  "name": "Short UI Modal 03",
+  "duration": 2.0,
+  "description": "A modal open sound for opening dialogs and pop-ups in apps.",
+  "tags": [
+   "short",
+   "ui",
+   "modal",
+   "one shot",
+   "edited",
+   "dialog open"
+  ],
+  "source": "https://sfxmint.com/sounds/short-ui-modal-03"
+ },
+ {
+  "file": "ui/ui-app-open-32.mp3",
+  "name": "Soft Bell-Like App Startup Chime 32",
+  "duration": 2.0,
+  "description": "An app startup chime sound for app launches and intro screens in apps.",
+  "tags": [
+   "soft",
+   "bell-like",
+   "app",
+   "startup",
+   "chime",
+   "app-open",
+   "bell",
+   "crisp",
+   "ui"
+  ],
+  "source": "https://sfxmint.com/sounds/ui-app-open-32"
+ },
+ {
+  "file": "ui/ui-drag-04.mp3",
+  "name": "Muted Drag And Drop Thud 04",
+  "duration": 1.0,
+  "description": "A drag and drop sound for dropping items and reordering lists in apps and games.",
+  "tags": [
+   "deep",
+   "drag",
+   "dry",
+   "muted",
+   "punchy",
+   "ui"
+  ],
+  "source": "https://sfxmint.com/sounds/ui-drag-04"
+ },
+ {
+  "file": "ui/ui-low-battery-04.mp3",
+  "name": "Digital Low Battery Warning Tone 04",
+  "duration": 1.0,
+  "description": "A dark low battery warning sound for battery warnings and device alerts in apps and games.",
+  "tags": [
+   "digital",
+   "low-battery",
+   "reverb",
+   "rich",
+   "room",
+   "ui"
+  ],
+  "source": "https://sfxmint.com/sounds/ui-low-battery-04"
+ },
+ {
+  "file": "ui/ui-send-08.mp3",
+  "name": "Bubbly Message Sent Whoosh 08",
+  "duration": 2.0,
+  "description": "A message sent sound for sending messages and chat apps in apps.",
+  "tags": [
+   "bubbly",
+   "message",
+   "sent",
+   "whoosh",
+   "send",
+   "ui"
+  ],
+  "source": "https://sfxmint.com/sounds/ui-send-08"
+ },
+ {
+  "file": "ui/ui-toast-08.mp3",
+  "name": "Papery Toast Notification Dismiss Swipe 08",
+  "duration": 2.0,
+  "description": "A toast dismiss sound for dismissing notifications and clearing banners in apps.",
+  "tags": [
+   "papery",
+   "toast",
+   "notification",
+   "dismiss",
+   "swipe",
+   "rich",
+   "ui"
+  ],
+  "source": "https://sfxmint.com/sounds/ui-toast-08"
+ },
+ {
+  "file": "cartoon/cartoon-boing-01.mp3",
+  "name": "Double Bounce Cartoon Boing Spring 01",
+  "duration": 1.0,
+  "description": "A cartoon boing sound for bouncy jumps and comic moments in videos and games.",
+  "tags": [
+   "boing",
+   "cartoon",
+   "double",
+   "dry",
+   "punchy"
+  ],
+  "source": "https://sfxmint.com/sounds/cartoon-boing-01"
+ },
+ {
+  "file": "cartoon/cartoon-bonk-01.mp3",
+  "name": "Hollow Head Cartoon Bonk Hit 01",
+  "duration": 2.0,
+  "description": "A cartoon bonk sound for comic hits and slapstick moments in videos and games.",
+  "tags": [
+   "bonk",
+   "cartoon",
+   "close",
+   "dry",
+   "hollow"
+  ],
+  "source": "https://sfxmint.com/sounds/cartoon-bonk-01"
+ },
+ {
+  "file": "cartoon/cartoon-chomp-01.mp3",
+  "name": "Big Cartoon Chomp Bite Crunch 01",
+  "duration": 1.0,
+  "description": "A bright cartoon chomp sound for eating animations and food pickups in games and videos.",
+  "tags": [
+   "big",
+   "cartoon",
+   "chomp",
+   "close",
+   "dry",
+   "warm"
+  ],
+  "source": "https://sfxmint.com/sounds/cartoon-chomp-01"
+ },
+ {
+  "file": "cartoon/cartoon-eye-blink-01.mp3",
+  "name": "Cartoon Eye Blink 01",
+  "duration": 2.5,
+  "description": "A cartoon blink sound for character animation and mascot reactions in videos, games and apps.",
+  "tags": [
+   "cartoon",
+   "eye",
+   "blink"
+  ],
+  "source": "https://sfxmint.com/sounds/cartoon-eye-blink-01"
+ },
+ {
+  "file": "cartoon/cartoon-fast-exit-01.mp3",
+  "name": "Cartoon Fast Exit 01",
+  "duration": 1.51,
+  "description": "One quick cartoon zip-away whoosh with a receding tail.",
+  "tags": [
+   "cartoon",
+   "fast",
+   "exit"
+  ],
+  "source": "https://sfxmint.com/sounds/cartoon-fast-exit-01"
+ },
+ {
+  "file": "cartoon/cartoon-pop-01.mp3",
+  "name": "Cork Cartoon Pop 01",
+  "duration": 1.0,
+  "description": "A cartoon pop sound for bubbles and pops, or for playful UI moments, in videos, games and apps.",
+  "tags": [
+   "cartoon",
+   "close",
+   "cork",
+   "dry",
+   "pop",
+   "rich"
+  ],
+  "source": "https://sfxmint.com/sounds/cartoon-pop-01"
+ },
+ {
+  "file": "cartoon/cartoon-run-01.mp3",
+  "name": "Cartoon Run 01",
+  "duration": 1.73,
+  "description": "A cartoon run sound for animated chases and comic escapes in videos and games.",
+  "tags": [
+   "cartoon",
+   "run"
+  ],
+  "source": "https://sfxmint.com/sounds/cartoon-run-01"
+ },
+ {
+  "file": "cartoon/cartoon-slide-whistle-01.mp3",
+  "name": "Ascending Slide Whistle 01",
+  "duration": 2.0,
+  "description": "A slide whistle sound for falling or rising gags and comic transitions in videos and games.",
+  "tags": [
+   "airy",
+   "ascending",
+   "cartoon",
+   "dry",
+   "punchy",
+   "slide-whistle"
+  ],
+  "source": "https://sfxmint.com/sounds/cartoon-slide-whistle-01"
+ },
+ {
+  "file": "cartoon/cartoon-splat-01.mp3",
+  "name": "Heavy Wet Slime Splat 01",
+  "duration": 2.0,
+  "description": "A bright slime splat sound for slime hits and enemy defeats in games and videos.",
+  "tags": [
+   "airy",
+   "cartoon",
+   "dry",
+   "heavy",
+   "punchy",
+   "splat"
+  ],
+  "source": "https://sfxmint.com/sounds/cartoon-splat-01"
+ },
+ {
+  "file": "cartoon/cartoon-squeak-04.mp3",
+  "name": "Squeaky Toy Cartoon Squeak 04",
+  "duration": 1.0,
+  "description": "A bright cartoon squeak sound for comic reactions and small character moves in videos and games.",
+  "tags": [
+   "cartoon",
+   "close",
+   "dry",
+   "squeak",
+   "squeaky",
+   "warm"
+  ],
+  "source": "https://sfxmint.com/sounds/cartoon-squeak-04"
+ },
+ {
+  "file": "cartoon/cartoon-tiptoe-01.mp3",
+  "name": "Cartoon Tiptoe 01",
+  "duration": 1.88,
+  "description": "A cartoon tiptoe sound for stealth and sneaking, or for animated comedy, in videos and games.",
+  "tags": [
+   "cartoon",
+   "tiptoe"
+  ],
+  "source": "https://sfxmint.com/sounds/cartoon-tiptoe-01"
+ },
+ {
+  "file": "cartoon/clown-horn-01.mp3",
+  "name": "Clown Horn 01",
+  "duration": 2.5,
+  "description": "A clown horn sound for circuses and comedy, or for creepy clowns, in games and videos.",
+  "tags": [
+   "clown",
+   "horn"
+  ],
+  "source": "https://sfxmint.com/sounds/clown-horn-01"
+ },
+ {
+  "file": "success/casino-jackpot-chime-01.mp3",
+  "name": "Casino Jackpot Chime 01",
+  "duration": 3.68,
+  "description": "A jackpot sound for casino games and big wins in games and apps.",
+  "tags": [
+   "casino",
+   "jackpot",
+   "chime"
+  ],
+  "source": "https://sfxmint.com/sounds/casino-jackpot-chime-01"
+ },
+ {
+  "file": "success/feedback-achievement-39.mp3",
+  "name": "Epic Fanfare Achievement Unlock 39",
+  "duration": 2.0,
+  "description": "A bright achievement unlocked sound for unlocked achievements and rewards in games and apps.",
+  "tags": [
+   "achievement",
+   "bright",
+   "chime",
+   "crisp",
+   "dry",
+   "epic",
+   "fanfare",
+   "feedback"
+  ],
+  "source": "https://sfxmint.com/sounds/feedback-achievement-39"
+ },
+ {
+  "file": "success/feedback-celebration-08.mp3",
+  "name": "Bright Celebration Confetti Burst Jingle 08",
+  "duration": 2.0,
+  "description": "A celebration jingle sound for level completion and celebrations in games and apps.",
+  "tags": [
+   "bright",
+   "celebration",
+   "confetti",
+   "burst",
+   "jingle",
+   "feedback"
+  ],
+  "source": "https://sfxmint.com/sounds/feedback-celebration-08"
+ },
+ {
+  "file": "success/feedback-checkpoint-08.mp3",
+  "name": "Subtle Checkpoint Reached Chime 08",
+  "duration": 2.0,
+  "description": "A checkpoint chime sound for reaching checkpoints and saved progress in games.",
+  "tags": [
+   "subtle",
+   "checkpoint",
+   "reached",
+   "chime",
+   "feedback"
+  ],
+  "source": "https://sfxmint.com/sounds/feedback-checkpoint-08"
+ },
+ {
+  "file": "success/feedback-error-01.mp3",
+  "name": "Descending Sad Error Buzz 01",
+  "duration": 1.0,
+  "description": "An error sound for errors and failed actions, or for invalid input, in apps and games.",
+  "tags": [
+   "descending",
+   "dry",
+   "error",
+   "feedback",
+   "punchy",
+   "rich"
+  ],
+  "source": "https://sfxmint.com/sounds/feedback-error-01"
+ },
+ {
+  "file": "success/feedback-fail-04.mp3",
+  "name": "Digital Failure Descending Tone 04",
+  "duration": 1.0,
+  "description": "A failure sound for failed levels and losing moments in games and apps.",
+  "tags": [
+   "airy",
+   "digital",
+   "dry",
+   "fail",
+   "feedback",
+   "punchy"
+  ],
+  "source": "https://sfxmint.com/sounds/feedback-fail-04"
+ },
+ {
+  "file": "success/feedback-merge-03.mp3",
+  "name": "Sparkling Tile Merge Pop Chime 03",
+  "duration": 1.0,
+  "description": "A tile merge sound for merging tiles and puzzle matches in games.",
+  "tags": [
+   "feedback",
+   "merge",
+   "reverb",
+   "room",
+   "sparkling",
+   "warm"
+  ],
+  "source": "https://sfxmint.com/sounds/feedback-merge-03"
+ },
+ {
+  "file": "success/feedback-start-04.mp3",
+  "name": "Quick Game Start Jingle 04",
+  "duration": 2.0,
+  "description": "A bright game start jingle sound for starting a game and new rounds in games.",
+  "tags": [
+   "bright",
+   "close",
+   "dry",
+   "feedback",
+   "quick",
+   "start"
+  ],
+  "source": "https://sfxmint.com/sounds/feedback-start-04"
+ },
+ {
+  "file": "success/game-show-win-01.mp3",
+  "name": "Game Show Win 01",
+  "duration": 2.83,
+  "description": "A game show win sound for quiz apps and prize reveals in apps, games and videos.",
+  "tags": [
+   "game",
+   "show",
+   "win"
+  ],
+  "source": "https://sfxmint.com/sounds/game-show-win-01"
+ },
+ {
+  "file": "success/medieval-knight-defeat-cue.mp3",
+  "name": "Medieval Knight Defeat Cue",
+  "duration": 2.5,
+  "description": "One brief nonmusical medieval game defeat cue: a muted heavy body drop followed immediately by a short loose steel armor clatter on stone, decaying to silence. A compact single collapse gesture with a dark dry finish. No voice, scream, spoken words, melody, musical instruments, victory fanfare, sword fight or repeated impacts.",
+  "tags": [
+   "medieval",
+   "knight",
+   "defeat",
+   "cue"
+  ],
+  "source": "https://sfxmint.com/sounds/medieval-knight-defeat-cue"
+ },
+ {
+  "file": "success/sparkling-pop-power-up-pickup.mp3",
+  "name": "Sparkling Pop Power-Up Pickup",
+  "duration": 1.5,
+  "description": "A sparkling pop for a power-up pickup. Use it for collectibles, boosts and rewards in games.",
+  "tags": [
+   "sparkling",
+   "pop",
+   "power",
+   "up",
+   "pickup"
+  ],
+  "source": "https://sfxmint.com/sounds/sparkling-pop-power-up-pickup"
+ },
+ {
+  "file": "success/tada-04.mp3",
+  "name": "Tada 04",
+  "duration": 1.5,
+  "description": "A tada sound for reveals and task done moments in apps, videos and games.",
+  "tags": [
+   "tada"
+  ],
+  "source": "https://sfxmint.com/sounds/tada-04"
+ },
+ {
+  "file": "magic-scifi/cauldron-bubbling-01.mp3",
+  "name": "Cauldron Bubbling 01",
+  "duration": 4.61,
+  "description": "A cauldron bubbling sound for Halloween scenes and potion crafting in games and videos.",
+  "tags": [
+   "cauldron",
+   "bubbling"
+  ],
+  "source": "https://sfxmint.com/sounds/cauldron-bubbling-01"
+ },
+ {
+  "file": "magic-scifi/dub-siren-01.mp3",
+  "name": "Dub Siren 01",
+  "duration": 3.7,
+  "description": "One short synthesized dub siren burst with rising and falling pitch and a fading echo tail.",
+  "tags": [
+   "dub",
+   "siren"
+  ],
+  "source": "https://sfxmint.com/sounds/dub-siren-01"
+ },
+ {
+  "file": "magic-scifi/energy-burst-01.mp3",
+  "name": "Energy Burst 01",
+  "duration": 1.83,
+  "description": "An energy burst sound for super moves and sci-fi impacts in games and videos.",
+  "tags": [
+   "energy",
+   "burst"
+  ],
+  "source": "https://sfxmint.com/sounds/energy-burst-01"
+ },
+ {
+  "file": "magic-scifi/fantasy-artifact-activation.mp3",
+  "name": "Fantasy Artifact Activation",
+  "duration": 2.0,
+  "description": "A fantasy artifact activating with a small stone click, a glassy energy swell and a bright magical release. Use it for relics, puzzles and power-ups in games.",
+  "tags": [
+   "fantasy",
+   "artifact",
+   "activation"
+  ],
+  "source": "https://sfxmint.com/sounds/fantasy-artifact-activation"
+ },
+ {
+  "file": "magic-scifi/industrial-electromagnetic-launcher-01.mp3",
+  "name": "Industrial Electromagnetic Launcher 01",
+  "duration": 4.0,
+  "description": "A laser blast sound for sci-fi weapons and space shooters in games and videos.",
+  "tags": [
+   "industrial",
+   "electromagnetic",
+   "launcher"
+  ],
+  "source": "https://sfxmint.com/sounds/industrial-electromagnetic-launcher-01"
+ },
+ {
+  "file": "magic-scifi/magic-scifi-alien-36.mp3",
+  "name": "Swirling Atmospheric Alien Ambience Drone 36",
+  "duration": 4.0,
+  "description": "An alien ambience sound for alien worlds and sci-fi backgrounds in games and videos.",
+  "tags": [
+   "swirling",
+   "atmospheric",
+   "alien",
+   "ambience",
+   "drone",
+   "magic-scifi"
+  ],
+  "source": "https://sfxmint.com/sounds/magic-scifi-alien-36"
+ },
+ {
+  "file": "magic-scifi/magic-scifi-portal-32.mp3",
+  "name": "Opening Whoosh Magic Portal 32",
+  "duration": 2.0,
+  "description": "A bright magic portal sound for portals and warps, or for level transitions, in games and videos.",
+  "tags": [
+   "close",
+   "dry",
+   "magic-scifi",
+   "opening",
+   "portal",
+   "warm"
+  ],
+  "source": "https://sfxmint.com/sounds/magic-scifi-portal-32"
+ },
+ {
+  "file": "magic-scifi/magic-scifi-spell-17.mp3",
+  "name": "Healing Warm Magic Spell Cast 17",
+  "duration": 2.0,
+  "description": "A bright magic spell sound for casting spells and magic attacks in games and videos.",
+  "tags": [
+   "healing",
+   "magic-scifi",
+   "reverb",
+   "room",
+   "spell"
+  ],
+  "source": "https://sfxmint.com/sounds/magic-scifi-spell-17"
+ },
+ {
+  "file": "magic-scifi/crystalline-magic-sparkle.mp3",
+  "name": "Crystalline Magic Sparkle",
+  "duration": 1.3,
+  "description": "A crystalline magic sparkle. Use it for spells, pickups and enchanted items in fantasy games and animations.",
+  "tags": [
+   "crystalline",
+   "magic",
+   "sparkle"
+  ],
+  "source": "https://sfxmint.com/sounds/crystalline-magic-sparkle"
+ },
+ {
+  "file": "magic-scifi/compact-electronic-energy-pulse.mp3",
+  "name": "Compact Electronic Energy Pulse",
+  "duration": 0.8,
+  "description": "A single electronic energy pulse that rises in pitch and fades with a shimmer. Use it for charging moments, power cues and sci-fi interfaces in games and apps.",
+  "tags": [
+   "compact",
+   "electronic",
+   "energy",
+   "pulse"
+  ],
+  "source": "https://sfxmint.com/sounds/compact-electronic-energy-pulse"
+ },
+ {
+  "file": "magic-scifi/sci-fi-scan-01.mp3",
+  "name": "Sci Fi Scan 01",
+  "duration": 1.76,
+  "description": "A sci-fi scan, for scanners.",
+  "tags": [
+   "sci",
+   "fi",
+   "scan"
+  ],
+  "source": "https://sfxmint.com/sounds/sci-fi-scan-01"
+ },
+ {
+  "file": "magic-scifi/spaceship-flyby-01.mp3",
+  "name": "Spaceship Flyby 01",
+  "duration": 3.23,
+  "description": "A spaceship flyby sound for space shooters and sci-fi scenes in games and videos.",
+  "tags": [
+   "spaceship",
+   "flyby"
+  ],
+  "source": "https://sfxmint.com/sounds/spaceship-flyby-01"
+ },
+ {
+  "file": "glass/ceramic-plate-breaking-01.mp3",
+  "name": "Ceramic Plate Breaking 01",
+  "duration": 2.15,
+  "description": "One ceramic plate falling onto a hard floor and breaking into rattling ceramic pieces.",
+  "tags": [
+   "ceramic",
+   "plate",
+   "breaking"
+  ],
+  "source": "https://sfxmint.com/sounds/ceramic-plate-breaking-01"
+ },
+ {
+  "file": "glass/glass-ceramic-43.mp3",
+  "name": "Heavy Ceramic Mug Set Down 43",
+  "duration": 2.0,
+  "description": "A ceramic cup & mug sound for kitchen and cafe scenes, or for tabletop actions, in videos and games.",
+  "tags": [
+   "heavy",
+   "ceramic",
+   "mug",
+   "set",
+   "down",
+   "deep",
+   "glass"
+  ],
+  "source": "https://sfxmint.com/sounds/glass-ceramic-43"
+ },
+ {
+  "file": "glass/glass-clink-01.mp3",
+  "name": "Wine Glass Ping Glass Clink 01",
+  "duration": 1.0,
+  "description": "A bright glass clink sound for toasts and table scenes in videos, games and apps.",
+  "tags": [
+   "bright",
+   "clink",
+   "close",
+   "dry",
+   "glass",
+   "wine"
+  ],
+  "source": "https://sfxmint.com/sounds/glass-clink-01"
+ },
+ {
+  "file": "glass/glass-crack-41.mp3",
+  "name": "Single Snap Glass Cracking 41",
+  "duration": 2.0,
+  "description": "A glass cracking sound for breaking-glass tension and window cracks in games and videos.",
+  "tags": [
+   "single",
+   "snap",
+   "glass",
+   "cracking",
+   "crack"
+  ],
+  "source": "https://sfxmint.com/sounds/glass-crack-41"
+ },
+ {
+  "file": "glass/glass-glass-tap-43.mp3",
+  "name": "Knuckle Tapping On Glass 43",
+  "duration": 2.0,
+  "description": "A glass tapping sound for attention taps, or for toasts and speeches, in videos, apps and games.",
+  "tags": [
+   "knuckle",
+   "tapping",
+   "glass",
+   "glass-tap"
+  ],
+  "source": "https://sfxmint.com/sounds/glass-glass-tap-43"
+ },
+ {
+  "file": "glass/glass-shatter-01.mp3",
+  "name": "Delicate Glass Shattering 01",
+  "duration": 2.0,
+  "description": "A bright glass shattering sound for breaking windows and action scenes in games and videos.",
+  "tags": [
+   "airy",
+   "delicate",
+   "glass",
+   "reverb",
+   "room",
+   "shatter"
+  ],
+  "source": "https://sfxmint.com/sounds/glass-shatter-01"
+ },
+ {
+  "file": "glass/ice-crack-01.mp3",
+  "name": "Ice Crack 01",
+  "duration": 0.47,
+  "description": "An ice crack sound for frozen lakes and winter, or for ice breaks, in games and videos.",
+  "tags": [
+   "ice",
+   "crack"
+  ],
+  "source": "https://sfxmint.com/sounds/ice-crack-01"
+ },
+ {
+  "file": "horror-suspense/choir-aah-01.mp3",
+  "name": "Choir Aah 01",
+  "duration": 5.53,
+  "description": "A choir aah sound for epic reveals and dark moments in videos and games.",
+  "tags": [
+   "choir",
+   "aah"
+  ],
+  "source": "https://sfxmint.com/sounds/choir-aah-01"
+ },
+ {
+  "file": "horror-suspense/dragon-roar-01.mp3",
+  "name": "Dragon Roar 01",
+  "duration": 2.62,
+  "description": "A dragon roar sound for fantasy battles and boss intros, or for creature games, in games and videos.",
+  "tags": [
+   "dragon",
+   "roar"
+  ],
+  "source": "https://sfxmint.com/sounds/dragon-roar-01"
+ },
+ {
+  "file": "horror-suspense/gore-squish-01.mp3",
+  "name": "Gore Squish 01",
+  "duration": 2.19,
+  "description": "A gore squish sound for horror games and zombie kills in games and videos.",
+  "tags": [
+   "gore",
+   "squish"
+  ],
+  "source": "https://sfxmint.com/sounds/gore-squish-01"
+ },
+ {
+  "file": "horror-suspense/creature-claw-scratch.mp3",
+  "name": "Creature Claw Scratch",
+  "duration": 1.92,
+  "description": "A single scrape of a large creature claw on a hard surface. Use it for monster strikes and horror scenes in games and films.",
+  "tags": [
+   "creature",
+   "claw",
+   "scratch"
+  ],
+  "source": "https://sfxmint.com/sounds/creature-claw-scratch"
+ },
+ {
+  "file": "horror-suspense/heavy-creature-dash-start.mp3",
+  "name": "Heavy Creature Dash Start",
+  "duration": 1.5,
+  "description": "A massive creature lunging into a dash, a deep rush of air with heavy body movement. Use it for boss charges and monster lunges in games.",
+  "tags": [
+   "heavy",
+   "creature",
+   "dash",
+   "start"
+  ],
+  "source": "https://sfxmint.com/sounds/heavy-creature-dash-start"
+ },
+ {
+  "file": "horror-suspense/evil-laugh.mp3",
+  "name": "Evil Laugh",
+  "duration": 2.0,
+  "description": "A short, quiet sinister laugh, restrained and unsettling. Use it for villains, plotting characters and horror moments in games and videos.",
+  "tags": [
+   "evil",
+   "laugh"
+  ],
+  "source": "https://sfxmint.com/sounds/evil-laugh"
+ },
+ {
+  "file": "horror-suspense/hollow-metallic-dark-horror-drone-01.mp3",
+  "name": "Hollow Metallic Dark Horror Drone 01",
+  "duration": 6.0,
+  "description": "A hollow, metallic dark drone, about 6 seconds long. Use it for horror tension, haunted spaces and suspense scenes in games and videos.",
+  "tags": [
+   "hollow",
+   "metallic",
+   "dark",
+   "horror",
+   "drone"
+  ],
+  "source": "https://sfxmint.com/sounds/hollow-metallic-dark-horror-drone-01"
+ },
+ {
+  "file": "horror-suspense/horror-creak-17.mp3",
+  "name": "Old House Settling Eerie Creaking 17",
+  "duration": 9.0,
+  "description": "An eerie creaking sound for haunted houses and suspense in games and videos.",
+  "tags": [
+   "creak",
+   "horror",
+   "old",
+   "reverb",
+   "spacious",
+   "warm"
+  ],
+  "source": "https://sfxmint.com/sounds/horror-creak-17"
+ },
+ {
+  "file": "horror-suspense/horror-heartbeat-34.mp3",
+  "name": "Deep Sub Heartbeat 34",
+  "duration": 11.0,
+  "description": "A dark heartbeat sound for tension and fear, or for low-health warnings, in games and videos.",
+  "tags": [
+   "deep",
+   "heartbeat",
+   "horror",
+   "reverb",
+   "room",
+   "warm"
+  ],
+  "source": "https://sfxmint.com/sounds/horror-heartbeat-34"
+ },
+ {
+  "file": "horror-suspense/horror-wind-whisper-04.mp3",
+  "name": "Cold Drafty Whisper-Like Wind 04",
+  "duration": 6.0,
+  "description": "A deep eerie wind whisper sound for haunted scenes and ghost moments in games and videos.",
+  "tags": [
+   "cold",
+   "distant",
+   "horror",
+   "warm",
+   "wind-whisper"
+  ],
+  "source": "https://sfxmint.com/sounds/horror-wind-whisper-04"
+ },
+ {
+  "file": "horror-suspense/monster-01.mp3",
+  "name": "Monster 01",
+  "duration": 1.38,
+  "description": "A monster scream sound for horror games and enemy hits, or for creature attacks, in games and videos.",
+  "tags": [
+   "monster"
+  ],
+  "source": "https://sfxmint.com/sounds/monster-01"
+ },
+ {
+  "file": "horror-suspense/tinnitus-tone-01.mp3",
+  "name": "Tinnitus Tone 01",
+  "duration": 2.5,
+  "description": "A tinnitus ringing sound for explosion aftermath and disorientation in games and videos.",
+  "tags": [
+   "tinnitus",
+   "tone"
+  ],
+  "source": "https://sfxmint.com/sounds/tinnitus-tone-01"
+ },
+ {
+  "file": "door/door-chest-open-01.mp3",
+  "name": "Rusty Treasure Chest Opening 01",
+  "duration": 3.0,
+  "description": "A bright treasure chest opening sound for loot and rewards, or for treasure discovery, in games.",
+  "tags": [
+   "bright",
+   "chest-open",
+   "door",
+   "reverb",
+   "room",
+   "rusty"
+  ],
+  "source": "https://sfxmint.com/sounds/door-chest-open-01"
+ },
+ {
+  "file": "door/door-close-01.mp3",
+  "name": "Slamming Door Closing 01",
+  "duration": 1.0,
+  "description": "A door closing sound for characters leaving rooms and scene transitions in games and videos.",
+  "tags": [
+   "close",
+   "door",
+   "reverb",
+   "rich",
+   "slamming",
+   "spacious"
+  ],
+  "source": "https://sfxmint.com/sounds/door-close-01"
+ },
+ {
+  "file": "door/door-creak-01.mp3",
+  "name": "Slow Eerie Door Creaking 01",
+  "duration": 1.0,
+  "description": "A door creak sound for opening doors and suspense scenes in games and videos.",
+  "tags": [
+   "bright",
+   "creak",
+   "door",
+   "reverb",
+   "room",
+   "slow"
+  ],
+  "source": "https://sfxmint.com/sounds/door-creak-01"
+ },
+ {
+  "file": "door/door-doorbell-01.mp3",
+  "name": "Cheerful Doorbell Ring 01",
+  "duration": 1.0,
+  "description": "A bright doorbell sound for visitors arriving and smart home alerts in apps, games and videos.",
+  "tags": [
+   "cheerful",
+   "door",
+   "doorbell",
+   "reverb",
+   "rich",
+   "spacious"
+  ],
+  "source": "https://sfxmint.com/sounds/door-doorbell-01"
+ },
+ {
+  "file": "door/door-knock-01.mp3",
+  "name": "Polite Double Knocking On Door 01",
+  "duration": 1.0,
+  "description": "A dark door knock sound for someone at the door and suspense scenes in games, videos and apps.",
+  "tags": [
+   "deep",
+   "door",
+   "knock",
+   "polite",
+   "reverb",
+   "room"
+  ],
+  "source": "https://sfxmint.com/sounds/door-knock-01"
+ },
+ {
+  "file": "door/door-lock-01.mp3",
+  "name": "Key Turning Door Lock 01",
+  "duration": 1.0,
+  "description": "A bright door lock sound for locking and unlocking doors, or for secure actions, in games and apps.",
+  "tags": [
+   "door",
+   "key",
+   "lock",
+   "reverb",
+   "rich",
+   "spacious"
+  ],
+  "source": "https://sfxmint.com/sounds/door-lock-01"
+ },
+ {
+  "file": "door/door-open-01.mp3",
+  "name": "Light Interior Door Opening 01",
+  "duration": 1.0,
+  "description": "A door opening sound for entering rooms and scene transitions in games and videos.",
+  "tags": [
+   "door",
+   "light",
+   "open",
+   "reverb",
+   "rich",
+   "spacious"
+  ],
+  "source": "https://sfxmint.com/sounds/door-open-01"
+ },
+ {
+  "file": "door/car-door-close.mp3",
+  "name": "Car Door Close",
+  "duration": 1.6,
+  "description": "A car door swings shut with a solid muffled thunk and a brief latch click.",
+  "tags": [
+   "car",
+   "door",
+   "close"
+  ],
+  "source": "https://sfxmint.com/sounds/car-door-close"
+ },
+ {
+  "file": "door/iron-gate-01.mp3",
+  "name": "Iron Gate 01",
+  "duration": 1.54,
+  "description": "A metal gate rattling, for fences.",
+  "tags": [
+   "iron",
+   "gate"
+  ],
+  "source": "https://sfxmint.com/sounds/iron-gate-01"
+ },
+ {
+  "file": "door/electronic-door-lock-confirmation-and-latch.mp3",
+  "name": "Electronic Door Lock Confirmation and Latch",
+  "duration": 1.5,
+  "description": "An electronic door lock: a double confirmation click, then a soft mechanical latch. Use it for smart locks, keycard doors and security scenes in apps and games.",
+  "tags": [
+   "electronic",
+   "door",
+   "lock",
+   "confirmation",
+   "and",
+   "latch"
+  ],
+  "source": "https://sfxmint.com/sounds/electronic-door-lock-confirmation-and-latch"
+ },
+ {
+  "file": "door/wooden-door-closes-in-stone-hallway.mp3",
+  "name": "Wooden Door Closes in Stone Hallway",
+  "duration": 4.0,
+  "description": "One heavy wooden door closes once in a stone hallway. First a brief wooden hinge and panel movement, then a solid wood-on-frame thud with a small metal latch click and a short natural stone corridor reflection. No opening motion, repeated slams, voices, music or other room activity.",
+  "tags": [
+   "wooden",
+   "door",
+   "closes",
+   "in",
+   "stone",
+   "hallway"
+  ],
+  "source": "https://sfxmint.com/sounds/wooden-door-closes-in-stone-hallway"
+ },
+ {
+  "file": "door/stone-door-grind-02.mp3",
+  "name": "Stone Door Grind 02",
+  "duration": 3.9,
+  "description": "A stone door grind sound for secret passages, or for tombs and temples, in games and videos.",
+  "tags": [
+   "stone",
+   "door",
+   "grind"
+  ],
+  "source": "https://sfxmint.com/sounds/stone-door-grind-02"
+ },
+ {
+  "file": "retro-game/gem-collect-01.mp3",
+  "name": "Gem Collect 01",
+  "duration": 1.83,
+  "description": "A gem collect sound for collecting treasure and match-three games in games and apps.",
+  "tags": [
+   "gem",
+   "collect"
+  ],
+  "source": "https://sfxmint.com/sounds/gem-collect-01"
+ },
+ {
+  "file": "retro-game/pong-style-game-beep.mp3",
+  "name": "Pong Style Game Beep",
+  "duration": 0.22,
+  "description": "A very short, low square-wave beep for a retro paddle-and-ball game. Use it for collisions, bounces and simple arcade feedback.",
+  "tags": [
+   "pong",
+   "style",
+   "game",
+   "beep"
+  ],
+  "source": "https://sfxmint.com/sounds/pong-style-game-beep"
+ },
+ {
+  "file": "retro-game/crisp-arcade-brick-impact.mp3",
+  "name": "Crisp Arcade Brick Impact",
+  "duration": 0.18,
+  "description": "A short arcade tick-pop of a ball hitting a brick. Use it for brick-breaker hits and retro block collisions in games.",
+  "tags": [
+   "crisp",
+   "arcade",
+   "brick",
+   "impact"
+  ],
+  "source": "https://sfxmint.com/sounds/crisp-arcade-brick-impact"
+ },
+ {
+  "file": "retro-game/ready-coin-04.mp3",
+  "name": "Coin pickup 04",
+  "duration": 2.0,
+  "description": "An 8-bit coin pickup sound for coin pickups and scoring points in games.",
+  "tags": [
+   "coin",
+   "pickup",
+   "procedural",
+   "ready"
+  ],
+  "source": "https://sfxmint.com/sounds/ready-coin-04"
+ },
+ {
+  "file": "retro-game/retro-game-combo-08.mp3",
+  "name": "Sparkling 8-Bit Combo Multiplier Blip 08",
+  "duration": 2.0,
+  "description": "An 8-bit combo sound for combo streaks and score multipliers in games.",
+  "tags": [
+   "sparkling",
+   "8-bit",
+   "combo",
+   "multiplier",
+   "blip",
+   "retro-game",
+   "rich"
+  ],
+  "source": "https://sfxmint.com/sounds/retro-game-combo-08"
+ },
+ {
+  "file": "retro-game/retro-game-enemy-death-08.mp3",
+  "name": "Chunky 8-Bit Enemy Defeat Poof 08",
+  "duration": 2.0,
+  "description": "An 8-bit enemy defeat sound for defeating enemies and arcade games in games.",
+  "tags": [
+   "chunky",
+   "8-bit",
+   "enemy",
+   "defeat",
+   "poof",
+   "enemy-death",
+   "retro-game"
+  ],
+  "source": "https://sfxmint.com/sounds/retro-game-enemy-death-08"
+ },
+ {
+  "file": "retro-game/retro-game-explosion-31.mp3",
+  "name": "Short Burst 8-Bit Explosion 31",
+  "duration": 2.0,
+  "description": "An 8-bit explosion sound for retro shooters and destroyed objects in games.",
+  "tags": [
+   "short",
+   "burst",
+   "8-bit",
+   "explosion",
+   "retro-game"
+  ],
+  "source": "https://sfxmint.com/sounds/retro-game-explosion-31"
+ },
+ {
+  "file": "retro-game/retro-game-game-over-31.mp3",
+  "name": "Dramatic 8-Bit Game Over Jingle 31 (No Reverb)",
+  "duration": 2.0,
+  "description": "An 8-bit game over sound for game over screens and losing in games.",
+  "tags": [
+   "dramatic",
+   "8-bit",
+   "game",
+   "over",
+   "jingle",
+   "game-over",
+   "retro-game"
+  ],
+  "source": "https://sfxmint.com/sounds/retro-game-game-over-31"
+ },
+ {
+  "file": "retro-game/retro-game-hit-02.mp3",
+  "name": "Short Zap Retro Game Hit 02",
+  "duration": 1.0,
+  "description": "A bright retro game hit sound for taking damage and arcade combat in games.",
+  "tags": [
+   "dry",
+   "hit",
+   "punchy",
+   "retro-game",
+   "short",
+   "warm"
+  ],
+  "source": "https://sfxmint.com/sounds/retro-game-hit-02"
+ },
+ {
+  "file": "retro-game/retro-game-jump-01.mp3",
+  "name": "Smooth 8-Bit Video Game Jump 01",
+  "duration": 1.0,
+  "description": "An 8-bit jump sound for jumping characters and platform games in games.",
+  "tags": [
+   "close",
+   "dry",
+   "jump",
+   "retro-game",
+   "smooth",
+   "warm"
+  ],
+  "source": "https://sfxmint.com/sounds/retro-game-jump-01"
+ },
+ {
+  "file": "retro-game/retro-game-laser-01.mp3",
+  "name": "Wobbly 8-Bit Laser Shot 01",
+  "duration": 1.0,
+  "description": "A dark 8-bit laser sound for retro shooters and space arcade games in games.",
+  "tags": [
+   "dry",
+   "laser",
+   "punchy",
+   "retro-game",
+   "warm",
+   "wobbly"
+  ],
+  "source": "https://sfxmint.com/sounds/retro-game-laser-01"
+ },
+ {
+  "file": "retro-game/retro-game-power-up-31.mp3",
+  "name": "Major-Key 8-Bit Power-Up 31 (No Reverb)",
+  "duration": 2.0,
+  "description": "An 8-bit power-up sound for collecting power-ups and upgrades in games.",
+  "tags": [
+   "major-key",
+   "8-bit",
+   "power-up",
+   "bright",
+   "retro-game"
+  ],
+  "source": "https://sfxmint.com/sounds/retro-game-power-up-31"
+ }
+]
