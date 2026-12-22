@@ -98,6 +98,24 @@ const ASST = [
       en: 'In the «{tab_inbox}» tab write your message or record your voice. Replies come in the same place.',
       ur: '«{tab_inbox}» ٹیب میں پیغام لکھیں یا آواز ریکارڈ کریں۔ جواب وہیں آئے گا۔',
       ps: 'په «{tab_inbox}» برخه کې خپل پیغام ولیکئ یا غږ ثبت کړئ. ځوابونه همالته راځي.' } },
+  { k: 'smart', tab: 'home', kw: 'كم راتبي كم يوم وضعي تنبيه النقطة الحمراء my status salary days red dot tankhwa haziri میری تنخواہ حاضری زما معاش',
+    q: { ar: 'كيف أعرف وضعي هالشهر؟', en: 'How do I see my status this month?', ur: 'اس مہینے اپنی صورتحال کیسے دیکھوں؟', ps: 'د دې میاشتې خپل حالت څنګه وګورم؟' },
+    a: { ar: 'افتح المساعد، يطلع لك أيامك وساعاتك ومستحقك التقريبي هالشهر. وإذا شفت رقم أحمر على زر المساعد، يعني عندك شي يحتاج انتباهك، اضغط «افتح» ويوديك له.',
+      en: 'Open the assistant to see your days, hours and approximate pay this month. A red number on the assistant button means something needs your attention; tap «Open» to go to it.',
+      ur: 'مددگار کھولیں، اس مہینے کے دن، گھنٹے اور تقریباً تنخواہ نظر آئے گی۔ مددگار کے بٹن پر سرخ نمبر کا مطلب ہے کسی چیز پر توجہ چاہیے، «کھولیں» دبائیں۔',
+      ps: 'مرستندوی خلاص کړئ، د دې میاشتې ورځې، ساعتونه او نږدې معاش به ووینئ. د مرستندوی په تڼۍ سور شمېر دا مانا لري چې یو شی پام ته اړتیا لري، «پرانیزئ» کېکاږئ.' } },
+  { k: 'calc', tab: 'month', kw: 'كيف ينحسب راتبي يومية ساعة خصم حساب how salary calculated daily hourly تنخواہ کیسے حساب یومیہ معاش څنګه حساب',
+    q: { ar: 'كيف ينحسب راتبي؟', en: 'How is my salary calculated?', ur: 'میری تنخواہ کیسے حساب ہوتی ہے؟', ps: 'زما معاش څنګه حسابېږي؟' },
+    a: { ar: 'اليومية هي راتبك الشهري تقسيم ثلاثين. اليوم الكامل ياخذ يومية كاملة، واليوم الناقص ياخذ بقدر ساعاتك، واليوم اللي ما سجلت فيه وما لك عذر ما ينحسب. وإذا اشتغلت الشهر كامل تاخذ راتبك الشهري كامل. وبعدين تنضاف المكافآت والأوفر تايم، وتنخصم السلف والخصومات.',
+      en: 'Your daily rate is your monthly salary divided by thirty. A full day gets a full daily rate, a short day is paid by your hours, and a day with no record and no excuse is not paid. If you work the whole month you get your full monthly salary. Then bonuses and overtime are added, and advances and deductions are taken off.',
+      ur: 'یومیہ آپ کی ماہانہ تنخواہ کو تیس سے تقسیم کر کے بنتی ہے۔ پورا دن پوری یومیہ لیتا ہے، کم دن آپ کے گھنٹوں کے حساب سے، اور جس دن حاضری درج نہیں اور عذر نہیں وہ شمار نہیں ہوتا۔ پورا مہینہ کام کریں تو پوری ماہانہ تنخواہ ملے گی۔ پھر بونس اور اوور ٹائم جمع ہوتے ہیں، اور ایڈوانس اور کٹوتیاں منہا ہوتی ہیں۔',
+      ps: 'ورځنۍ مزد ستاسو میاشتنی معاش په دېرشو ویشل کېږي. بشپړه ورځ بشپړه ورځنۍ مزد اخلي، کمه ورځ ستاسو د ساعتونو په اندازه، او هغه ورځ چې حاضري او عذر نلري نه حسابېږي. که ټوله میاشت کار وکړئ بشپړ میاشتنی معاش اخلئ. بیا انعام او اوور ټایم ورزیاتېږي، او پور او کسرونه ترې کمېږي.' } },
+  { k: 'frot', tab: 'month', kw: 'جمعة اوفر تايم كيف ينحسب friday overtime calculated جمعہ اوور ٹائم حساب جمعه اوور ټایم',
+    q: { ar: 'الجمعة والأوفر تايم كيف ينحسبون؟', en: 'How are Friday and overtime calculated?', ur: 'جمعہ اور اوور ٹائم کیسے حساب ہوتے ہیں؟', ps: 'جمعه او اوور ټایم څنګه حسابېږي؟' },
+    a: { ar: 'الجمعة تنحسب لك حتى لو ما اشتغلت. وإذا اشتغلت يوم الجمعة كل ساعاتك تنحسب أوفر تايم. وفي باقي الأيام، الساعات اللي فوق ساعات الدوام تنحسب أوفر تايم إذا طلبته من الجوال والإدارة ما رفضته. سعر الساعة مكتوب في «{tab_month}».',
+      en: 'Friday is paid even if you do not work. If you work on Friday, all your hours count as overtime. On other days, hours above the normal shift count as overtime if you requested it on the phone and the office did not reject it. The hourly rate is shown in «{tab_month}».',
+      ur: 'جمعہ کام نہ کریں تب بھی شمار ہوتا ہے۔ اگر جمعہ کو کام کریں تو سارے گھنٹے اوور ٹائم ہوں گے۔ باقی دنوں میں ڈیوٹی سے زیادہ گھنٹے اوور ٹائم بنتے ہیں اگر آپ نے فون سے مانگا اور دفتر نے رد نہیں کیا۔ گھنٹے کا ریٹ «{tab_month}» میں لکھا ہے۔',
+      ps: 'جمعه حسابېږي که کار مو نه وي کړی هم. که د جمعې په ورځ کار وکړئ ټول ساعتونه مو اوور ټایم حسابېږي. په نورو ورځو کې د دندې له ساعتونو زیات ساعتونه اوور ټایم دي که مو له ټیلیفون څخه غوښتی وي او دفتر نه وي رد کړی. د ساعت بیه په «{tab_month}» کې لیکل شوې.' } },
   { k: 'warn', tab: 'inbox', kw: 'انذار تظلم خطاب عقوبة warning objection letter وارننگ اعتراض خبرتیا',
     q: { ar: 'جاني إنذار، وش أسوي؟', en: 'I got a warning, what do I do?', ur: 'مجھے وارننگ ملی، کیا کروں؟', ps: 'ما ته خبرتیا راغله، څه وکړم؟' },
     a: { ar: 'افتح «{tab_inbox}» واضغط «اقرأ الخطاب»، وبعدين أقر بالاستلام بصورة وجهك. إذا عندك اعتراض اكتب تظلمك وتوصل الإدارة.',
@@ -270,7 +288,7 @@ ASST.push(
 const AS_CATS = [
   ['day', '🕐', { ar: 'الدوام والحضور', en: 'Attendance', ur: 'حاضری', ps: 'حاضري' }, ['in', 'late', 'closed', 'out', 'forgot', 'short', 'ot', 'abs', 'report', 'exst', 'leave']],
   ['truck', '🚛', { ar: 'المعدة والأعطال', en: 'Truck & breakdowns', ur: 'گاڑی اور خرابی', ps: 'موټر او خرابي' }, ['chk', 'stop', 'endStop', 'tech', 'techCancel', 'maint', 'notruck', 'fuel', 'acc']],
-  ['money', '💰', { ar: 'الراتب والسلفة', en: 'Salary & advance', ur: 'تنخواہ اور ایڈوانس', ps: 'معاش او پور' }, ['pay', 'oldmonth', 'adv', 'rcpt', 'ts']],
+  ['money', '💰', { ar: 'الراتب والسلفة', en: 'Salary & advance', ur: 'تنخواہ اور ایڈوانس', ps: 'معاش او پور' }, ['smart', 'pay', 'calc', 'frot', 'oldmonth', 'adv', 'rcpt', 'ts']],
   ['msgs', '✉️', { ar: 'الرسائل والإنذارات', en: 'Messages & warnings', ur: 'پیغامات اور وارننگ', ps: 'پیغامونه او خبرتیاوې' }, ['msg', 'warn']],
   ['docs', '📄', { ar: 'الوثائق والعهدة', en: 'Documents & custody', ur: 'کاغذات اور سامان', ps: 'کاغذونه او شیان' }, ['docs', 'custody']],
   ['app', '📱', { ar: 'الجوال والتطبيق', en: 'Phone & app', ur: 'فون اور ایپ', ps: 'ټیلیفون او ایپ' }, ['net', 'qerr', 'gps', 'phone', 'lang', 'install']],
@@ -327,23 +345,31 @@ const SM_UI = {
   ur: { now: '📊 آپ کی صورتحال', alert: '🔔 توجہ چاہیے', days: 'اس مہینے آپ نے {d} دن کام کیا، کل {h} گھنٹے۔', short: 'ان میں {n} دن کم گھنٹے تھے۔', ot: 'اوور ٹائم: {h} گھنٹے۔', due: 'آج تک آپ کی تنخواہ تقریباً {a} ریال۔', dueN: 'یہ صرف درج حاضری سے ہے، کٹوتی، ایڈوانس اور اضافے سے پہلے۔ آخری رقم مہینے کے آخر میں حساب میں۔', adv: 'اس مہینے ایڈوانس: {a} ریال۔', advp: 'آپ کی ایڈوانس درخواست منظوری کے انتظار میں ہے۔', warn: 'آپ کی {n} وارننگ ابھی نہیں پڑھی۔', doc: '{k} {n} دن میں ختم ہو جائے گا۔ نیا بنوا کر اپلوڈ کریں۔', docx: '{k} ختم ہو چکا ہے! نیا بنوا کر اپلوڈ کریں۔', rcpt: 'ایک رسید آپ کے دستخط کا انتظار کر رہی ہے۔', forgot: '{d} کو آپ نے کام ختم درج نہیں کیا۔ عذر بھیجیں تاکہ کٹوتی نہ ہو۔', jobs: 'آپ کے {n} پنکچر کام باقی ہیں۔', open: 'کھولیں', ok: 'سب ٹھیک ہے ✅ کچھ باقی نہیں۔', bub: '{n} چیز پر توجہ چاہیے', dk: { iqama: 'آپ کا اقامہ', license: 'آپ کا لائسنس', driver_card: 'ڈرائیور کارڈ' } },
   ps: { now: '📊 ستاسو حالت', alert: '🔔 پام ته اړتیا', days: 'په دې میاشت کې مو {d} ورځې کار کړی، ټول {h} ساعته.', short: 'په دوی کې {n} ورځې کم ساعتونه وو.', ot: 'اوور ټایم: {h} ساعته.', due: 'تر نن پورې ستاسو معاش نږدې {a} ریال.', dueN: 'دا یوازې له ثبت شوې حاضرۍ څخه دی، له کسر، پور او زیاتوالي مخکې. وروستۍ اندازه د میاشتې په پای کې په حساب کې.', adv: 'د دې میاشتې پور: {a} ریال.', advp: 'ستاسو د پور غوښتنه منظورۍ ته انتظار کوي.', warn: 'ستاسو {n} خبرتیا لا نه ده لوستل شوې.', doc: '{k} په {n} ورځو کې پای ته رسېږي. نوی یې جوړ او پورته یې کړئ.', docx: '{k} پای ته رسېدلی! نوی یې جوړ او پورته یې کړئ.', rcpt: 'یو رسید ستاسو لاسلیک ته انتظار کوي.', forgot: 'په {d} مو د کار پای نه دی ثبت کړی. عذر ولېږئ چې کسر نشي.', jobs: 'ستاسو {n} د پنچر کارونه پاتې دي.', open: 'پرانیزئ', ok: 'هر څه سم دي ✅ هیڅ پاتې نه دي.', bub: '{n} شیان پام ته اړتیا لري', dk: { iqama: 'ستاسو اقامه', license: 'ستاسو لایسنس', driver_card: 'د ډرایور کارت' } }
 };
+// جمل ثابتة تنقال بالصوت (الأرقام والأسماء تبقى مكتوبة بس، ما تنقال)
+const SM_SAY = {
+  ar: { intro: 'هذي الأشياء اللي تحتاج انتباهك. اضغط «افتح» جنب كل وحدة.', rcpt: 'عندك سند ينتظر توقيعك.', forgot: 'فيه يوم ما سجلت فيه نهاية الدوام. اكتب عذر عشان ما تنخصم.', warn: 'عندك إنذار ما قريته. افتحه واقرأه وأقر بالاستلام.', doc: 'فيه وثيقة من وثائقك قربت تنتهي. جدّدها وارفع الجديدة.', docx: 'فيه وثيقة من وثائقك منتهية. جدّدها وارفع الجديدة بسرعة.', jobs: 'عندك طلبات بنشري ما خلصت.', advp: 'طلب السلفة حقك ينتظر الموافقة.', status: 'هذا وضعك هالشهر: أيامك وساعاتك ومستحقك التقريبي لين اليوم. الرقم النهائي يطلع في التمشيط آخر الشهر.', listen: 'اسمع' },
+  en: { intro: 'These things need your attention. Tap «Open» next to each one.', rcpt: 'A receipt is waiting for your signature.', forgot: 'There is a day you did not check out. Send an excuse so it is not deducted.', warn: 'You have an unread warning. Open it, read it and confirm receipt.', doc: 'One of your documents is about to expire. Renew it and upload the new one.', docx: 'One of your documents has expired. Renew it and upload the new one quickly.', jobs: 'You have open tyre jobs.', advp: 'Your advance request is waiting for approval.', status: 'This is your status this month: your days, hours and approximate pay so far. The final amount is in the month-end slip.', listen: 'Listen' },
+  ur: { intro: 'ان چیزوں پر آپ کی توجہ چاہیے۔ ہر ایک کے ساتھ «کھولیں» دبائیں۔', rcpt: 'ایک رسید آپ کے دستخط کا انتظار کر رہی ہے۔', forgot: 'ایک دن آپ نے کام ختم درج نہیں کیا۔ عذر بھیجیں تاکہ کٹوتی نہ ہو۔', warn: 'آپ کی ایک وارننگ ابھی نہیں پڑھی۔ اسے کھولیں، پڑھیں اور وصولی کی تصدیق کریں۔', doc: 'آپ کا ایک کاغذ جلد ختم ہونے والا ہے۔ نیا بنوا کر اپلوڈ کریں۔', docx: 'آپ کا ایک کاغذ ختم ہو چکا ہے۔ جلدی نیا بنوا کر اپلوڈ کریں۔', jobs: 'آپ کے پنکچر کے کام باقی ہیں۔', advp: 'آپ کی ایڈوانس درخواست منظوری کے انتظار میں ہے۔', status: 'یہ اس مہینے آپ کی صورتحال ہے: دن، گھنٹے اور آج تک کی تقریباً تنخواہ۔ آخری رقم مہینے کے آخر میں حساب میں آئے گی۔', listen: 'سنیں' },
+  ps: { intro: 'دې شیانو ته ستاسو پام ته اړتیا ده. د هر یو تر څنګ «پرانیزئ» کېکاږئ.', rcpt: 'یو رسید ستاسو لاسلیک ته انتظار کوي.', forgot: 'یوه ورځ مو د کار پای نه دی ثبت کړی. عذر ولېږئ چې کسر نشي.', warn: 'ستاسو یوه خبرتیا لا نه ده لوستل شوې. خلاصه یې کړئ، ویې لولئ او ترلاسه کول یې تایید کړئ.', doc: 'ستاسو یو کاغذ ژر پای ته رسېږي. نوی یې جوړ او پورته یې کړئ.', docx: 'ستاسو یو کاغذ پای ته رسېدلی. ژر نوی یې جوړ او پورته یې کړئ.', jobs: 'ستاسو د پنچر کارونه پاتې دي.', advp: 'ستاسو د پور غوښتنه منظورۍ ته انتظار کوي.', status: 'دا د دې میاشتې ستاسو حالت دی: ورځې، ساعتونه او تر نن پورې نږدې معاش. وروستۍ اندازه د میاشتې په پای کې په حساب کې راځي.', listen: 'واورئ' }
+};
+const smSay = () => SM_SAY[S.lang] || SM_SAY.ar;
 const smT = () => SM_UI[S.lang] || SM_UI.ar;
 const smF = (s, o) => s.replace(/\{(\w+)\}/g, (m, k) => o[k] ?? m);
 // اللي يحتاج انتباه العامل الحين: [نص، تبويب يفتحه، مهم؟]
 function smAlerts() {
   const U = smT(), me = S.me || {}, out = [], today = rDate();
   if (!me.code) return out;
-  (W.rcpt || []).filter(r => r.status === 'pending').forEach(() => out.push([U.rcpt, 'home', 1]));
+  (W.rcpt || []).filter(r => r.status === 'pending').forEach(() => out.push([U.rcpt, 'home', 1, 'rcpt']));
   const v = typeof wView === 'function' ? wView() : W;
-  (v.att || []).filter(a => a.in_at && !a.out_at && a.day < today && a.day >= addDays(today, -6) && !(v.excuses || []).some(e => e.day === a.day)).slice(0, 2).forEach(a => out.push([smF(U.forgot, { d: a.day.slice(5).split('-').reverse().join('/') }), 'month', 1]));
-  const nw = (W.warns || []).filter(w => !w.ack_at).length; if (nw) out.push([smF(U.warn, { n: nw }), 'home', 1]);
+  (v.att || []).filter(a => a.in_at && !a.out_at && a.day < today && a.day >= addDays(today, -6) && !(v.excuses || []).some(e => e.day === a.day)).slice(0, 2).forEach(a => out.push([smF(U.forgot, { d: a.day.slice(5).split('-').reverse().join('/') }), 'month', 1, 'forgot']));
+  const nw = (W.warns || []).filter(w => !w.ack_at).length; if (nw) out.push([smF(U.warn, { n: nw }), 'home', 1, 'warn']);
   for (const [k, f] of [['iqama', 'iqama_exp'], ['license', 'license_exp'], ['driver_card', 'driver_card_exp']]) {
     const d = me[f]; if (!d) continue;
     const n = Math.round((new Date(d + 'T12:00:00Z') - new Date(today + 'T12:00:00Z')) / 864e5);
-    if (n < 0) out.push([smF(U.docx, { k: U.dk[k] }), 'docs', 1]); else if (n <= 30) out.push([smF(U.doc, { k: U.dk[k], n }), 'docs', n <= 14 ? 1 : 0]);
+    if (n < 0) out.push([smF(U.docx, { k: U.dk[k] }), 'docs', 1, 'docx']); else if (n <= 30) out.push([smF(U.doc, { k: U.dk[k], n }), 'docs', n <= 14 ? 1 : 0, 'doc']);
   }
-  if (me.is_tech) { const n = (W.jobs || []).filter(j => j.status === 'open' || j.status === 'arrived').length; if (n) out.push([smF(U.jobs, { n }), 'jobs', 0]); }
-  if ((W.advs || []).some(a => a.status === 'pending')) out.push([U.advp, 'inbox', 0]);
+  if (me.is_tech) { const n = (W.jobs || []).filter(j => j.status === 'open' || j.status === 'arrived').length; if (n) out.push([smF(U.jobs, { n }), 'jobs', 0, 'jobs']); }
+  if ((W.advs || []).some(a => a.status === 'pending')) out.push([U.advp, 'inbox', 0, 'advp']);
   return out;
 }
 // وضع العامل هالشهر من بياناته المسجلة
@@ -395,10 +421,11 @@ function assistSheet() {
       L_.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { cat = b.dataset.c; showList(); L_.scrollTop = 0; });
     }
     bindQ();
+    L_.querySelectorAll('[data-sms]').forEach(b => b.onclick = () => { const V = smSay(); if (b.dataset.sms === 'st') return speak(V.status); const ks = [...new Set(smAlerts().map(x => x[3]))]; speak([V.intro, ...ks.map(k => V[k]).filter(Boolean)]); });
     L_.querySelectorAll('[data-smt]').forEach(b => b.onclick = () => { (window.voiceStop ? voiceStop() : 0); el.close(); W.tab = b.dataset.smt; wRender(); window.scrollTo(0, 0); });
   };
-  const smAlertsHtml = () => { const al = smAlerts(), M = smT(); return al.length ? `<h4 class="ascat">${esc(M.alert)}</h4>` + al.map(([tx, tab, hi]) => `<div class="smal ${hi ? 'hi' : ''}"><span>${esc(tx)}</span><button class="btn xs" data-smt="${tab}">${esc(M.open)}</button></div>`).join('') : ''; };
-  const smCard = () => { const st_ = smStatus(), M = smT(); return st_.length ? `<h4 class="ascat">${esc(M.now)}</h4><div class="card smst">${st_.map(x => `<p>${esc(x).replace(/\n/g, '<br><small class="mut">')}${x.includes('\n') ? '</small>' : ''}</p>`).join('')}<button class="ghost xs" data-smt="month">${esc(M.open)}</button></div>` : ''; };
+  const smAlertsHtml = () => { const al = smAlerts(), M = smT(); return al.length ? `<h4 class="ascat smh">${esc(M.alert)}<button class="ghost xs" data-sms="al">🔊 ${esc(smSay().listen)}</button></h4>` + al.map(([tx, tab, hi]) => `<div class="smal ${hi ? 'hi' : ''}"><span>${esc(tx)}</span><button class="btn xs" data-smt="${tab}">${esc(M.open)}</button></div>`).join('') : ''; };
+  const smCard = () => { const st_ = smStatus(), M = smT(); return st_.length ? `<h4 class="ascat smh">${esc(M.now)}<button class="ghost xs" data-sms="st">🔊 ${esc(smSay().listen)}</button></h4><div class="card smst">${st_.map(x => `<p>${esc(x).replace(/\n/g, '<br><small class="mut">')}${x.includes('\n') ? '</small>' : ''}</p>`).join('')}<button class="ghost xs" data-smt="month">${esc(M.open)}</button></div>` : ''; };
   const showAns = k => {
     const x = ASST.find(y => y.k === k), txt = asFill(x.a[lg] || x.a.ar);
     L_.hidden = true; inp.hidden = true; A_.hidden = false;
@@ -423,7 +450,7 @@ function assistSheet() {
   const st = document.createElement('style');
   st.textContent = `.asfab{position:fixed;left:14px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:40;display:flex;align-items:center;gap:6px;border:0;border-radius:999px;padding:10px 16px;font:inherit;font-weight:700;font-size:15px;background:#1b1f2e;color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer}
 .asl{display:flex;flex-direction:column;gap:8px;margin:12px 0;max-height:58vh;overflow:auto}.asq{font:inherit;font-size:16px;text-align:start;padding:12px 14px;border:1px solid #e3e6ee;border-radius:14px;background:#fff;color:inherit;cursor:pointer;min-height:48px}
-.asfab{position:fixed}.smdot{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;border-radius:10px;background:#dc2626;color:#fff;font:700 12px/20px sans-serif;font-style:normal;text-align:center;padding:0 5px}.smbub{position:fixed;left:14px;bottom:calc(146px + env(safe-area-inset-bottom));z-index:41;background:#fff7ed;border:1px solid #fdba74;color:#9a3412;border-radius:14px;padding:10px 14px;font-weight:700;box-shadow:0 6px 20px #0002;animation:smb .4s ease-out}@keyframes smb{from{transform:translateY(10px);opacity:0}}.smal{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border:1px solid #fde68a;background:#fffbeb;border-radius:14px}.smal.hi{border-color:#fca5a5;background:#fef2f2}.smst p{margin:4px 0;line-height:1.8}
+.asfab{position:fixed}.smdot{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;border-radius:10px;background:#dc2626;color:#fff;font:700 12px/20px sans-serif;font-style:normal;text-align:center;padding:0 5px}.smbub{position:fixed;left:14px;bottom:calc(146px + env(safe-area-inset-bottom));z-index:41;background:#fff7ed;border:1px solid #fdba74;color:#9a3412;border-radius:14px;padding:10px 14px;font-weight:700;box-shadow:0 6px 20px #0002;animation:smb .4s ease-out}@keyframes smb{from{transform:translateY(10px);opacity:0}}.smal{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border:1px solid #fde68a;background:#fffbeb;border-radius:14px}.smal.hi{border-color:#fca5a5;background:#fef2f2}.smst p{margin:4px 0;line-height:1.8}.smh{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .asans{margin:10px 0}.asans p{margin:8px 0 0;line-height:1.9}
 .ascat{margin:6px 0 0;font-size:15px;color:#6b7280}.ascats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ascard{font:inherit;display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px 8px;border:1px solid #e3e6ee;border-radius:16px;background:#fff;color:inherit;cursor:pointer;min-height:96px}.ascard span{font-size:30px}.ascard b{font-size:15px;text-align:center}`;
   document.head.appendChild(st);

@@ -360,27 +360,72 @@ const AX = [
     a: 'لا تعطي كلمة المرور حقك لأحد، وكل واحد في الإدارة يدخل بحسابه وبريده. إذا أحد ترك الشغل أوقف حسابه على طول. وسجّل خروج من أي جهاز مو حقك.' },
   { k: 'o_sec_asst', r: 'o', c: 'osec', q: 'المساعد يرسل بياناتي لأحد؟', kw: 'المساعد يرسل بيانات خصوصية',
     a: 'لا. المساعد شغال داخل التطبيق بس، والأصوات مسجلة جاهزة، وما يرسل أي بيانات أو أسماء أو أرقام لأي جهة برّا.' },
+  // 🧮 كيف ينحسب: معادلات التطبيق بالضبط (للرئيس والمحاسب)
+  { k: 'k_flow', r: 'o', c: 'ocalc', q: 'كيف أسجّل الرواتب من أول الشهر لآخره؟', kw: 'تسجيل الرواتب خطوات اخر الشهر صرف راتب كيف اسجل راتب',
+    a: 'أول شي قرّر في الأعذار والأوفر تايم. بعدين في «التماشيط» راجع كل عامل، وأضف المكافآت والخصومات والسلف. اعتمد التماشيط. بعدين في «الرواتب والسندات» اضغط «تحديث المستحق»، وأصدر سندات الاستلام للي خارج الكفالة، وأخيراً «تسجيل صرف رواتب» باللي صرفته.',
+    tour: [{ tab: 'exc', sel: '.abody h2', s: 'أول شي: الأعذار، قرّر فيها كلها.' }, { tab: 'slips', sel: '.abody > .codes', s: 'بعدين التماشيط: راجع كل عامل وأضف البنود.' }, { tab: 'slips', sel: '[data-a=slipApproveAll]', s: 'واعتمد التماشيط الجاهزة.' }, { tab: 'pay', sel: 'button[onclick^="spFix"]', s: 'في الرواتب اضغط «تحديث المستحق».' }, { tab: 'pay', sel: 'button[onclick="spForm()"]', info: 1, s: 'وأخيراً سجّل اللي صرفته من هنا.' }] },
+  { k: 'k_daily', r: 'o', c: 'ocalc', q: 'كيف تنحسب اليومية وأجر الساعة؟', kw: 'يومية اجر الساعة حساب راتب تقسيم ثلاثين',
+    a: 'اليومية تساوي الراتب الشهري تقسيم ثلاثين. وأجر الساعة يساوي اليومية تقسيم ساعات الدوام اللي في الإعدادات. ولو تبي تحسب لراتب معيّن، اكتب في المساعد «احسب» وبعدها الراتب، يطلع لك كل شي.' },
+  { k: 'k_day', r: 'o', c: 'ocalc', q: 'اليوم الكامل واليوم الناقص كيف ينحسبون؟', kw: 'يوم كامل ناقص ساعات نقص حساب',
+    a: 'إذا اشتغل ساعات الدوام كاملة أو نقص خمس دقايق بس، ياخذ يومية كاملة. وإذا نقص أكثر، يصير يوم ناقص وياخذ بقدر ساعاته فقط، ساعاته ضرب أجر الساعة، إلا إذا قررت في عذره غير كذا.' },
+  { k: 'k_abs', r: 'o', c: 'ocalc', q: 'الغياب كيف ينحسب؟', kw: 'غياب خصم يوم بدون عذر مرض',
+    a: 'اليوم اللي ما سجل فيه وما له عذر ينحسب صفر. وإذا أرسل عذر، اليوم ينحسب حسب قرارك في العذر. والغياب ما فيه خصم إضافي غير إن اليوم ما ينحسب.' },
+  { k: 'k_excdec', r: 'o', c: 'ocalc', q: 'وش الفرق بين قرارات العذر؟', kw: 'قرار العذر كامل ثلاث ارباع نص حسب ساعاته مبلغ رفض',
+    a: 'يوم كامل: ياخذ يومية كاملة. ثلاث أرباع: ياخذ خمسة وسبعين بالمية من اليومية. نص: نص اليومية. حسب ساعاته: ياخذ الساعات اللي اشتغلها بس. مبلغ: تكتب المبلغ بنفسك. ورفض: الغياب صفر، واليوم الناقص ياخذ ساعاته بس.',
+    tour: [{ tab: 'exc', sel: '.abody h2', info: 1, s: 'هنا الأعذار، ولكل عذر تختار القرار.' }] },
+  { k: 'k_fri', r: 'o', c: 'ocalc', q: 'الجمعة كيف تنحسب؟', kw: 'جمعة يوم الجمعة اجازة شغل يوم الجمعة',
+    a: 'الجمعة تنحسب له يومية الجمعة اللي في الإعدادات حتى لو ما اشتغل. وإذا اشتغل يوم الجمعة، كل ساعاته تنحسب أوفر تايم فوق يومية الجمعة.' },
+  { k: 'k_ot', r: 'o', c: 'ocalc', q: 'الأوفر تايم كيف ينحسب؟', kw: 'اوفر تايم حساب ساعات اضافية سعر',
+    a: 'الساعات اللي فوق ساعات الدوام ضرب سعر ساعة الأوفر تايم اللي في الإعدادات. بشرط العامل يطلب أوفر تايم من جواله، وإذا رفضته ما ينحسب. وتقدر تضيف أوفر تايم بنفسك من التمشيط كبند بالساعات.' },
+  { k: 'k_settle', r: 'o', c: 'ocalc', q: 'الشهر واحد وثلاثين يوم أو فبراير، كيف ينحسب؟', kw: 'تسوية شهر واحد وثلاثين فبراير ثمانية وعشرين فرق',
+    a: 'العامل اللي اشتغل الشهر كامل ياخذ راتبه الشهري بالضبط، سواء الشهر ثمانية وعشرين يوم أو واحد وثلاثين. التطبيق يضيف أو يخصم الفرق لحاله باسم «تسوية الشهر». والعامل اللي بدأ أو ترك نص الشهر، أو أخذ إجازة بدون راتب، ما له تسوية ويتحسب بالأيام.' },
+  { k: 'k_net', r: 'o', c: 'ocalc', q: 'كيف يطلع الصافي النهائي في التمشيط؟', kw: 'صافي نهائي مجموع راتب تمشيط معادلة',
+    a: 'الصافي يساوي مجموع الأيام، زائد الأوفر تايم، زائد تسوية الشهر، زائد المكافآت، ناقص الخصومات، ناقص السلف. وإذا كتبت مبلغ معتمد بنفسك في التمشيط، هو اللي يعتمد بدل حساب النظام.',
+    tour: [{ tab: 'slips', sel: '.abody > .codes', info: 1, s: 'افتح تمشيط أي عامل وتشوف كل بند تحت بعض.' }] },
+  { k: 'k_mid', r: 'o', c: 'ocalc', q: 'عامل بدأ أو ترك في نص الشهر، كيف ينحسب؟', kw: 'بدأ نص الشهر ترك نص الشهر اول يوم اخر يوم',
+    a: 'تنحسب الأيام من أول يوم عمل له لين آخر يوم، كل يوم بيومية. الأيام اللي قبل ما يبدأ أو بعد ما يترك ما تنحسب. فتأكد إن أول يوم عمل وآخر يوم مكتوبين صح في ملفه.' },
+  { k: 'k_leave', r: 'o', c: 'ocalc', q: 'الإجازة والإيقاف كيف ينحسبون؟', kw: 'اجازة سنوية بدون راتب ايقاف جزاء',
+    a: 'الإجازة المدفوعة تنحسب يومية كاملة لكل يوم. والإجازة بدون راتب صفر. وأيام الإيقاف بالجزاء صفر. وإذا العامل داوم في يوم إجازة أو إيقاف، ينحسب دوامه عادي.' },
+  { k: 'k_late', r: 'o', c: 'ocalc', q: 'التأخير ينخصم من الراتب؟', kw: 'تأخير خصم متأخر مهلة',
+    a: 'ما فيه خصم خاص للتأخير. بس التأخير ينقص ساعات اليوم، فإذا نقصت ساعاته عن الدوام صار يوم ناقص وياخذ بقدر ساعاته. ومهلة التأخير في الإعدادات تحدد متى يطلع تنبيه التأخير بس.' },
+  { k: 'k_rest', r: 'o', c: 'ocalc', q: 'الاستراحة والتوقف ينخصمون من الساعات؟', kw: 'استراحة توقف عطل بنشري ساعات خصم',
+    a: 'وقت الاستراحة اللي في الشفت، والتوقف بسبب «استراحة»، ينخصمون من ساعات اليوم. أما التوقف بسبب عطل أو بنشري فما ينخصم، لأنه مو ذنب العامل.' },
+  { k: 'k_adv', r: 'o', c: 'ocalc', q: 'السلفة متى تنخصم؟', kw: 'سلفة خصم متى تنخصم شهر',
+    a: 'السلفة اللي توافق عليها تنخصم من تمشيط نفس الشهر اللي طلبها فيه. ولو أضفتها بنفسك كبند في التمشيط، تنخصم من الشهر اللي أضفتها فيه. والديون الكبيرة سجّلها في «المديونيات» وتنخصم أقساط.' },
+  { k: 'k_rate', r: 'o', c: 'ocalc', q: 'تقييم العامل وساعاته المطلوبة كيف تنحسب؟', kw: 'تقييم ساعات مطلوبة نسبة التزام',
+    a: 'المطلوب في الشهر ستة وعشرين يوم ضرب ساعات الدوام، بنسبة الأيام اللي كان فيها على رأس العمل، بدون أيام الإجازة. والتقييم يقارن ساعاته الفعلية بالمطلوب.' },
+  { k: 'k_calc', r: 'o', c: 'ocalc', q: 'كيف أخلي المساعد يحسب لي؟', kw: 'احسب حاسبة يومية راتب اوفر كم',
+    a: 'اكتب «احسب» وبعدها الراتب، مثل: احسب ألفين وخمس مية بالأرقام، يطلع لك اليومية وأجر الساعة ويومية الجمعة. واكتب «أوفر» وعدد الساعات يحسب لك مبلغها. واكتب اسم العامل يطلع لك مستحقه لين اليوم.' },
+  { k: 'k_dues', r: 'o', c: 'ocalc', q: 'الباقي للعامل في الرواتب كيف ينحسب؟', kw: 'باقي له مستحق منصرف رواتب باقية',
+    a: 'الباقي يساوي المستحق المثبّت من التمشيط المعتمد، ناقص كل اللي انصرف له بالدفعات. عشان كذا اضغط «تحديث المستحق» بعد ما تعتمد، وسجّل كل صرف من «تسجيل صرف رواتب».',
+    tour: [{ tab: 'pay', sel: 'button[onclick="spForm()"]', info: 1, s: 'كل صرف تسجّله من هنا، والباقي ينحسب لحاله.' }] },
+  { k: 'o_smart', r: 'o', c: 'smore', q: 'وش «الوضع الحين» و«آخر الشهر» في المساعد؟', kw: 'الوضع الحين اخر الشهر باقي عليك ملخص اليوم وديني',
+    a: 'أول ما تفتح المساعد يعطيك ملخص اليوم من بيانات التطبيق: كم حضر، ومين تأخر، والأعذار والوثائق. ومن يوم خمسة وعشرين لين يوم عشرة يطلع لك «آخر الشهر» باللي باقي عليك. اضغط «وديني» ويوديك للمكان على طول.' },
+  { k: 'o_smartask', r: 'o', c: 'smore', q: 'وش أقدر أكتب للمساعد؟', kw: 'اكتب اسم عامل مين غايب مين اقامته بحث سؤال',
+    a: 'اكتب اسم العامل يطلع لك وضعه اليوم وزر لملفه وتمشيطه. أو اسأل بالكلام مثل: مين غايب اليوم؟ مين إقامته بتخلص؟ مين نسي نهاية الدوام؟ وحتى لو غلطت في حرف يفهم عليك.' },
+  { k: 's_smart', r: 's', c: 'sday', q: 'وش أقدر أكتب للمساعد؟', kw: 'اكتب اسم عامل مين غايب مين اقامته بحث سؤال الوضع الحين',
+    a: 'أول ما تفتحه يعطيك ملخص اليوم. واكتب اسم العامل يطلع لك وضعه اليوم، أو اسأل بالكلام مثل: مين غايب اليوم؟ مين نسي نهاية الدوام؟ واضغط «وديني» يوديك للمكان.' },
   { k: 'o_sec_backup', r: 'o', c: 'osec', q: 'كيف أحتفظ بنسخة من بياناتي؟', kw: 'نسخة احتياطية حفظ بيانات',
     a: 'في «الإعدادات» تحت، اضغط «تنزيل نسخة احتياطية كاملة». ننصح تنزّلها كل أسبوع وتحفظها في مكان آمن.',
     tour: [{ tab: 'set', sel: '[data-a=backup]', info: 1, s: 'اضغط هنا تنزّل نسخة احتياطية كاملة.' }] }
 
 ];
 // الصفحة اللي يخصها كل سؤال: من أول خطوة في «ورّني كيف»، أو من هنا للأسئلة اللي ما لها جولة
-const AX_P = { o_fdue: 'workers', o_snap: 'org', o_sec_who: 'set', o_sec_pass: 'set', o_sec_asst: 'set', a_unappr: 'slips', a_viol: 'field', s_far: 'today', s_ot: 'today', s_stop: 'workers', s_chk: 'field', x_about: 'reports', x_prev: 'reports', x_month: 'reports', x_print: 'reports', x_refresh: 'reports', x_rate: 'reports', x_abs: 'reports', x_short: 'reports', x_best: 'reports', x_proj: 'reports', x_warn: 'reports', x_letter: 'reports', x_eq: 'reports', x_jobs: 'reports', x_req: 'reports', x_pay: 'reports', x_day: 'reports', x_chart: 'reports' };
+const AX_P = { k_daily: 'slips', k_day: 'slips', k_abs: 'exc', k_fri: 'slips', k_ot: 'slips', k_settle: 'slips', k_mid: 'slips', k_leave: 'slips', k_late: 'today', k_rest: 'slips', k_adv: 'slips', k_rate: 'reports', k_calc: 'slips', o_fdue: 'workers', o_snap: 'org', o_sec_who: 'set', o_sec_pass: 'set', o_sec_asst: 'set', a_unappr: 'slips', a_viol: 'field', s_far: 'today', s_ot: 'today', s_stop: 'workers', s_chk: 'field', x_about: 'reports', x_prev: 'reports', x_month: 'reports', x_print: 'reports', x_refresh: 'reports', x_rate: 'reports', x_abs: 'reports', x_short: 'reports', x_best: 'reports', x_proj: 'reports', x_warn: 'reports', x_letter: 'reports', x_eq: 'reports', x_jobs: 'reports', x_req: 'reports', x_pay: 'reports', x_day: 'reports', x_chart: 'reports' };
 const AX_PAGES = { today: 'الرئيسية', alerts: 'التنبيهات', workers: 'العمال', field: 'الميدان', trucks: 'المعدات', exc: 'الأعذار', slips: 'التماشيط', pay: 'الرواتب والسندات', org: 'أرشيف المؤسسة', reports: 'التقارير', archive: 'الأرشيف', msgs: 'الرسائل والسلف', proj: 'المشاريع والشفتات', set: 'الإعدادات', audit: 'سجل التعديلات', staffmon: 'متابعة الإدارة', owner: 'مدد (خاص)', more: 'المزيد' };
 const AASST = AX.map(x => ({ ...x, p: AX_P[x.k] || (x.tour && x.tour[0].tab) || null, q: { ar: x.q }, a: { ar: x.a } }));
 const ATOURS = {}; AX.forEach(x => { if (x.tour) ATOURS[x.k] = x.tour.map(st => ({ ...st, s: { ar: st.s } })); });
 const AX_CATS = {
   x: [['xrep', '📊', 'التقارير'], ['xnum', '🔢', 'فهم الأرقام'], ['xdisc', '⚖', 'الإنذارات والميدان'], ['xacc', '⚙', 'الحساب والتطبيق']],
-  o: [['sday', '🕐', 'الحضور اليومي'], ['odec', '📝', 'القرارات'], ['opay', '💰', 'الرواتب والتماشيط'], ['swork', '👷', 'العمال'], ['sfield', '🔧', 'الميدان والبنشري'], ['sdisc', '⚠', 'الإنذارات والحوادث'], ['strk', '🚛', 'المعدات والصيانة'], ['oset', '🏢', 'الإدارة والإعدادات'], ['smore', '📨', 'التنبيهات والرسائل'], ['osec', '🔒', 'الأمان']],
-  a: [['opay', '💰', 'الرواتب والتماشيط'], ['aorg', '📁', 'الأرشيف والخطابات'], ['arole', '🧾', 'صلاحياتي والأعذار'], ['sday', '🕐', 'الحضور والتقارير'], ['smore', '📨', 'الرسائل والتطبيق']],
+  o: [['sday', '🕐', 'الحضور اليومي'], ['odec', '📝', 'القرارات'], ['opay', '💰', 'الرواتب والتماشيط'], ['swork', '👷', 'العمال'], ['sfield', '🔧', 'الميدان والبنشري'], ['sdisc', '⚠', 'الإنذارات والحوادث'], ['strk', '🚛', 'المعدات والصيانة'], ['oset', '🏢', 'الإدارة والإعدادات'], ['smore', '📨', 'التنبيهات والرسائل'], ['ocalc', '🧮', 'كيف ينحسب'], ['osec', '🔒', 'الأمان']],
+  a: [['opay', '💰', 'الرواتب والتماشيط'], ['ocalc', '🧮', 'كيف ينحسب'], ['aorg', '📁', 'الأرشيف والخطابات'], ['arole', '🧾', 'صلاحياتي والأعذار'], ['sday', '🕐', 'الحضور والتقارير'], ['smore', '📨', 'الرسائل والتطبيق']],
   s: [['sday', '🕐', 'الحضور اليومي'], ['swork', '👷', 'العمال'], ['sfield', '🔧', 'الميدان والبنشري'], ['sdisc', '⚠', 'الإنذارات والحوادث'], ['strk', '🚛', 'المعدات والصيانة'], ['smore', '📨', 'التنبيهات والرسائل'], ['xacc', '📱', 'التطبيق']]
 };
 const axRole = () => S.kind === 'staff' && S.me ? { exec: 'x', supervisor: 's', owner: 'o', accountant: 'a' }[S.me.role] : null;
 // الرئيس ياخذ أسئلته + أسئلة المشرف (ما عدا اللي جوابها «القرار من الرئيس») + تثبيت التطبيق
 const AX_NOT_OWNER = new Set(['s_ot', 's_exc', 's_code']);
 // المحاسب: أسئلته + اللي يخصه من أسئلة الرئيس والمشرف (صفحاته: التماشيط، الرواتب، الأرشيف، المديونيات، الحضور، التقارير، الرسائل)
-const AX_ACC = { o_slips: 'opay', o_item: 'opay', o_otadd: 'opay', o_fdue: 'opay', o_due: 'opay', o_left: 'opay', o_projmove: 'opay', o_paper: 'opay', o_manual: 'opay', o_slipdoc: 'opay', o_payx: 'opay', o_rcpt: 'opay', o_paid: 'opay', o_extra: 'opay', o_debt: 'opay', o_org: 'aorg', o_snap: 'aorg', s_today: 'sday', s_day: 'sday', s_reports: 'sday', s_archive: 'sday', s_msg: 'smore', s_help: 'smore', o_sec_pass: 'smore', o_sec_asst: 'smore', x_install: 'smore', s_logout: 'smore' };
+const AX_ACC = { k_flow: 'ocalc', k_daily: 'ocalc', k_day: 'ocalc', k_abs: 'ocalc', k_excdec: 'ocalc', k_fri: 'ocalc', k_ot: 'ocalc', k_settle: 'ocalc', k_net: 'ocalc', k_mid: 'ocalc', k_leave: 'ocalc', k_late: 'ocalc', k_rest: 'ocalc', k_adv: 'ocalc', k_rate: 'ocalc', k_calc: 'ocalc', k_dues: 'ocalc', o_smart: 'opay', o_smartask: 'opay', o_slips: 'opay', o_item: 'opay', o_otadd: 'opay', o_fdue: 'opay', o_due: 'opay', o_left: 'opay', o_projmove: 'opay', o_paper: 'opay', o_manual: 'opay', o_slipdoc: 'opay', o_payx: 'opay', o_rcpt: 'opay', o_paid: 'opay', o_extra: 'opay', o_debt: 'opay', o_org: 'aorg', o_snap: 'aorg', s_today: 'sday', s_day: 'sday', s_reports: 'sday', s_archive: 'sday', s_msg: 'smore', s_help: 'smore', o_sec_pass: 'smore', o_sec_asst: 'smore', x_install: 'smore', s_logout: 'smore' };
 const axList = () => { const r = axRole(); return AASST.filter(x => x.r === r || (r !== 'a' && x.r === 'b') || (r === 's' && x.k === 'x_install') || (r === 'o' && x.r === 's' && !AX_NOT_OWNER.has(x.k)) || (r === 'o' && (x.k === 'a_upload' || x.k === 'a_letter')) || (r === 'a' && AX_ACC[x.k])); };
 const axInCat = (x, cat) => axRole() === 'a' && AX_ACC[x.k] ? AX_ACC[x.k] === cat : axRole() === 'o' && x.r === 'a' ? cat === 'oset' : x.c === cat || (x.k === 'x_install' && cat === (axRole() === 'o' ? 'osec' : 'xacc'));
 
@@ -474,6 +519,21 @@ function axAsk(q) {
   if (/تمشيط|تماشيط/.test(n) && /معتمد|اعتمد|باقي/.test(n) && A.tab === 'slips') return ['🧾 التماشيط غير المعتمدة', D.codes.filter(c => c.status === 'active' && !D.slips.some(x => x.code === c.code && x.status === 'approved')).map(c => [c.name, 'slip|' + c.code])];
   return null;
 }
+// حاسبة: «احسب 2500» ← اليومية وأجر الساعة… و«أوفر 12» ← مبلغ الساعات
+function axCalc(q) {
+  if (!(canMoney() || isOwnerR())) return null;
+  const n = axN(q).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)), nums = (n.match(/\d+(?:\.\d+)?/g) || []).map(Number); if (!nums.length) return null;
+  const s = st(), std = +s.std_hours, otr = +s.ot_rate, out = [];
+  if (/اوفر|اضافي|اضافيه/.test(n)) { const h = nums[0]; if (h > 0 && h < 400) out.push(`🌙 ${h} ساعة أوفر تايم × ${money(otr)} = <b>${money(h * otr)}</b> ريال`); }
+  else if (/احسب|يوميه|يومية|راتب|اجر|ساعه|حسبه/.test(n)) { const sal = nums.find(x => x >= 300); if (sal) { const d = r2(sal / 30); out.push(`💰 الراتب الشهري: <b>${money(sal)}</b>`, `📅 اليومية (÷ 30): <b>${money(d)}</b>`, `⏱ أجر الساعة (÷ ${std} ساعات): <b>${money(r2(d / std))}</b>`, `☆ يومية الجمعة (من الإعدادات): <b>${money(+s.friday_pay)}</b>`, `🌙 ساعة الأوفر تايم (من الإعدادات): <b>${money(otr)}</b>`); } }
+  return out.length ? out : null;
+}
+// مستحق العامل لين اليوم حسب النظام (للي يشوف الرواتب)
+function axDue(c) {
+  try { if (!canMoney() || typeof payCalc !== 'function') return ''; const D = D_(); if (A.ym !== rYM()) return '';
+    const p = payCalc(c, A.ym, { att: D.att, stops: D.stops, excuses: D.excuses, leaves: D.leaves, shifts: D.shifts, wins: D.wins, items: D.items, advs: D.advs, warns: D.warns });
+    return `صافي هالشهر لين اليوم حسب النظام: ${money(p.system)} ريال (${p.full + p.short} يوم${p.otAmt ? ' · أوفر ' + money(p.otAmt) : ''})`; } catch (e) { return ''; }
+}
 async function axGo(go) {
   const [t, a] = go.split('|');
   if (t === 'slip') { A.tab = 'slips'; A.view = null; A.slip = a; aRender(); return window.scrollTo(0, 0); }
@@ -495,10 +555,10 @@ function axSheet() {
     A_.hidden = true; L_.hidden = false; inp.hidden = false; voiceStop();
     const q = inp.value.trim();
     if (q) {
-      const pp = axPeople(q), ask = axAsk(q), r = asSearch(q, list);
-      L_.innerHTML = (pp.length ? '<h4 class="ascat">👷 العمال</h4>' + pp.map(({ c, st: s_ }) => `<div class="card axp"><b>${esc(c.name)}</b><small class="mut">${esc(s_)} · ${esc(pName(c.project_id))}${c.equipment_id ? ' · ' + esc(c.equipment_id) : ''}</small><div class="row2"><button class="ghost xs" data-ax="w|${esc(c.code)}|data">📂 ملفه</button>${canMoney() || isMgr() ? `<button class="ghost xs" data-ax="slip|${esc(c.code)}">🧾 تمشيطه</button>` : ''}</div></div>`).join('') : '')
+      const pp = axPeople(q), ask = axAsk(q), cl = axCalc(q), r = asSearch(q, list);
+      L_.innerHTML = (cl ? '<h4 class="ascat">🧮 الحساب</h4><div class="card smst">' + cl.map(x => `<p>${x}</p>`).join('') + '<small class="mut">اليومية والساعة من الراتب، والجمعة والأوفر من «الإعدادات».</small></div>' : '') + (pp.length ? '<h4 class="ascat">👷 العمال</h4>' + pp.map(({ c, st: s_ }) => `<div class="card axp"><b>${esc(c.name)}</b><small class="mut">${esc(s_)} · ${esc(pName(c.project_id))}${c.equipment_id ? ' · ' + esc(c.equipment_id) : ''}</small>${(d_ => d_ ? `<small>💰 ${esc(d_)}</small>` : '')(axDue(c))}<div class="row2"><button class="ghost xs" data-ax="w|${esc(c.code)}|data">📂 ملفه</button>${canMoney() || isMgr() ? `<button class="ghost xs" data-ax="slip|${esc(c.code)}">🧾 تمشيطه</button>` : ''}</div></div>`).join('') : '')
         + (ask ? `<h4 class="ascat">${esc(ask[0])}</h4>` + (ask[1].length ? ask[1].slice(0, 12).map(([tx, go]) => `<div class="smal"><span>${esc(tx)}</span>${go ? `<button class="btn xs" data-ax="${esc(go)}">وديني</button>` : ''}</div>`).join('') : '<p class="mut">ما فيه شي ✅</p>') : '')
-        + (r.length ? (pp.length || ask ? '<h4 class="ascat">أسئلة قريبة</h4>' : '') + r.map(qBtn).join('') : pp.length || ask ? '' : '<p class="mut">ما لقيت سؤال قريب. جرّب كلمة ثانية، أو اختر من الأقسام.</p>');
+        + (r.length ? (pp.length || ask || cl ? '<h4 class="ascat">أسئلة قريبة</h4>' : '') + r.map(qBtn).join('') : pp.length || ask || cl ? '' : '<p class="mut">ما لقيت سؤال قريب. جرّب كلمة ثانية، أو اختر من الأقسام.</p>');
     }
     else if (cat) {
       const c = cats.find(x => x[0] === cat);
