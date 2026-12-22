@@ -134,6 +134,23 @@ function cxSuggest() {
   if (!canW()) out.unshift('c_ro');
   const L_ = cxList(); return out.filter(k => L_.some(x => x.k === k)).slice(0, 3);
 }
+// الوضع الحين في الحسابات: أقساط متأخرة، وجهات متأخرة في التحويل (من البيانات المحمّلة، ما يطلع شي برّا)
+function cxLive() {
+  const out = [];
+  try {
+    if (typeof conStat === 'function') {
+      const late = (AC.d.cons || []).map(c => [c, conStat(c)]).filter(([, x]) => x.overdue > 0.005);
+      if (late.length) out.push([`💳 ${late.length} عقد عليه أقساط متأخرة: ${money(late.reduce((n, [, x]) => n + x.overdue, 0))} ريال`, 'con']);
+      const soon = (AC.d.cons || []).map(c => conStat(c).next).filter(n => n && n.due >= rDate() && n.due <= addDays(rDate(), 7));
+      if (soon.length) out.push([`📅 ${soon.length} قسط يستحق خلال أسبوع`, 'con']);
+    }
+    if (typeof cliStat === 'function') {
+      const cl = (AC.d.cli || []).map(c => [c, cliStat(c)]).filter(([, x]) => x.overdue > 0.005).sort((a, b) => b[1].overdue - a[1].overdue);
+      cl.slice(0, 3).forEach(([c, x]) => out.push([`💼 ${c.name}: متأخر ${money(x.overdue)} ريال`, 'cli/' + c.id]));
+    }
+  } catch (e) { }
+  return out;
+}
 function cxSheet() {
   const list = cxList(), cats = CX_CATS.filter(c => list.some(x => x.c === c[0]));
   const el = accSheet(`<div class="asst"><h3>🤖 المساعد</h3><p class="mut">هلا ${esc((S.me?.name || '').split(' ')[0])}، اسأل أو اختر الموضوع.</p>
@@ -154,10 +171,12 @@ function cxSheet() {
     } else {
       const pg = (location.hash.slice(2) || 'home').split('/')[0], pn = ((document.querySelector('.ach .brand b') || {}).textContent || '').replace(/[?؟\s]+$/, ''), here = list.filter(x => x.p === pg);
       const sug = cxSuggest().map(k => list.find(x => x.k === k)).filter(x => x && !here.includes(x));
-      L_.innerHTML = (pn ? `<h4 class="ascat">📍 أنت في «${esc(pn)}»</h4><button class="btn aspgb" id="aspg">🗂 وش في هالصفحة؟ (أوريك كل شي فيها)</button>${here.map(qBtn).join('')}` : '')
+      const live = cxLive();
+      L_.innerHTML = (live.length ? `<h4 class="ascat">📊 الوضع الحين</h4><div class="card smst">${live.map(([tx, r]) => `<button class="axl" data-cr="${esc(r)}">${esc(tx)} ‹</button>`).join('')}</div>` : '') + (pn ? `<h4 class="ascat">📍 أنت في «${esc(pn)}»</h4><button class="btn aspgb" id="aspg">🗂 وش في هالصفحة؟ (أوريك كل شي فيها)</button>${here.map(qBtn).join('')}` : '')
         + (sug.length ? `<h4 class="ascat">💡 يمكن تحتاج الحين</h4>${sug.map(qBtn).join('')}` : '')
         + `<h4 class="ascat">كل المواضيع</h4><div class="ascats">${cats.map(c => `<button class="ascard" data-c="${c[0]}"><span>${c[1]}</span><b>${esc(c[2])}</b></button>`).join('')}</div>`;
       L_.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { cat = b.dataset.c; showList(); L_.scrollTop = 0; });
+      L_.querySelectorAll('[data-cr]').forEach(b => b.onclick = () => { voiceStop(); el.close(); setTimeout(() => go(b.dataset.cr), 200); });
       const pb = L_.querySelector('#aspg'); if (pb) pb.onclick = () => pageScanList(L_, document.querySelector('.acc .abd'), pn, () => { voiceStop(); el.close(); }, showList);
     }
     L_.querySelectorAll('[data-k]').forEach(b => b.onclick = () => showAns(b.dataset.k));
@@ -183,7 +202,8 @@ function cxSheet() {
 (function () {
   if (typeof render !== 'function' || typeof accBoot !== 'function') return;
   const st = document.createElement('style');
-  st.textContent = `.asfab{position:fixed;left:14px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:40;display:flex;align-items:center;gap:6px;border:0;border-radius:999px;padding:10px 16px;font:inherit;font-weight:700;font-size:15px;background:#1b1f2e;color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer}
+  st.textContent = `.axl{display:block;width:100%;text-align:start;font:inherit;padding:8px 4px;border:0;border-bottom:1px solid #eef0f4;background:none;color:inherit;cursor:pointer}.axl:last-child{border:0}.smst{padding:8px 12px}
+.asfab{position:fixed;left:14px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:40;display:flex;align-items:center;gap:6px;border:0;border-radius:999px;padding:10px 16px;font:inherit;font-weight:700;font-size:15px;background:#1b1f2e;color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer}
 .asl{display:flex;flex-direction:column;gap:8px;margin:12px 0;max-height:58vh;overflow:auto}.asq{font:inherit;font-size:16px;text-align:start;padding:12px 14px;border:1px solid #e3e6ee;border-radius:14px;background:#fff;color:inherit;cursor:pointer;min-height:48px}
 .asans{margin:10px 0}.asans p{margin:8px 0 0;line-height:1.9}.big2{font-size:17px}
 .ascat{margin:6px 0 0;font-size:15px;color:#6b7280}.ascats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ascard{font:inherit;display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px 8px;border:1px solid #e3e6ee;border-radius:16px;background:#fff;color:inherit;cursor:pointer}.ascard span{font-size:26px}

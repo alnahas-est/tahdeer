@@ -414,9 +414,77 @@ function axSuggest() {
   return [...new Set(out)].slice(0, 4);
 }
 
+/* ---------- المساعد الذكي للإدارة: يقرأ بيانات التطبيق المحمّلة عندك (ما يطلع شي برّا) ---------- */
+const axFirst = () => { const w = (S.me?.name || '').trim().split(/\s+/); return /^(أبو|ابو|أم|ام|بن)$/.test(w[0]) ? w.slice(0, 2).join(' ') : w[0] || ''; };
+const axN = s => (typeof asNorm === 'function' ? asNorm(s) : String(s || '').toLowerCase());
+// الوضع الحين: أرقام اليوم
+function axLive() {
+  const D = typeof D_ === 'function' && D_(); if (!D || !D.codes) return [];
+  const ds = rDate(), act = activeCodes(), here = new Set(D.att.filter(a => a.day === ds && a.in_at).map(a => a.code));
+  const al = typeof alerts === 'function' ? alerts() : [], n = k => al.filter(x => x[0] === k).length;
+  const out = [[`👷 حضر اليوم ${act.filter(c => here.has(c.code)).length} من ${act.length}`, 'today']];
+  if (n('late')) out.push([`⏰ ${n('late')} ما سجل بداية الدوام أو تأخر`, 'today']);
+  if (n('forgot')) out.push([`⏳ ${n('forgot')} دوام منسي (ما سجل النهاية)`, 'alerts']);
+  if (n('exc')) out.push([`📝 ${n('exc')} عذر أو تظلّم ينتظر قرار`, 'exc']);
+  if (n('ot')) out.push([`🌙 ${n('ot')} أوفر تايم ينتظر اعتماد`, 'today']);
+  if (n('adv')) out.push([`💵 طلبات سلف تنتظر موافقتك`, 'msgs']);
+  if (n('msg')) out.push([`💬 رسائل جديدة من العمال`, 'msgs']);
+  const dx = al.filter(x => x[0] === 'doc' && /انتهت|منتهي|انتهى/.test(x[1])).length; if (dx) out.push([`📄 ${dx} وثيقة منتهية`, 'alerts']);
+  if (n('job')) out.push([`🔧 ${n('job')} طلب بنشري مفتوح`, 'field']);
+  return out;
+}
+// قائمة آخر الشهر: من يوم 25 لين يوم 10 من الشهر الجاي
+async function axMonthEnd() {
+  if (!(isMgr() || canMoney())) return null;
+  const dd = +rDate().slice(8, 10); if (dd < 25 && dd > 10) return null;
+  const ym = dd <= 10 ? addDays(rYM() + '-01', -1).slice(0, 7) : rYM(), end = ym + '-31', D = D_();
+  const ws = D.codes.filter(c => c.status !== 'free' && c.start_date && c.start_date <= end && !(c.stop_date && c.stop_date < ym + '-01'));
+  const [sl, rc, du] = await Promise.all([sb.from('payslips').select('code,status').eq('month', ym), canMoney() ? sb.from('salary_receipts').select('code,status,kind').eq('month', ym) : { data: [] }, canMoney() ? sb.from('salary_dues').select('who').eq('month', ym) : { data: [] }]);
+  const ok = new Set((sl.data || []).filter(x => x.status === 'approved').map(x => x.code));
+  const notOk = ws.filter(c => !ok.has(c.code)).length;
+  const exc = D.excuses.filter(e => e.decision === 'pending' && e.day.startsWith(ym)).length;
+  const ns = ws.filter(c => c.sponsored === false && ok.has(c.code) && !(rc.data || []).some(r => r.code === c.code && r.status !== 'void' && r.kind !== 'final')).length;
+  const fixed = (du.data || []).length;
+  const L = [[exc === 0, exc ? `قرّر في ${exc} عذر باقي من الشهر` : 'كل الأعذار انقررت', 'exc'],
+    [notOk === 0, notOk ? `اعتمد ${notOk} تمشيط باقي` : 'كل التماشيط معتمدة', 'slips|' + ym]];
+  if (canMoney()) L.push([ok.size > 0 && fixed >= ok.size, fixed >= ok.size && ok.size ? 'المستحق مثبّت' : 'اضغط «تحديث المستحق» في الرواتب', 'pay|' + ym],
+    [ns === 0, ns ? `أرسل ${ns} سند استلام للعمال خارج الكفالة` : 'سندات الاستلام انرسلت', 'pay|' + ym]);
+  return { ym, L };
+}
+// بحث باسم العامل: بطاقة فيها وضعه اليوم وأزرار توديه لملفه وتمشيطه
+function axPeople(q) {
+  const D = typeof D_ === 'function' && D_(); if (!D || !D.codes) return [];
+  const w = axN(q).split(/\s+/).filter(x => x.length >= 3); if (!w.length) return [];
+  const ds = rDate();
+  return D.codes.filter(c => c.name && c.status !== 'free' && w.every(x => axN(c.name + ' ' + (c.name_en || '')).includes(x))).slice(0, 4).map(c => {
+    const a = D.att.find(x => x.code === c.code && x.day === ds);
+    const st_ = c.status !== 'active' ? 'موقوف' : a?.in_at ? `حاضر من ${fT(a.in_at)}${a.out_at ? ' لين ' + fT(a.out_at) : ''}` : 'ما سجل حضور اليوم';
+    return { c, st: st_ };
+  });
+}
+// أسئلة بالكلام: «مين غايب؟» «مين وثيقته بتخلص؟» «مين ما اعتمد تمشيطه؟»
+function axAsk(q) {
+  const n = axN(q), D = typeof D_ === 'function' && D_(); if (!D || !D.codes) return null;
+  const al = typeof alerts === 'function' ? alerts() : [];
+  if (/غايب|غياب|ما حضر|ما سجل|متاخر|تاخر/.test(n)) return ['⏰ اللي ما سجلوا أو تأخروا اليوم', al.filter(x => x[0] === 'late').map(x => [x[1], x[3]])];
+  if (/اقام|رخص|وثيق|بطاق|تنتهي|منتهي/.test(n)) return ['📄 الوثائق اللي تنتهي أو انتهت', al.filter(x => x[0] === 'doc').map(x => [x[1], x[3]])];
+  if (/منسي|نسي|نهايه الدوام/.test(n)) return ['⏳ الدوام المنسي', al.filter(x => x[0] === 'forgot').map(x => [x[1], x[3]])];
+  if (/عذر|اعذار/.test(n)) return ['📝 الأعذار اللي تنتظر قرار', al.filter(x => x[0] === 'exc').map(x => [x[1], x[3]])];
+  if (/اوفر|اضافي/.test(n) && /اعتمد|ينتظر|مين/.test(n)) return ['🌙 أوفر تايم ينتظر اعتماد', al.filter(x => x[0] === 'ot').map(x => [x[1], x[3]])];
+  if (/تمشيط|تماشيط/.test(n) && /معتمد|اعتمد|باقي/.test(n) && A.tab === 'slips') return ['🧾 التماشيط غير المعتمدة', D.codes.filter(c => c.status === 'active' && !D.slips.some(x => x.code === c.code && x.status === 'approved')).map(c => [c.name, 'slip|' + c.code])];
+  return null;
+}
+async function axGo(go) {
+  const [t, a] = go.split('|');
+  if (t === 'slip') { A.tab = 'slips'; A.view = null; A.slip = a; aRender(); return window.scrollTo(0, 0); }
+  if (t === 'pay') { A.view = null; A.slip = null; A.tab = 'pay'; if (a && A.ym !== a) { A.ym = a; await aLoad(); } aRender(); return window.scrollTo(0, 0); }
+  if (['day', 'w', 'exc', 'warn', 'job', 'acc', 'viol', 'maint', 'eq', 'msgs', 'slips'].includes(t)) return aGo(go);
+  A.view = null; A.slip = null; A.tab = t; aRender(); window.scrollTo(0, 0);
+}
+
 function axSheet() {
   const T = L.ar, list = axList(), cats = AX_CATS[axRole()] || [];
-  const el = sheet(`<div class="asst"><h3>🤖 المساعد</h3><p class="mut">هلا ${esc((S.me?.name || '').split(' ')[0])}، اسأل أو اختر الموضوع.</p>
+  const el = sheet(`<div class="asst"><h3>🤖 المساعد</h3><p class="mut">هلا ${esc(axFirst())}، اسأل أو اختر الموضوع.</p>
     <input id="asq" class="bigtext" type="search" placeholder="اكتب سؤالك…" autocomplete="off">
     <div id="asl" class="asl"></div><div id="asa" hidden></div>
     <button class="ghost wide" id="asx">إغلاق</button></div>`, 'rtl');
@@ -426,7 +494,12 @@ function axSheet() {
   const showList = () => {
     A_.hidden = true; L_.hidden = false; inp.hidden = false; voiceStop();
     const q = inp.value.trim();
-    if (q) L_.innerHTML = asSearch(q, list).map(qBtn).join('') || '<p class="mut">ما لقيت سؤال قريب. جرّب كلمة ثانية، أو اختر من الأقسام.</p>';
+    if (q) {
+      const pp = axPeople(q), ask = axAsk(q), r = asSearch(q, list);
+      L_.innerHTML = (pp.length ? '<h4 class="ascat">👷 العمال</h4>' + pp.map(({ c, st: s_ }) => `<div class="card axp"><b>${esc(c.name)}</b><small class="mut">${esc(s_)} · ${esc(pName(c.project_id))}${c.equipment_id ? ' · ' + esc(c.equipment_id) : ''}</small><div class="row2"><button class="ghost xs" data-ax="w|${esc(c.code)}|data">📂 ملفه</button>${canMoney() || isMgr() ? `<button class="ghost xs" data-ax="slip|${esc(c.code)}">🧾 تمشيطه</button>` : ''}</div></div>`).join('') : '')
+        + (ask ? `<h4 class="ascat">${esc(ask[0])}</h4>` + (ask[1].length ? ask[1].slice(0, 12).map(([tx, go]) => `<div class="smal"><span>${esc(tx)}</span>${go ? `<button class="btn xs" data-ax="${esc(go)}">وديني</button>` : ''}</div>`).join('') : '<p class="mut">ما فيه شي ✅</p>') : '')
+        + (r.length ? (pp.length || ask ? '<h4 class="ascat">أسئلة قريبة</h4>' : '') + r.map(qBtn).join('') : pp.length || ask ? '' : '<p class="mut">ما لقيت سؤال قريب. جرّب كلمة ثانية، أو اختر من الأقسام.</p>');
+    }
     else if (cat) {
       const c = cats.find(x => x[0] === cat);
       L_.innerHTML = `<h4 class="ascat">${c[1]} ${esc(c[2])}</h4>` + list.filter(x => axInCat(x, cat)).map(qBtn).join('') + '<button class="ghost wide" id="ascb">رجوع</button>';
@@ -434,14 +507,18 @@ function axSheet() {
     } else {
       const pg = A.tab, pn = AX_PAGES[pg] || '', here = list.filter(x => x.p === pg);
       const sug = axSuggest().map(k => list.find(x => x.k === k)).filter(x => x && !here.includes(x));
-      L_.innerHTML = (pn ? `<h4 class="ascat">📍 أنت في «${esc(pn)}»</h4><button class="btn aspgb" id="aspg">🗂 وش في هالصفحة؟ (أوريك كل شي فيها)</button>${here.map(qBtn).join('')}` : '')
+      const live = axLive();
+      L_.innerHTML = '<div id="axme"></div>' + (live.length ? `<h4 class="ascat">📊 الوضع الحين</h4><div class="card smst">${live.map(([tx, go]) => `<button class="axl" data-ax="${go}">${esc(tx)} ‹</button>`).join('')}</div>` : '') + (pn ? `<h4 class="ascat">📍 أنت في «${esc(pn)}»</h4><button class="btn aspgb" id="aspg">🗂 وش في هالصفحة؟ (أوريك كل شي فيها)</button>${here.map(qBtn).join('')}` : '')
         + (sug.length ? `<h4 class="ascat">💡 يمكن تحتاج الحين</h4>${sug.map(qBtn).join('')}` : '')
         + `<h4 class="ascat">كل المواضيع</h4><div class="ascats">${cats.map(c => `<button class="ascard" data-c="${c[0]}"><span>${c[1]}</span><b>${esc(c[2])}</b></button>`).join('')}</div>`;
       L_.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { cat = b.dataset.c; showList(); L_.scrollTop = 0; });
+      axMonthEnd().then(me => { const b = L_.querySelector('#axme'); if (!b || !me) return; b.innerHTML = `<h4 class="ascat">🗓 آخر الشهر (${esc(me.ym)}): باقي عليك</h4><div class="card smst">${me.L.map(([d, tx, go]) => `<div class="smck ${d ? 'ok' : ''}"><span>${d ? '✅' : '⬜'} ${esc(tx)}</span>${d ? '' : `<button class="btn xs" data-ax="${esc(go)}">وديني</button>`}</div>`).join('')}</div>`; bindAx(); }).catch(() => {});
       const pb = L_.querySelector('#aspg'); if (pb) pb.onclick = () => pageScanList(L_, document.querySelector('.adm .abody') || document.querySelector('.adm'), pn, () => { voiceStop(); el.close(); }, showList);
     }
     L_.querySelectorAll('[data-k]').forEach(b => b.onclick = () => showAns(b.dataset.k));
+    bindAx();
   };
+  const bindAx = () => L_.querySelectorAll('[data-ax]').forEach(b => b.onclick = () => { voiceStop(); el.close(); setTimeout(() => axGo(b.dataset.ax), 200); });
   const showAns = k => {
     const x = AASST.find(y => y.k === k), txt = x.a.ar;
     L_.hidden = true; inp.hidden = true; A_.hidden = false;
@@ -461,7 +538,7 @@ function axSheet() {
 // زر المساعد العائم في لوحة المدير التنفيذي والمشرف
 (function () {
   const st = document.createElement('style');
-  st.textContent = '.adm .asfab{bottom:calc(84px + env(safe-area-inset-bottom))}@media print{.asfab{display:none!important}}';
+  st.textContent = '.axl{display:block;width:100%;text-align:start;font:inherit;padding:8px 4px;border:0;border-bottom:1px solid #eef0f4;background:none;color:inherit;cursor:pointer}.axl:last-child{border:0}.smck{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0}.smck.ok{color:#15803d}.axp{display:flex;flex-direction:column;gap:4px;padding:10px 12px}.smal{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border:1px solid #fde68a;background:#fffbeb;border-radius:12px;margin:4px 0}.smst{padding:8px 12px}.adm .asfab{bottom:calc(84px + env(safe-area-inset-bottom))}@media print{.asfab{display:none!important}}';
   document.head.appendChild(st);
   const _aRender = aRender;
   aRender = function () {

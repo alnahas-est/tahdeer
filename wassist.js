@@ -309,13 +309,61 @@ function asFill(s) {
 const asNorm = s => (s || '').toLowerCase().replace(/[\u064B-\u065F\u0670]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/[ةۃ]/g, 'ه').replace(/[ىیيې]/g, 'ي').replace(/[کك]/g, 'ك').replace(/[ہھ]/g, 'ه').replace(/[ګگ]/g, 'گ').replace(/[^\p{L}\p{N}\s]/gu, ' ');
 function asSearch(q, list) {
   const STOP = new Set(['كيف', 'متى', 'وين', 'ليش', 'اللي', 'هذا', 'هذي', 'عندي', 'ابغى', 'ابي', 'ابغا', 'how', 'what', 'the', 'can', 'and', 'کیا', 'کیسے', 'میں', 'میرا', 'څنګه', 'زما', 'چېرته']);
-  const words = asNorm(q).split(/\s+/).filter(w => w.length > 2 && !STOP.has(w));
+  const raw = asNorm(q).split(/\s+/).filter(w => w.length > 2 && !STOP.has(w));
+  const words = raw.flatMap(w => SM_ROMAN[w] ? [w, asNorm(SM_ROMAN[w])] : [w]);
   if (!words.length) return list;
+  // يتحمّل غلطة حرف وحدة في الكلمات الطويلة (مثل: تمشيت ← تمشيط)
+  const near = (a, b) => { if (Math.abs(a.length - b.length) > 1) return false; let i = 0, j = 0, d = 0; while (i < a.length && j < b.length) { if (a[i] === b[j]) { i++; j++; continue; } if (++d > 1) return false; if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; } } return d + (a.length - i) + (b.length - j) <= 1; };
   return list.map(x => {
-    const hay = asNorm([x.kw, ...Object.values(x.q), x.a[S.lang] || x.a.ar].join(' '));
-    return [x, words.reduce((n, w) => n + (hay.includes(w) ? 1 : w.length > 4 && hay.includes(w.slice(0, -1)) ? .5 : 0), 0)];
+    const hay = asNorm([x.kw, ...Object.values(x.q), x.a[S.lang] || x.a.ar].join(' ')), hw = hay.split(/\s+/);
+    return [x, words.reduce((n, w) => n + (hay.includes(w) ? 1 : w.length > 4 && hay.includes(w.slice(0, -1)) ? .5 : w.length > 3 && hw.some(h => near(w, h)) ? .4 : 0), 0)];
   }).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).map(([x]) => x);
 }
+
+/* ---------- المساعد الذكي: يجاوب من بيانات العامل نفسه (داخل الجوال، ما يطلع شي برّا) ---------- */
+const SM_UI = {
+  ar: { now: '📊 وضعك الحين', alert: '🔔 يحتاج انتباهك', days: 'هالشهر داومت {d} يوم، ومجموع ساعاتك {h} ساعة.', short: 'منها {n} يوم دوامه ناقص.', ot: 'الأوفر تايم: {h} ساعة.', due: 'مستحقك لين اليوم تقريباً {a} ريال.', dueN: 'هذا من الدوام المسجل بس، قبل الخصومات والسلف والإضافات. الرقم النهائي في التمشيط آخر الشهر.', adv: 'سلف هالشهر: {a} ريال.', advp: 'عندك طلب سلفة ينتظر الموافقة.', warn: 'عندك {n} إنذار ما قريته.', doc: '{k} تنتهي بعد {n} يوم. جدّدها وارفع الجديدة.', docx: '{k} منتهية! جدّدها وارفع الجديدة.', rcpt: 'عندك سند ينتظر توقيعك.', forgot: 'يوم {d} ما سجلت نهاية الدوام. اكتب عذر عشان ما تنخصم.', jobs: 'عندك {n} طلب بنشري ما خلص.', open: 'افتح', ok: 'كل شي تمام ✅ ما عندك شي معلّق.', bub: 'عندك {n} شي يحتاج انتباهك', dk: { iqama: 'إقامتك', license: 'رخصتك', driver_card: 'بطاقة السائق' } },
+  en: { now: '📊 Your status now', alert: '🔔 Needs your attention', days: 'This month you worked {d} days, {h} hours in total.', short: '{n} of them were short days.', ot: 'Overtime: {h} hours.', due: 'Your pay so far is about {a} SAR.', dueN: 'Based on recorded attendance only, before deductions, advances and additions. The final amount is in the month-end slip.', adv: 'Advances this month: {a} SAR.', advp: 'You have an advance request waiting for approval.', warn: 'You have {n} unread warning(s).', doc: '{k} expires in {n} days. Renew it and upload the new one.', docx: '{k} has expired! Renew it and upload the new one.', rcpt: 'A receipt is waiting for your signature.', forgot: 'On {d} you did not check out. Send an excuse so it is not deducted.', jobs: 'You have {n} open tyre job(s).', open: 'Open', ok: 'All good ✅ nothing pending.', bub: '{n} thing(s) need your attention', dk: { iqama: 'Your iqama', license: 'Your licence', driver_card: 'Your driver card' } },
+  ur: { now: '📊 آپ کی صورتحال', alert: '🔔 توجہ چاہیے', days: 'اس مہینے آپ نے {d} دن کام کیا، کل {h} گھنٹے۔', short: 'ان میں {n} دن کم گھنٹے تھے۔', ot: 'اوور ٹائم: {h} گھنٹے۔', due: 'آج تک آپ کی تنخواہ تقریباً {a} ریال۔', dueN: 'یہ صرف درج حاضری سے ہے، کٹوتی، ایڈوانس اور اضافے سے پہلے۔ آخری رقم مہینے کے آخر میں حساب میں۔', adv: 'اس مہینے ایڈوانس: {a} ریال۔', advp: 'آپ کی ایڈوانس درخواست منظوری کے انتظار میں ہے۔', warn: 'آپ کی {n} وارننگ ابھی نہیں پڑھی۔', doc: '{k} {n} دن میں ختم ہو جائے گا۔ نیا بنوا کر اپلوڈ کریں۔', docx: '{k} ختم ہو چکا ہے! نیا بنوا کر اپلوڈ کریں۔', rcpt: 'ایک رسید آپ کے دستخط کا انتظار کر رہی ہے۔', forgot: '{d} کو آپ نے کام ختم درج نہیں کیا۔ عذر بھیجیں تاکہ کٹوتی نہ ہو۔', jobs: 'آپ کے {n} پنکچر کام باقی ہیں۔', open: 'کھولیں', ok: 'سب ٹھیک ہے ✅ کچھ باقی نہیں۔', bub: '{n} چیز پر توجہ چاہیے', dk: { iqama: 'آپ کا اقامہ', license: 'آپ کا لائسنس', driver_card: 'ڈرائیور کارڈ' } },
+  ps: { now: '📊 ستاسو حالت', alert: '🔔 پام ته اړتیا', days: 'په دې میاشت کې مو {d} ورځې کار کړی، ټول {h} ساعته.', short: 'په دوی کې {n} ورځې کم ساعتونه وو.', ot: 'اوور ټایم: {h} ساعته.', due: 'تر نن پورې ستاسو معاش نږدې {a} ریال.', dueN: 'دا یوازې له ثبت شوې حاضرۍ څخه دی، له کسر، پور او زیاتوالي مخکې. وروستۍ اندازه د میاشتې په پای کې په حساب کې.', adv: 'د دې میاشتې پور: {a} ریال.', advp: 'ستاسو د پور غوښتنه منظورۍ ته انتظار کوي.', warn: 'ستاسو {n} خبرتیا لا نه ده لوستل شوې.', doc: '{k} په {n} ورځو کې پای ته رسېږي. نوی یې جوړ او پورته یې کړئ.', docx: '{k} پای ته رسېدلی! نوی یې جوړ او پورته یې کړئ.', rcpt: 'یو رسید ستاسو لاسلیک ته انتظار کوي.', forgot: 'په {d} مو د کار پای نه دی ثبت کړی. عذر ولېږئ چې کسر نشي.', jobs: 'ستاسو {n} د پنچر کارونه پاتې دي.', open: 'پرانیزئ', ok: 'هر څه سم دي ✅ هیڅ پاتې نه دي.', bub: '{n} شیان پام ته اړتیا لري', dk: { iqama: 'ستاسو اقامه', license: 'ستاسو لایسنس', driver_card: 'د ډرایور کارت' } }
+};
+const smT = () => SM_UI[S.lang] || SM_UI.ar;
+const smF = (s, o) => s.replace(/\{(\w+)\}/g, (m, k) => o[k] ?? m);
+// اللي يحتاج انتباه العامل الحين: [نص، تبويب يفتحه، مهم؟]
+function smAlerts() {
+  const U = smT(), me = S.me || {}, out = [], today = rDate();
+  if (!me.code) return out;
+  (W.rcpt || []).filter(r => r.status === 'pending').forEach(() => out.push([U.rcpt, 'home', 1]));
+  const v = typeof wView === 'function' ? wView() : W;
+  (v.att || []).filter(a => a.in_at && !a.out_at && a.day < today && a.day >= addDays(today, -6) && !(v.excuses || []).some(e => e.day === a.day)).slice(0, 2).forEach(a => out.push([smF(U.forgot, { d: a.day.slice(5).split('-').reverse().join('/') }), 'month', 1]));
+  const nw = (W.warns || []).filter(w => !w.ack_at).length; if (nw) out.push([smF(U.warn, { n: nw }), 'home', 1]);
+  for (const [k, f] of [['iqama', 'iqama_exp'], ['license', 'license_exp'], ['driver_card', 'driver_card_exp']]) {
+    const d = me[f]; if (!d) continue;
+    const n = Math.round((new Date(d + 'T12:00:00Z') - new Date(today + 'T12:00:00Z')) / 864e5);
+    if (n < 0) out.push([smF(U.docx, { k: U.dk[k] }), 'docs', 1]); else if (n <= 30) out.push([smF(U.doc, { k: U.dk[k], n }), 'docs', n <= 14 ? 1 : 0]);
+  }
+  if (me.is_tech) { const n = (W.jobs || []).filter(j => j.status === 'open' || j.status === 'arrived').length; if (n) out.push([smF(U.jobs, { n }), 'jobs', 0]); }
+  if ((W.advs || []).some(a => a.status === 'pending')) out.push([U.advp, 'inbox', 0]);
+  return out;
+}
+// وضع العامل هالشهر من بياناته المسجلة
+function smStatus() {
+  const U = smT(), me = S.me; if (!me || typeof payCalc !== 'function') return [];
+  try {
+    const v = wView(), ym = rYM();
+    const p = payCalc(me, ym, { att: v.att, stops: v.stops, excuses: v.excuses, leaves: v.leaves, shifts: W.shifts, wins: W.wins, advs: [], items: [], warns: W.warns });
+    const out = [smF(U.days, { d: p.present + (p.short || 0), h: Math.round(hNum(p.ms)) }) + (p.short ? ' ' + smF(U.short, { n: p.short }) : '')];
+    if (p.otH) out.push(smF(U.ot, { h: p.otH }));
+    out.push(smF(U.due, { a: money(p.base + p.otAmt + p.settle) }) + '\n' + U.dueN);
+    const adv = (W.advs || []).filter(a => a.month === ym && a.status === 'approved').reduce((n, a) => n + +a.amount, 0);
+    if (adv) out.push(smF(U.adv, { a: money(adv) }));
+    return out;
+  } catch (e) { return []; }
+}
+// أسئلة عن الوضع (راتب، أيام…) بأي لغة، حتى بحروف إنجليزية
+const SM_INTENT = /راتب|مستحق|فلوس|كم يوم|ايام|دوام|حضور|ساعات|tankh|tankhw|salary|pay|money|paisa|paise|days|hours|haziri|hazri|تنخواہ|تنخواه|پیسے|پیسه|معاش|پیسې|حاضری|حاضري|دن|ورځ|ساعت|گھنٹے/i;
+// تهجئة أوردو/بشتو بحروف إنجليزية ← كلمات البحث
+const SM_ROMAN = { tankhwa: 'تنخواہ', tankha: 'تنخواہ', salary: 'راتب', haziri: 'حاضری', hazri: 'حاضری', chutti: 'چھٹی', chuti: 'چھٹی', gari: 'گاڑی', gaari: 'گاڑی', gadi: 'گاڑی', puncture: 'پنکچر', panchar: 'پنکچر', tyre: 'پنکچر', advance: 'ایڈوانس', paisa: 'پیسے', paise: 'پیسے', late: 'دیر', der: 'دیر', selfie: 'سیلفی', oil: 'تیل', diesel: 'ڈیزل', accident: 'حادثہ', warning: 'وارننگ', leave: 'چھٹی', khatam: 'ختم', shuru: 'شروع', iqama: 'اقامہ', license: 'لائسنس' };
 
 function assistSheet() {
   const U = asT(), T = t(), lg = S.lang, list = ASST.filter(x => !x.tech || S.me?.is_tech);
@@ -334,7 +382,7 @@ function assistSheet() {
     const q = inp.value.trim();
     if (q) {
       const r = asSearch(q, list);
-      L_.innerHTML = (r.map(qBtn).join('') || `<p class="mut">${esc(U.none)}</p>`) + `<button class="btn wide" id="asm">${esc(U.ask)}</button>`;
+      L_.innerHTML = (SM_INTENT.test(q) ? smCard() : '') + (r.map(qBtn).join('') || (SM_INTENT.test(q) ? '' : `<p class="mut">${esc(U.none)}</p>`)) + `<button class="btn wide" id="asm">${esc(U.ask)}</button>`;
       el.q('#asm').onclick = () => { enqueue({ t: 'msg', text: '❓ ' + q }); W.msgs?.unshift({ body: '❓ ' + q, created_at: new Date().toISOString(), from_staff: false }); toast(U.asked); el.close(); wRender(); };
     } else if (cat) {
       const c = cats.find(x => x[0] === cat);
@@ -342,12 +390,15 @@ function assistSheet() {
       el.q('#ascb').onclick = () => { cat = null; showList(); };
     } else {
       const sug = asSuggest().map(k => list.find(x => x.k === k)).filter(Boolean);
-      L_.innerHTML = (sug.length ? `<h4 class="ascat">${esc(UI2[0])}</h4>${sug.map(qBtn).join('')}` : '')
+      L_.innerHTML = smAlertsHtml() + smCard() + (sug.length ? `<h4 class="ascat">${esc(UI2[0])}</h4>${sug.map(qBtn).join('')}` : '')
         + `<h4 class="ascat">${esc(UI2[1])}</h4><div class="ascats">${cats.map(c => `<button class="ascard" data-c="${c[0]}"><span>${c[1]}</span><b>${esc(c[2][lg] || c[2].ar)}</b></button>`).join('')}</div>`;
       L_.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { cat = b.dataset.c; showList(); L_.scrollTop = 0; });
     }
     bindQ();
+    L_.querySelectorAll('[data-smt]').forEach(b => b.onclick = () => { (window.voiceStop ? voiceStop() : 0); el.close(); W.tab = b.dataset.smt; wRender(); window.scrollTo(0, 0); });
   };
+  const smAlertsHtml = () => { const al = smAlerts(), M = smT(); return al.length ? `<h4 class="ascat">${esc(M.alert)}</h4>` + al.map(([tx, tab, hi]) => `<div class="smal ${hi ? 'hi' : ''}"><span>${esc(tx)}</span><button class="btn xs" data-smt="${tab}">${esc(M.open)}</button></div>`).join('') : ''; };
+  const smCard = () => { const st_ = smStatus(), M = smT(); return st_.length ? `<h4 class="ascat">${esc(M.now)}</h4><div class="card smst">${st_.map(x => `<p>${esc(x).replace(/\n/g, '<br><small class="mut">')}${x.includes('\n') ? '</small>' : ''}</p>`).join('')}<button class="ghost xs" data-smt="month">${esc(M.open)}</button></div>` : ''; };
   const showAns = k => {
     const x = ASST.find(y => y.k === k), txt = asFill(x.a[lg] || x.a.ar);
     L_.hidden = true; inp.hidden = true; A_.hidden = false;
@@ -372,6 +423,7 @@ function assistSheet() {
   const st = document.createElement('style');
   st.textContent = `.asfab{position:fixed;left:14px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:40;display:flex;align-items:center;gap:6px;border:0;border-radius:999px;padding:10px 16px;font:inherit;font-weight:700;font-size:15px;background:#1b1f2e;color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer}
 .asl{display:flex;flex-direction:column;gap:8px;margin:12px 0;max-height:58vh;overflow:auto}.asq{font:inherit;font-size:16px;text-align:start;padding:12px 14px;border:1px solid #e3e6ee;border-radius:14px;background:#fff;color:inherit;cursor:pointer;min-height:48px}
+.asfab{position:fixed}.smdot{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;border-radius:10px;background:#dc2626;color:#fff;font:700 12px/20px sans-serif;font-style:normal;text-align:center;padding:0 5px}.smbub{position:fixed;left:14px;bottom:calc(146px + env(safe-area-inset-bottom));z-index:41;background:#fff7ed;border:1px solid #fdba74;color:#9a3412;border-radius:14px;padding:10px 14px;font-weight:700;box-shadow:0 6px 20px #0002;animation:smb .4s ease-out}@keyframes smb{from{transform:translateY(10px);opacity:0}}.smal{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border:1px solid #fde68a;background:#fffbeb;border-radius:14px}.smal.hi{border-color:#fca5a5;background:#fef2f2}.smst p{margin:4px 0;line-height:1.8}
 .asans{margin:10px 0}.asans p{margin:8px 0 0;line-height:1.9}
 .ascat{margin:6px 0 0;font-size:15px;color:#6b7280}.ascats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ascard{font:inherit;display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px 8px;border:1px solid #e3e6ee;border-radius:16px;background:#fff;color:inherit;cursor:pointer;min-height:96px}.ascard span{font-size:30px}.ascard b{font-size:15px;text-align:center}`;
   document.head.appendChild(st);
@@ -382,5 +434,15 @@ function assistSheet() {
     const wk = document.querySelector('.wk'); if (!wk) return;
     const b = document.createElement('button'); b.className = 'asfab'; b.innerHTML = `🤖 <span>${esc(asT().btn)}</span>`; b.onclick = assistSheet;
     wk.appendChild(b);
+    smBadge(b);
   };
+  // نقطة حمراء على زر المساعد إذا فيه شي مهم، وفقاعة مرة وحدة في اليوم
+  function smBadge(b) {
+    const hi = smAlerts().filter(x => x[2]); if (!hi.length) return;
+    const d = document.createElement('i'); d.className = 'smdot'; d.textContent = hi.length; b.appendChild(d);
+    const key = 'tz-smbub-' + S.me.code, sig = rDate() + ':' + hi.map(x => x[0]).join('|');
+    if (localStorage.getItem(key) === sig) return; localStorage.setItem(key, sig);
+    const u = document.createElement('div'); u.className = 'smbub'; u.textContent = '🔔 ' + smF(smT().bub, { n: hi.length }); u.onclick = () => { u.remove(); assistSheet(); };
+    b.parentNode.appendChild(u); setTimeout(() => u.remove(), 7000);
+  }
 })();
