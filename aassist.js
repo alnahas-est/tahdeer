@@ -244,6 +244,27 @@ const AX = [
     tour: [{ tab: 'set', sel: 'form[data-f=itAdd]', info: 1, s: 'اكتب اسم النوع، واختر يضاف أو ينخصم، واضغط «إضافة نوع».' }] },
   { k: 'o_fdue', r: 'o', c: 'opay', q: 'كيف أكتب في المخالصة إن العامل باقي له فلوس؟', kw: 'مخالصة باقي له ملاحظات مستحقات راتب شهرين',
     a: 'في نموذج المخالصة، اضغط «باقي له: راتب شهر» أو «باقي له: أوفر تايم»، واكتب الشهر والمبلغ. هذي ما تنصرف مع المخالصة، تنكتب كمستحقات باقية. واكتب أي ملاحظة في خانة الملاحظات، وقبل الإرسال اضغط «معاينة المخالصة بكليشة المؤسسة».' },
+  { k: 'o_due', r: 'o', c: 'opay', q: 'وش هو «تحديث المستحق» في صفحة الرواتب؟', kw: 'تحديث المستحق تثبيت المستحق رواتب باقية',
+    a: 'يحفظ مستحق كل عامل تمشيطه معتمد لهذا الشهر، عشان التطبيق يتابع كم انصرف له وكم باقي، حتى لو صرفت على دفعات بعد شهور. اضغطه بعد ما تعتمد التماشيط، ومرة ثانية لو تغيّر شي في تمشيط معتمد. ما يصرف فلوس ولا يرسل شي للعمال.',
+    tour: [{ tab: 'pay', sel: 'button[onclick^="spFix"]', info: 1, s: 'اضغط هنا بعد ما تعتمد التماشيط.' }] },
+  { k: 'o_left', r: 'o', c: 'opay', q: 'وين أشوف الرواتب الباقية للعمال؟', kw: 'رواتب باقية متأخرة ما انصرفت كشف',
+    a: 'في «الرواتب والسندات» فوق، قسم «رواتب باقية للعمال» يوريك كل شهر كم باقي فيه. اضغط على الشهر يفتح لك التفاصيل، وتقدر تنزّل «كشف الرواتب الباقية» إكسل.',
+    tour: [{ tab: 'pay', sel: 'button[onclick^="spForm"]', info: 1, s: 'لما تصرف، اضغط هنا وسجّل كم انصرف لكل عامل.' }] },
+  { k: 'o_projmove', r: 'o', c: 'opay', q: 'كيف أعرف إن العامل انتقل من مشروع لمشروع؟', kw: 'انتقل مشروع نقل مشاريع خلال الشهر',
+    a: 'افتح تمشيط العامل، وتطلع بطاقة «المشاريع خلال الشهر»، مكتوب فيها من أي مشروع انتقل ولأي مشروع وبأي تاريخ، ومع كل مشروع أيامه ومبلغه. والتمشيط بالكليشة يطلع صفحة لكل مشروع.',
+    tour: [{ tab: 'slips', keepView: 'slip', sel: '.abody > .codes .code', s: 'اضغط على اسم العامل.' }, { sel: '.slip', info: 1, s: 'هنا يطلع انتقاله بين المشاريع.' }] },
+  { k: 'o_edith', r: 'o', c: 'opay', q: 'كيف أغيّر ساعات يوم في تمشيط العامل؟', kw: 'تعديل ساعات يوم تمشيط ساعة',
+    a: 'في جدول أيام التمشيط اضغط «تعديل» جنب اليوم، واكتب عدد الساعات في خانة «عدد الساعات»، ووقت النهاية يتعدّل لحاله، واضغط حفظ. وإذا الزيادة أوفر تايم اختر «سجل أوفر تايم».',
+    tour: [{ tab: 'slips', keepView: 'slip', sel: '.abody > .codes .code', s: 'اضغط على اسم العامل.' }, { sel: '[data-a=editDay]', info: 1, s: 'اضغط «تعديل» جنب اليوم اللي تبيه.' }] },
+  { k: 'o_slipforgive', r: 'o', c: 'odec', q: 'أقدر أسامح العامل من التمشيط نفسه؟', kw: 'مسامحة عذر مرفوض تمشيط',
+    a: 'إيه. في جدول أيام التمشيط، جنب «العذر مرفوض» فيه زر «مسامحة». اختر يوم كامل أو نص يوم أو مبلغ، واكتب السبب، والتمشيط يتعدّل على طول.',
+    tour: [{ tab: 'slips', keepView: 'slip', sel: '.abody > .codes .code', s: 'اضغط على اسم العامل.' }, { sel: '[data-a=forgive]', info: 1, s: 'اضغط «مسامحة» جنب اليوم.' }] },
+  { k: 'o_paper', r: 'o', c: 'opay', q: 'كيف أطبع ورقة الحساب؟', kw: 'ورقة الحساب طباعة كليشة توقيع',
+    a: 'في تمشيط العامل اضغط «ورقة الحساب»، تطلع بكليشة المؤسسة وفيها الأيام والمبالغ وخانات التوقيع، وتقدر تنزّلها PDF أو صورة.',
+    tour: [{ tab: 'slips', keepView: 'slip', sel: '.abody > .codes .code', s: 'اضغط على اسم العامل.' }, { sel: '[data-a=slipPrint]', info: 1, s: 'اضغط «ورقة الحساب».' }] },
+  { k: 'o_stamp', r: 'o', c: 'oset', q: 'كيف أرفع ختم المؤسسة أو أغيّره؟', kw: 'ختم المؤسسة رفع تغيير',
+    a: 'من «الإعدادات» في كرت «ختم المؤسسة» اضغط «رفع صورة الختم». الختم يطلع لحاله على سند الاستلام والمخالصة بعد ما يوقّع العامل. أنت بس تقدر تغيّره، وأنت والمحاسب بس تشوفونه.',
+    tour: [{ tab: 'set', sel: 'label:has(input[onchange^="stampUp"])', info: 1, s: 'اضغط هنا وارفع صورة الختم.' }] },
   { k: 'o_approve', r: 'o', c: 'opay', q: 'كيف أعتمد التماشيط آخر الشهر؟', kw: 'اعتماد تماشيط اخر الشهر',
     a: 'في «التماشيط» اختر الشهر اللي خلص، واضغط «اعتماد كل التماشيط الجاهزة». التمشيط اللي فيه عذر ينتظر، قرّر العذر أول وبعدين يعتمد. وتقدر تعتمد كل عامل لحاله من تمشيطه.',
     tour: [{ tab: 'slips', sel: '[data-a=slipApproveAll]', info: 1, s: 'اضغط هنا تعتمد كل التماشيط الجاهزة.' }] },
@@ -344,7 +365,10 @@ const AX = [
     tour: [{ tab: 'set', sel: '[data-a=backup]', info: 1, s: 'اضغط هنا تنزّل نسخة احتياطية كاملة.' }] }
 
 ];
-const AASST = AX.map(x => ({ ...x, q: { ar: x.q }, a: { ar: x.a } }));
+// الصفحة اللي يخصها كل سؤال: من أول خطوة في «ورّني كيف»، أو من هنا للأسئلة اللي ما لها جولة
+const AX_P = { o_fdue: 'workers', o_snap: 'org', o_sec_who: 'set', o_sec_pass: 'set', o_sec_asst: 'set', a_unappr: 'slips', a_viol: 'field', s_far: 'today', s_ot: 'today', s_stop: 'workers', s_chk: 'field', x_about: 'reports', x_prev: 'reports', x_month: 'reports', x_print: 'reports', x_refresh: 'reports', x_rate: 'reports', x_abs: 'reports', x_short: 'reports', x_best: 'reports', x_proj: 'reports', x_warn: 'reports', x_letter: 'reports', x_eq: 'reports', x_jobs: 'reports', x_req: 'reports', x_pay: 'reports', x_day: 'reports', x_chart: 'reports' };
+const AX_PAGES = { today: 'الرئيسية', alerts: 'التنبيهات', workers: 'العمال', field: 'الميدان', trucks: 'المعدات', exc: 'الأعذار', slips: 'التماشيط', pay: 'الرواتب والسندات', org: 'أرشيف المؤسسة', reports: 'التقارير', archive: 'الأرشيف', msgs: 'الرسائل والسلف', proj: 'المشاريع والشفتات', set: 'الإعدادات', audit: 'سجل التعديلات', staffmon: 'متابعة الإدارة', owner: 'مدد (خاص)', more: 'المزيد' };
+const AASST = AX.map(x => ({ ...x, p: AX_P[x.k] || (x.tour && x.tour[0].tab) || null, q: { ar: x.q }, a: { ar: x.a } }));
 const ATOURS = {}; AX.forEach(x => { if (x.tour) ATOURS[x.k] = x.tour.map(st => ({ ...st, s: { ar: st.s } })); });
 const AX_CATS = {
   x: [['xrep', '📊', 'التقارير'], ['xnum', '🔢', 'فهم الأرقام'], ['xdisc', '⚖', 'الإنذارات والميدان'], ['xacc', '⚙', 'الحساب والتطبيق']],
@@ -356,9 +380,9 @@ const axRole = () => S.kind === 'staff' && S.me ? { exec: 'x', supervisor: 's', 
 // الرئيس ياخذ أسئلته + أسئلة المشرف (ما عدا اللي جوابها «القرار من الرئيس») + تثبيت التطبيق
 const AX_NOT_OWNER = new Set(['s_ot', 's_exc', 's_code']);
 // المحاسب: أسئلته + اللي يخصه من أسئلة الرئيس والمشرف (صفحاته: التماشيط، الرواتب، الأرشيف، المديونيات، الحضور، التقارير، الرسائل)
-const AX_ACC = { o_slips: 'opay', o_item: 'opay', o_otadd: 'opay', o_fdue: 'opay', o_manual: 'opay', o_slipdoc: 'opay', o_payx: 'opay', o_rcpt: 'opay', o_paid: 'opay', o_extra: 'opay', o_debt: 'opay', o_org: 'aorg', o_snap: 'aorg', s_today: 'sday', s_day: 'sday', s_reports: 'sday', s_archive: 'sday', s_msg: 'smore', s_help: 'smore', o_sec_pass: 'smore', o_sec_asst: 'smore', x_install: 'smore', s_logout: 'smore' };
-const axList = () => { const r = axRole(); return AASST.filter(x => x.r === r || (r !== 'a' && x.r === 'b') || (r === 's' && x.k === 'x_install') || (r === 'o' && x.r === 's' && !AX_NOT_OWNER.has(x.k)) || (r === 'a' && AX_ACC[x.k])); };
-const axInCat = (x, cat) => axRole() === 'a' && AX_ACC[x.k] ? AX_ACC[x.k] === cat : x.c === cat || (x.k === 'x_install' && cat === (axRole() === 'o' ? 'osec' : 'xacc'));
+const AX_ACC = { o_slips: 'opay', o_item: 'opay', o_otadd: 'opay', o_fdue: 'opay', o_due: 'opay', o_left: 'opay', o_projmove: 'opay', o_paper: 'opay', o_manual: 'opay', o_slipdoc: 'opay', o_payx: 'opay', o_rcpt: 'opay', o_paid: 'opay', o_extra: 'opay', o_debt: 'opay', o_org: 'aorg', o_snap: 'aorg', s_today: 'sday', s_day: 'sday', s_reports: 'sday', s_archive: 'sday', s_msg: 'smore', s_help: 'smore', o_sec_pass: 'smore', o_sec_asst: 'smore', x_install: 'smore', s_logout: 'smore' };
+const axList = () => { const r = axRole(); return AASST.filter(x => x.r === r || (r !== 'a' && x.r === 'b') || (r === 's' && x.k === 'x_install') || (r === 'o' && x.r === 's' && !AX_NOT_OWNER.has(x.k)) || (r === 'o' && (x.k === 'a_upload' || x.k === 'a_letter')) || (r === 'a' && AX_ACC[x.k])); };
+const axInCat = (x, cat) => axRole() === 'a' && AX_ACC[x.k] ? AX_ACC[x.k] === cat : axRole() === 'o' && x.r === 'a' ? cat === 'oset' : x.c === cat || (x.k === 'x_install' && cat === (axRole() === 'o' ? 'osec' : 'xacc'));
 
 // اقتراحات حسب اللي ظاهر في الشاشة الحين
 function axSuggest() {
@@ -408,10 +432,13 @@ function axSheet() {
       L_.innerHTML = `<h4 class="ascat">${c[1]} ${esc(c[2])}</h4>` + list.filter(x => axInCat(x, cat)).map(qBtn).join('') + '<button class="ghost wide" id="ascb">رجوع</button>';
       el.q('#ascb').onclick = () => { cat = null; showList(); };
     } else {
-      const sug = axSuggest().map(k => list.find(x => x.k === k)).filter(Boolean);
-      L_.innerHTML = (sug.length ? `<h4 class="ascat">💡 يمكن تحتاج الحين</h4>${sug.map(qBtn).join('')}` : '')
-        + `<h4 class="ascat">اختر الموضوع</h4><div class="ascats">${cats.map(c => `<button class="ascard" data-c="${c[0]}"><span>${c[1]}</span><b>${esc(c[2])}</b></button>`).join('')}</div>`;
+      const pg = A.tab, pn = AX_PAGES[pg] || '', here = list.filter(x => x.p === pg);
+      const sug = axSuggest().map(k => list.find(x => x.k === k)).filter(x => x && !here.includes(x));
+      L_.innerHTML = (pn ? `<h4 class="ascat">📍 أنت في «${esc(pn)}»</h4><button class="btn aspgb" id="aspg">🗂 وش في هالصفحة؟ (أوريك كل شي فيها)</button>${here.map(qBtn).join('')}` : '')
+        + (sug.length ? `<h4 class="ascat">💡 يمكن تحتاج الحين</h4>${sug.map(qBtn).join('')}` : '')
+        + `<h4 class="ascat">كل المواضيع</h4><div class="ascats">${cats.map(c => `<button class="ascard" data-c="${c[0]}"><span>${c[1]}</span><b>${esc(c[2])}</b></button>`).join('')}</div>`;
       L_.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { cat = b.dataset.c; showList(); L_.scrollTop = 0; });
+      const pb = L_.querySelector('#aspg'); if (pb) pb.onclick = () => pageScanList(L_, document.querySelector('.adm .abody') || document.querySelector('.adm'), pn, () => { voiceStop(); el.close(); }, showList);
     }
     L_.querySelectorAll('[data-k]').forEach(b => b.onclick = () => showAns(b.dataset.k));
   };

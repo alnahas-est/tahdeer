@@ -112,10 +112,10 @@ const CX = [
     a: 'لا تعطي كلمة المرور لأحد، وكل واحد يدخل بحسابه. سجّل خروج من أي جهاز مو حقك. وإذا أحد ترك الشغل، الرئيس يوقف حسابه من لوحة الإدارة.' }
 ];
 const CX_CATS = [['cstart', '🏠', 'البداية'], ['cexp', '🧾', 'المصاريف'], ['ceq', '🚛', 'القلابات'], ['ccon', '📑', 'الأقساط'], ['ccli', '💼', 'فلوسنا عند الغير'], ['cstock', '🗄', 'المخزون'], ['cmore', '⚙', 'المزيد والأمان']];
-const CASST = CX.map(x => ({ ...x, q: { ar: x.q }, a: { ar: x.a } }));
+const CASST = CX.map(x => ({ ...x, p: x.p || (x.tour && x.tour[0].route) || null, q: { ar: x.q }, a: { ar: x.a } }));
 const CTOURS = {}; CX.forEach(x => { if (x.tour) CTOURS[x.k] = x.tour.map(st => ({ ...st, s: { ar: st.s } })); });
 // كل النصوص اللي لها صوت (يستخدمها مولّد الأصوات tools/voice/texts.js)
-function cxTexts() { const s = new Set(); CX.forEach(x => { s.add(x.a.trim()); (x.tour || []).forEach(t => s.add(t.s.trim())); }); return [...s]; }
+function cxTexts() { const s = new Set([PAGE_INTRO]); CX.forEach(x => { s.add(x.a.trim()); (x.tour || []).forEach(t => s.add(t.s.trim())); }); return [...s]; }
 
 const cxCanW = () => typeof cW === 'function' ? cW() : canW();
 const cxList = () => CASST.filter(x => x.ro ? !canW() : x.m ? isMgrA() && cxCanW() : x.w ? cxCanW() : true);
@@ -152,10 +152,13 @@ function cxSheet() {
       L_.innerHTML = `<h4 class="ascat">${c[1]} ${esc(c[2])}</h4>` + list.filter(x => x.c === cat).map(qBtn).join('') + '<button class="ghost wide" id="ascb">رجوع</button>';
       el.q('#ascb').onclick = () => { cat = null; showList(); };
     } else {
-      const sug = cxSuggest().map(k => list.find(x => x.k === k)).filter(Boolean);
-      L_.innerHTML = (sug.length ? `<h4 class="ascat">💡 يمكن تحتاج الحين</h4>${sug.map(qBtn).join('')}` : '')
-        + `<h4 class="ascat">اختر الموضوع</h4><div class="ascats">${cats.map(c => `<button class="ascard" data-c="${c[0]}"><span>${c[1]}</span><b>${esc(c[2])}</b></button>`).join('')}</div>`;
+      const pg = (location.hash.slice(2) || 'home').split('/')[0], pn = ((document.querySelector('.ach .brand b') || {}).textContent || '').replace(/[?؟\s]+$/, ''), here = list.filter(x => x.p === pg);
+      const sug = cxSuggest().map(k => list.find(x => x.k === k)).filter(x => x && !here.includes(x));
+      L_.innerHTML = (pn ? `<h4 class="ascat">📍 أنت في «${esc(pn)}»</h4><button class="btn aspgb" id="aspg">🗂 وش في هالصفحة؟ (أوريك كل شي فيها)</button>${here.map(qBtn).join('')}` : '')
+        + (sug.length ? `<h4 class="ascat">💡 يمكن تحتاج الحين</h4>${sug.map(qBtn).join('')}` : '')
+        + `<h4 class="ascat">كل المواضيع</h4><div class="ascats">${cats.map(c => `<button class="ascard" data-c="${c[0]}"><span>${c[1]}</span><b>${esc(c[2])}</b></button>`).join('')}</div>`;
       L_.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { cat = b.dataset.c; showList(); L_.scrollTop = 0; });
+      const pb = L_.querySelector('#aspg'); if (pb) pb.onclick = () => pageScanList(L_, document.querySelector('.acc .abd'), pn, () => { voiceStop(); el.close(); }, showList);
     }
     L_.querySelectorAll('[data-k]').forEach(b => b.onclick = () => showAns(b.dataset.k));
   };

@@ -251,6 +251,39 @@ function missSheet(a) {
 }
 
 /* ---------- كل النصوص اللي لها صوت جاهز (يستخدمها مولّد الأصوات) ---------- */
+/* ---------- «وش في هالصفحة؟»: يقرأ الصفحة المفتوحة بنفسه (العناوين والأزرار) ----------
+   يشتغل تلقائياً مع أي قسم أو زر ينضاف للتطبيق مستقبلاً، بدون ما نكتب له شي */
+const PAGE_INTRO = 'هذي الأشياء الموجودة في هالصفحة. اضغط على أي واحد وأوريك مكانه.';
+function pageScan(root) {
+  if (!root) return [];
+  const out = [], seen = new Set();
+  root.querySelectorAll('h2, h3, h4, button, label.btn').forEach(e => {
+    if (!e.getClientRects().length || e.closest('.asfab, .ov, .docov, .bnav, nav, .mtabs, td, .codes, .li, .rw, .tsw') || e.matches('.xs, .icb, .lnk, .back, [aria-label="?"], .hq')) return;
+    let t = (e.innerText || e.textContent || '').replace(/\s+/g, ' ').replace(/\s*[?؟ⓘ]$/, '').trim();
+    if (t.length < 2) return;
+    if (t.length > 64) t = t.slice(0, 62) + '…';
+    if (seen.has(t)) return; seen.add(t);
+    out.push({ t, el: e, h: /^H/.test(e.tagName) });
+  });
+  return out.slice(0, 40);
+}
+function pageFlash(el) {
+  if (!el || !el.isConnected) return;
+  el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  el.classList.add('pgflash'); setTimeout(() => el.classList.remove('pgflash'), 3000);
+}
+(function () { const s = document.createElement('style'); s.textContent = '.pgflash{outline:3px solid #f59e0b!important;outline-offset:4px;border-radius:10px;animation:pgf 1s ease-in-out 3}@keyframes pgf{50%{outline-color:transparent}}.aspg{display:block;width:100%;text-align:start;padding:10px 12px;margin:4px 0;border:1px solid var(--line,#ddd);border-radius:12px;background:var(--card,#fff);font:inherit}.aspg.h{font-weight:700}.aspgb{width:100%;margin:6px 0 2px}'; document.head.appendChild(s); })();
+// قائمة «وش في هالصفحة» داخل المساعد: L_ مكان القائمة، close يقفل المساعد، back يرجع
+function pageScanList(L_, root, name, close, back) {
+  const items = pageScan(root);
+  L_.innerHTML = `<h4 class="ascat">🗂 الموجود في «${esc(name)}»</h4><p class="mut sm">${esc(PAGE_INTRO)}</p>`
+    + (items.map((x, i) => `<button class="aspg${x.h ? ' h' : ''}" data-i="${i}">${x.h ? '📌 ' : '🔘 '}${esc(x.t)}</button>`).join('') || '<p class="mut">ما فيه شي ظاهر في هالصفحة الحين.</p>')
+    + '<button class="ghost wide" id="aspgb">رجوع</button>';
+  L_.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { const it = items[+b.dataset.i]; close(); setTimeout(() => pageFlash(it.el), 320); });
+  L_.querySelector('#aspgb').onclick = back;
+  L_.scrollTop = 0; speak(PAGE_INTRO, 'ar');
+}
+
 function voiceTexts() {
   const keep = S.lang, out = {};
   for (const lg of VOICE_LANGS) {
@@ -259,6 +292,7 @@ function voiceTexts() {
     Object.values(TOURS).forEach(st => st.forEach(s => set.add(gTxt(s.s))));
     set.add(GUIDE_UI[lg].done);
     Object.values(T.help || {}).forEach(h => typeof h === 'string' && set.add(h));
+    if (lg === 'ar') set.add(PAGE_INTRO);
     if (lg === 'ar' && typeof AASST !== 'undefined') { AASST.forEach(x => set.add(x.a.ar)); Object.values(ATOURS).forEach(st => st.forEach(s => set.add(s.s.ar))); }
     (T.terms || []).concat(T.termsNS ? [T.termsNS] : []).forEach(x => set.add(voiceNum(x, lg)));
     out[lg] = [...set].map(s => s.trim()).filter(Boolean);
