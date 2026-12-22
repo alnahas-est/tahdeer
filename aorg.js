@@ -7,22 +7,25 @@ const isViewerR = () => S.me?.role === 'exec';
 const canPayW = () => ['owner', 'accountant'].includes(S.me?.role);
 const P = { ym: null, extra: [], xm: [], rc: [], org: null, busy: false, err: '', dues: [], pays: [], sdErr: '' };
 
-async function payLoad(force) {
+async function payLoad(force, quiet) {
   if (!force && P.ym === A.ym && !P.busy) return;
-  P.busy = true; P.ym = A.ym; P.err = '';
+  const ym = A.ym, N = {};
+  if (!quiet) P.busy = true; P.ym = ym;
   try {
     const [x, xm, rc] = await Promise.all([
       sb.from('payroll_extra').select('*').order('sort').order('id'),
       sb.from('payroll_extra_month').select('*').eq('month', A.ym),
-      sb.from('salary_receipts').select('*').eq('month', A.ym).order('issued_at')]);
+      sb.from('salary_receipts').select('*').eq('month', ym).order('issued_at')]);
     const bad = [x, xm, rc].find(r => r.error); if (bad) throw bad.error;
-    P.extra = x.data || []; P.xm = xm.data || []; P.rc = rc.data || [];
+    N.extra = x.data || []; N.xm = xm.data || []; N.rc = rc.data || [];
     const [du, py] = await Promise.all([sb.from('salary_dues').select('*'), sb.from('salary_pays').select('*').order('day').order('id')]);
     const se = du.error || py.error;
-    P.sdErr = se ? (/relation|does not exist|schema cache/i.test(errMsg(se)) ? 'شغّل تحديث قاعدة البيانات الحادي والعشرين (fix21) عشان يشتغل «صرف الرواتب»' : friendly(se)) : '';
-    P.dues = du.data || []; P.pays = py.data || [];
-  } catch (e) { P.err = /relation|does not exist|schema cache/i.test(errMsg(e)) ? 'شغّل تحديث قاعدة البيانات الثاني عشر (fix12) أولاً — ' + errMsg(e) : friendly(e); }
-  P.busy = false;
+    N.sdErr = se ? (/relation|does not exist|schema cache/i.test(errMsg(se)) ? 'شغّل تحديث قاعدة البيانات الحادي والعشرين (fix21) عشان يشتغل «صرف الرواتب»' : friendly(se)) : '';
+    N.dues = du.data || []; N.pays = py.data || []; N.err = '';
+  } catch (e) { N.err = /relation|does not exist|schema cache/i.test(errMsg(e)) ? 'شغّل تحديث قاعدة البيانات الثاني عشر (fix12) أولاً — ' + errMsg(e) : friendly(e); }
+  if (P.ym !== ym) return; // انتقلت لشهر ثاني أثناء التحميل
+  if (quiet && N.err) return; // تحديث بالخلفية فشل: خلّ البيانات الحالية
+  Object.assign(P, N); P.busy = false;
 }
 const payReady = () => { if (P.ym !== A.ym) { P.ym = A.ym; P.busy = true; payLoad(true).then(() => (A.tab === 'pay' || A.tab === 'org' || A.tab === 'slips') && aRender(true)); } return !P.busy; };
 
@@ -48,7 +51,7 @@ function extraPayRow(x) {
 }
 function payRows() {
   const D = D_(), end = A.ym + '-31';
-  const ws = D.codes.filter(c => c.status !== 'free' && c.start_date && c.start_date <= end && !(c.stop_date && c.stop_date < A.ym + '-01'));
+  const ws = D.codes.filter(c => (c.status !== 'free' && c.start_date && c.start_date <= end && !(c.stop_date && c.stop_date < A.ym + '-01')) || P.rc.some(r => r.code === c.code && r.status !== 'void') || D.slips.some(x => x.code === c.code && x.status === 'approved'));
   return [...P.extra.filter(x => x.active).map(extraPayRow), ...ws.map(workerPayRow).sort((a, b) => a.name.localeCompare(b.name, 'ar'))];
 }
 const rcOf = code => P.rc.find(r => r.code === code && r.status !== 'void' && r.kind !== 'final');
@@ -306,6 +309,41 @@ async function payXlsx() {
   }
 }
 
+/* ---------- ختم المؤسسة (التحديث 25): يرفعه الرئيس، ويطلع تلقائياً على السند بعد ما يوقّع العامل ---------- */
+const STAMP = { path: null, data: '' };
+async function stampData() {
+  const p = st().stamp_path; if (!p) return '';
+  if (STAMP.path !== p) { STAMP.data = await pathToData(p); STAMP.path = p; }
+  return STAMP.data;
+}
+function stampCard() {
+  if (!isOwnerR()) return '';
+  const has = 'stamp_path' in st(), p = st().stamp_path;
+  if (p) stampData().then(d => { const i = document.getElementById('stpv'); if (i && d) { i.src = d; i.hidden = false; } });
+  return `<section class="card"><h3>🔏 ختم المؤسسة</h3><p class="mut sm">يطلع تلقائياً في خانة «ختم المؤسسة» على سند استلام الراتب والمخالصة بعد ما يوقّع العامل. ينحفظ في مكان خاص: أنت بس تقدر ترفعه أو تغيّره، وأنت والمحاسب بس تشوفونه. العمال ما يقدرون يفتحونه.</p>
+    ${!has ? '<div class="bar warn">شغّل التحديث رقم 25 في Supabase أولاً</div>' : `${p ? '<div style="text-align:center"><img id="stpv" hidden alt="الختم" style="max-height:130px;max-width:220px;border:1px dashed var(--line);border-radius:10px;padding:6px;background:#fff"></div>' : '<p class="mut">لم يُرفع ختم بعد.</p>'}
+    <p class="hint">الأفضل صورة الختم بس (PNG بخلفية شفافة أو بيضاء)، مقصوصة على حدود الختم.</p>
+    <div class="row2"><label class="btn" style="text-align:center">${p ? 'تغيير الختم' : 'رفع صورة الختم'}<input type="file" accept="image/png,image/jpeg,image/webp" hidden onchange="stampUp(this)"></label>${p ? '<button class="ghost red" onclick="stampDel()">حذف الختم</button>' : ''}</div>`}</section>`;
+}
+async function stampUp(inp) {
+  const f = inp.files && inp.files[0]; inp.value = ''; if (!f) return;
+  if (!/^image\/(png|jpeg|webp)$/.test(f.type)) return toast('اختر صورة PNG أو JPG', true);
+  if (f.size > 3e6) return toast('الصورة كبيرة، أقصى حجم 3 ميجا', true);
+  const data = await new Promise(r => { const x = new FileReader(); x.onload = () => r(x.result); x.onerror = () => r(''); x.readAsDataURL(f); });
+  if (!data) return toast('ما قدرت أقرأ الصورة', true);
+  try {
+    const old = st().stamp_path, path = await up(`org-stamp/stamp-${Date.now()}.${extOf(data)}`, data);
+    const r = await sb.from('settings').update({ stamp_path: path }).eq('id', 1); if (r.error) throw r.error;
+    if (old) await sb.storage.from('media').remove([old]);
+    STAMP.path = null; toast('تم حفظ الختم'); await aLoad(); aRender(true);
+  } catch (e) { toast(friendly(e), true); }
+}
+async function stampDel() {
+  const old = st().stamp_path; if (!old || !confirm('حذف ختم المؤسسة؟ السندات الجديدة تطلع بدون ختم إلى أن ترفعه من جديد.')) return;
+  const r = await sb.from('settings').update({ stamp_path: null }).eq('id', 1); if (r.error) return toast(friendly(r.error), true);
+  await sb.storage.from('media').remove([old]); STAMP.path = null; STAMP.data = ''; toast('انحذف الختم'); await aLoad(); aRender(true);
+}
+
 /* ---------- سند استلام الراتب (عمال خارج الكفالة) ---------- */
 function rcptLines(c) {
   const D = D_(), p = payOf(c), r = workerPayRow(c), out = [];
@@ -328,7 +366,7 @@ async function rcptIssue(code) {
 }
 // بنود السند: المصروفة الحين، والباقية للعامل (تنصرف بعدين)، والملاحظات
 const rcSplit = r => { const L = r.lines || []; return { pay: L.filter(x => !x.due && x.note == null), dues: L.filter(x => x.due), notes: L.filter(x => x.note).map(x => x.note) }; };
-function rcptBody(r, c, sign, selfie) {
+function rcptBody(r, c, sign, selfie, stamp) {
   const { pay: lines, dues, notes } = rcSplit(r), dueSum = r2(dues.reduce((n, x) => n + +x.v, 0));
   const fin = r.kind === 'final';
   return `<div class="ttl" style="font-size:18px">${fin ? 'مخالصة نهائية — استلام آخر راتب ومستحقات' : 'سند استلام راتب'}</div><div class="sub" dir="ltr">${fin ? 'Final Settlement — last working day ' + esc(r.last_day || '') : 'Salary Receipt — ' + esc(r.month)}</div>
@@ -342,13 +380,13 @@ function rcptBody(r, c, sign, selfie) {
   <p style="font-size:14px;margin:12px 0">${fin && dues.length ? `أقر أنا الموقّع أدناه <b>${esc(c.name || '')}</b> بأنني استلمت مبلغ <b>${money(r.amount)} ريال</b> عن فترة عملي لدى المؤسسة حتى آخر يوم عمل <b>${esc(r.last_day || '')}</b> حسب التفاصيل الموضحة أعلاه، وتبقى لي المستحقات الموضحة في جدول «مستحقات باقية للعامل» بمبلغ <b>${money(dueSum)} ريال</b> وتلتزم المؤسسة بصرفها.` : fin ? `أقر أنا الموقّع أدناه <b>${esc(c.name || '')}</b> بأنني استلمت كامل مستحقاتي عن فترة عملي لدى المؤسسة حتى آخر يوم عمل <b>${esc(r.last_day || '')}</b>، بمبلغ <b>${money(r.amount)} ريال</b> حسب التفاصيل الموضحة أعلاه.` : `أقر أنا الموقّع أدناه <b>${esc(c.name || '')}</b> بأنني استلمت راتبي عن شهر <b>${esc(ymAr(r.month))}</b> بمبلغ <b>${money(r.amount)} ريال</b> كاملاً حسب التفاصيل أعلاه، ولا أطالب المؤسسة بأي مبلغ عن هذا الشهر.`}</p>
   <table class="sig"><tr><td><b>توقيع العامل</b>${sign ? `<img class="signimg" src="${sign}" alt="">` : '<i></i>'}</td>
     <td><b>صورة العامل عند التوقيع</b>${selfie ? `<img class="selfie" src="${selfie}" alt="">` : '<i></i>'}</td>
-    <td><b>المحاسب / الإدارة</b><i></i></td></tr></table>
+    <td><b>ختم المؤسسة</b>${stamp ? `<img src="${stamp}" alt="" style="max-height:110px;max-width:170px;display:block;margin:4px auto 0">` : '<i></i>'}</td></tr></table>
   <p class="sm mut">${r.status === 'signed' ? `وُقّع إلكترونياً من تطبيق العامل بتاريخ ${esc(fDT(r.signed_at))}${r.sign_lat != null ? ` · الموقع: <span dir="ltr">${(+r.sign_lat).toFixed(5)}, ${(+r.sign_lng).toFixed(5)}</span>` : ''} · رقم السند ${r.id}` : r.status === 'void' ? `<b class="red">⚠ هذا السند ملغى: ${esc(r.note || '')}</b>` : '⏳ بانتظار توقيع العامل'}</p>`;
 }
 async function rcptDoc(r) {
-  const c = cOf(r.code), [sign, selfie] = await Promise.all([pathToData(r.sign_path), pathToData(r.selfie_path)]);
+  const c = cOf(r.code), [sign, selfie, stamp] = await Promise.all([pathToData(r.sign_path), pathToData(r.selfie_path), r.status === 'signed' ? stampData() : '']);
   const title = `${r.kind === 'final' ? 'مخالصة نهائية' : 'سند استلام راتب'} ${c.name || r.code} — ${r.month}`;
-  return { title, name: title, cat: 'receipts', ym: r.month, html: await docWrap(title, rcptBody(r, c, sign, selfie)) };
+  return { title, name: title, cat: 'receipts', ym: r.month, html: await docWrap(title, rcptBody(r, c, sign, selfie, stamp)) };
 }
 async function rcptShow(id) {
   const r = P.rc.find(x => x.id === id) || Object.values(FIN).flat().find(x => x && x.id === id); if (!r) return;

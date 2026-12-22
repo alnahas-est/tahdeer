@@ -91,7 +91,10 @@ async function aLoad() {
   S.st = D.st && !Array.isArray(D.st) ? D.st : S.st;
   const sc = supScope();
   if (sc) { D.codes = D.codes.filter(c => !c.project_id || sc.includes(c.project_id)); const ok = new Set(D.codes.map(c => c.code)); ['att', 'stops', 'excuses', 'leaves', 'msgs', 'custody', 'warns', 'fuel', 'accs'].forEach(x => D[x] = D[x].filter(r => ok.has(r.code))); D.jobs = D.jobs.filter(j => ok.has(j.code) || ok.has(j.tech_code) || D.codes.some(c => c.is_tech && c.code === j.tech_code)); }
+  if (A.ym !== ym && A.data) return; // انتقلت لشهر ثاني أثناء التحميل: لا تكتب بيانات الشهر القديم فوق الجديد
   A.data = D;
+  // سندات الاستلام: تتحدث مع كل تحميل (عشان يبان توقيع العامل بدون ما تغيّر الشهر)
+  if (typeof P !== 'undefined' && P.ym === ym && !P.busy) payLoad(true, true).then(() => ['pay', 'org', 'slips'].includes(A.tab) && A.ym === ym && aRender(true));
 }
 const D_ = () => A.data;
 const cOf = code => D_().codes.find(c => c.code === code) || {};
@@ -617,7 +620,7 @@ function itemTypesCard() {
 function aSet() {
   const D = D_(), s = st(), ro = isMgr() ? '' : 'disabled';
   const f = (k, l, type = 'number', step = '0.01') => `<label>${l}<input name="${k}" type="${type}" ${type === 'number' ? `step="${step}"` : ''} value="${type === 'time' ? t5(s[k]) : esc(s[k])}" dir="ltr" ${ro}></label>`;
-  return `<h2>الإعدادات</h2>${aPushCard(true)}${itemTypesCard()}<form data-f="settings" class="card frm">
+  return `<h2>الإعدادات</h2>${aPushCard(true)}${itemTypesCard()}${typeof stampCard === 'function' ? stampCard() : ''}<form data-f="settings" class="card frm">
     <label>اسم المؤسسة<input name="company" value="${esc(s.company || '')}" ${ro}></label>
     <details class="dt"><summary>بيانات ترويسة الخطابات الرسمية</summary><label>الاسم بالإنجليزي<input name="company_en" value="${esc(s.company_en || '')}" dir="ltr" ${ro}></label><label>البريد الرسمي<input name="email" type="email" value="${esc(s.email || '')}" dir="ltr" ${ro}></label><label>بريد احتياطي<input name="email2" type="email" value="${esc(s.email2 || '')}" dir="ltr" ${ro}></label><label>رقم الهاتف<input name="phone" value="${esc(s.phone || '')}" dir="ltr" ${ro}></label><label>السجل التجاري<input name="cr_no" value="${esc(s.cr_no || '')}" dir="ltr" ${ro}></label><label>العنوان<input name="address" value="${esc(s.address || '')}" ${ro}></label><label>اسم المفوض بالتوقيع<input name="signer" value="${esc(s.signer || '')}" ${ro}></label><label>صفته<input name="signer_job" value="${esc(s.signer_job || '')}" placeholder="مثال: المدير العام" ${ro}></label></details>
     ${f('salary', 'الراتب الشهري الافتراضي')}${f('daily_rate', 'اليومية (الراتب ÷ 30)')}${f('friday_pay', 'يومية الجمعة')}${f('ot_rate', 'الأوفر تايم (ريال/ساعة)')}${f('std_hours', 'ساعات الدوام اليومي', 'number', '0.5')}${f('late_grace', 'التأخير المسموح (دقيقة)', 'number', '1')}
