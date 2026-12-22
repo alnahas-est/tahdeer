@@ -399,6 +399,12 @@ const AX = [
   { k: 'k_dues', r: 'o', c: 'ocalc', q: 'الباقي للعامل في الرواتب كيف ينحسب؟', kw: 'باقي له مستحق منصرف رواتب باقية',
     a: 'الباقي يساوي المستحق المثبّت من التمشيط المعتمد، ناقص كل اللي انصرف له بالدفعات. عشان كذا اضغط «تحديث المستحق» بعد ما تعتمد، وسجّل كل صرف من «تسجيل صرف رواتب».',
     tour: [{ tab: 'pay', sel: 'button[onclick="spForm()"]', info: 1, s: 'كل صرف تسجّله من هنا، والباقي ينحسب لحاله.' }] },
+  { k: 'o_brain', r: 'o', c: 'smore', q: 'وش أقدر أسأل المساعد عن الأرقام والعمال؟', kw: 'اسال المساعد كم ساعات مين اكثر يسوق القلاب مشروع ارقام',
+    a: 'اسأله بالكلام ويجاوبك من بيانات التطبيق. مثل: كم ساعات عرفان هالشهر؟ وبعدها: وكم أوفر؟ يفهم إنك تقصد نفس العامل. أو: مين أكثر واحد تأخر هالشهر؟ أو: مين يسوق القلاب مية وواحد؟ أو: كم عامل في المشروع الفلاني؟ وتحت الجواب أسئلة جاهزة تضغطها.' },
+  { k: 's_brain', r: 's', c: 'sday', q: 'وش أقدر أسأل المساعد عن الأرقام والعمال؟', kw: 'اسال المساعد كم ساعات مين اكثر يسوق القلاب مشروع ارقام',
+    a: 'اسأله بالكلام ويجاوبك من بيانات التطبيق. مثل: كم ساعات عرفان هالشهر؟ وبعدها: وكم أوفر؟ يفهم إنك تقصد نفس العامل. أو: مين أكثر واحد تأخر هالشهر؟ أو: مين يسوق القلاب مية وواحد؟ أو: كم عامل في المشروع الفلاني؟ وتحت الجواب أسئلة جاهزة تضغطها.' },
+  { k: 'x_brain', r: 'x', c: 'xrep', q: 'وش أقدر أسأل المساعد عن الأرقام والعمال؟', kw: 'اسال المساعد كم ساعات مين اكثر يسوق القلاب مشروع ارقام',
+    a: 'اسأله بالكلام ويجاوبك من بيانات التطبيق. مثل: كم ساعات عرفان هالشهر؟ وبعدها: وكم أوفر؟ يفهم إنك تقصد نفس العامل. أو: مين أكثر واحد تأخر هالشهر؟ أو: مين يسوق القلاب مية وواحد؟ أو: كم عامل في المشروع الفلاني؟ وتحت الجواب أسئلة جاهزة تضغطها.' },
   { k: 'o_smart', r: 'o', c: 'smore', q: 'وش «الوضع الحين» و«آخر الشهر» في المساعد؟', kw: 'الوضع الحين اخر الشهر باقي عليك ملخص اليوم وديني',
     a: 'أول ما تفتح المساعد يعطيك ملخص اليوم من بيانات التطبيق: كم حضر، ومين تأخر، والأعذار والوثائق. ومن يوم خمسة وعشرين لين يوم عشرة يطلع لك «آخر الشهر» باللي باقي عليك. اضغط «وديني» ويوديك للمكان على طول.' },
   { k: 'o_smartask', r: 'o', c: 'smore', q: 'وش أقدر أكتب للمساعد؟', kw: 'اكتب اسم عامل مين غايب مين اقامته بحث سؤال',
@@ -411,7 +417,7 @@ const AX = [
 
 ];
 // الصفحة اللي يخصها كل سؤال: من أول خطوة في «ورّني كيف»، أو من هنا للأسئلة اللي ما لها جولة
-const AX_P = { k_daily: 'slips', k_day: 'slips', k_abs: 'exc', k_fri: 'slips', k_ot: 'slips', k_settle: 'slips', k_mid: 'slips', k_leave: 'slips', k_late: 'today', k_rest: 'slips', k_adv: 'slips', k_rate: 'reports', k_calc: 'slips', o_fdue: 'workers', o_snap: 'org', o_sec_who: 'set', o_sec_pass: 'set', o_sec_asst: 'set', a_unappr: 'slips', a_viol: 'field', s_far: 'today', s_ot: 'today', s_stop: 'workers', s_chk: 'field', x_about: 'reports', x_prev: 'reports', x_month: 'reports', x_print: 'reports', x_refresh: 'reports', x_rate: 'reports', x_abs: 'reports', x_short: 'reports', x_best: 'reports', x_proj: 'reports', x_warn: 'reports', x_letter: 'reports', x_eq: 'reports', x_jobs: 'reports', x_req: 'reports', x_pay: 'reports', x_day: 'reports', x_chart: 'reports' };
+const AX_P = { o_brain: 'today', s_brain: 'today', x_brain: 'reports', k_daily: 'slips', k_day: 'slips', k_abs: 'exc', k_fri: 'slips', k_ot: 'slips', k_settle: 'slips', k_mid: 'slips', k_leave: 'slips', k_late: 'today', k_rest: 'slips', k_adv: 'slips', k_rate: 'reports', k_calc: 'slips', o_fdue: 'workers', o_snap: 'org', o_sec_who: 'set', o_sec_pass: 'set', o_sec_asst: 'set', a_unappr: 'slips', a_viol: 'field', s_far: 'today', s_ot: 'today', s_stop: 'workers', s_chk: 'field', x_about: 'reports', x_prev: 'reports', x_month: 'reports', x_print: 'reports', x_refresh: 'reports', x_rate: 'reports', x_abs: 'reports', x_short: 'reports', x_best: 'reports', x_proj: 'reports', x_warn: 'reports', x_letter: 'reports', x_eq: 'reports', x_jobs: 'reports', x_req: 'reports', x_pay: 'reports', x_day: 'reports', x_chart: 'reports' };
 const AX_PAGES = { today: 'الرئيسية', alerts: 'التنبيهات', workers: 'العمال', field: 'الميدان', trucks: 'المعدات', exc: 'الأعذار', slips: 'التماشيط', pay: 'الرواتب والسندات', org: 'أرشيف المؤسسة', reports: 'التقارير', archive: 'الأرشيف', msgs: 'الرسائل والسلف', proj: 'المشاريع والشفتات', set: 'الإعدادات', audit: 'سجل التعديلات', staffmon: 'متابعة الإدارة', owner: 'مدد (خاص)', more: 'المزيد' };
 const AASST = AX.map(x => ({ ...x, p: AX_P[x.k] || (x.tour && x.tour[0].tab) || null, q: { ar: x.q }, a: { ar: x.a } }));
 const ATOURS = {}; AX.forEach(x => { if (x.tour) ATOURS[x.k] = x.tour.map(st => ({ ...st, s: { ar: st.s } })); });
@@ -423,9 +429,9 @@ const AX_CATS = {
 };
 const axRole = () => S.kind === 'staff' && S.me ? { exec: 'x', supervisor: 's', owner: 'o', accountant: 'a' }[S.me.role] : null;
 // الرئيس ياخذ أسئلته + أسئلة المشرف (ما عدا اللي جوابها «القرار من الرئيس») + تثبيت التطبيق
-const AX_NOT_OWNER = new Set(['s_ot', 's_exc', 's_code']);
+const AX_NOT_OWNER = new Set(['s_ot', 's_exc', 's_code', 's_brain', 's_smart']);
 // المحاسب: أسئلته + اللي يخصه من أسئلة الرئيس والمشرف (صفحاته: التماشيط، الرواتب، الأرشيف، المديونيات، الحضور، التقارير، الرسائل)
-const AX_ACC = { k_flow: 'ocalc', k_daily: 'ocalc', k_day: 'ocalc', k_abs: 'ocalc', k_excdec: 'ocalc', k_fri: 'ocalc', k_ot: 'ocalc', k_settle: 'ocalc', k_net: 'ocalc', k_mid: 'ocalc', k_leave: 'ocalc', k_late: 'ocalc', k_rest: 'ocalc', k_adv: 'ocalc', k_rate: 'ocalc', k_calc: 'ocalc', k_dues: 'ocalc', o_smart: 'opay', o_smartask: 'opay', o_slips: 'opay', o_item: 'opay', o_otadd: 'opay', o_fdue: 'opay', o_due: 'opay', o_left: 'opay', o_projmove: 'opay', o_paper: 'opay', o_manual: 'opay', o_slipdoc: 'opay', o_payx: 'opay', o_rcpt: 'opay', o_paid: 'opay', o_extra: 'opay', o_debt: 'opay', o_org: 'aorg', o_snap: 'aorg', s_today: 'sday', s_day: 'sday', s_reports: 'sday', s_archive: 'sday', s_msg: 'smore', s_help: 'smore', o_sec_pass: 'smore', o_sec_asst: 'smore', x_install: 'smore', s_logout: 'smore' };
+const AX_ACC = { o_brain: 'smore', k_flow: 'ocalc', k_daily: 'ocalc', k_day: 'ocalc', k_abs: 'ocalc', k_excdec: 'ocalc', k_fri: 'ocalc', k_ot: 'ocalc', k_settle: 'ocalc', k_net: 'ocalc', k_mid: 'ocalc', k_leave: 'ocalc', k_late: 'ocalc', k_rest: 'ocalc', k_adv: 'ocalc', k_rate: 'ocalc', k_calc: 'ocalc', k_dues: 'ocalc', o_smart: 'opay', o_smartask: 'opay', o_slips: 'opay', o_item: 'opay', o_otadd: 'opay', o_fdue: 'opay', o_due: 'opay', o_left: 'opay', o_projmove: 'opay', o_paper: 'opay', o_manual: 'opay', o_slipdoc: 'opay', o_payx: 'opay', o_rcpt: 'opay', o_paid: 'opay', o_extra: 'opay', o_debt: 'opay', o_org: 'aorg', o_snap: 'aorg', s_today: 'sday', s_day: 'sday', s_reports: 'sday', s_archive: 'sday', s_msg: 'smore', s_help: 'smore', o_sec_pass: 'smore', o_sec_asst: 'smore', x_install: 'smore', s_logout: 'smore' };
 const axList = () => { const r = axRole(); return AASST.filter(x => x.r === r || (r !== 'a' && x.r === 'b') || (r === 's' && x.k === 'x_install') || (r === 'o' && x.r === 's' && !AX_NOT_OWNER.has(x.k)) || (r === 'o' && (x.k === 'a_upload' || x.k === 'a_letter')) || (r === 'a' && AX_ACC[x.k])); };
 const axInCat = (x, cat) => axRole() === 'a' && AX_ACC[x.k] ? AX_ACC[x.k] === cat : axRole() === 'o' && x.r === 'a' ? cat === 'oset' : x.c === cat || (x.k === 'x_install' && cat === (axRole() === 'o' ? 'osec' : 'xacc'));
 
@@ -534,6 +540,86 @@ function axDue(c) {
     const p = payCalc(c, A.ym, { att: D.att, stops: D.stops, excuses: D.excuses, leaves: D.leaves, shifts: D.shifts, wins: D.wins, items: D.items, advs: D.advs, warns: D.warns });
     return `صافي هالشهر لين اليوم حسب النظام: ${money(p.system)} ريال (${p.full + p.short} يوم${p.otAmt ? ' · أوفر ' + money(p.otAmt) : ''})`; } catch (e) { return ''; }
 }
+/* ---------- عقل المساعد: يفهم السؤال ويجاوب من بيانات التطبيق (داخل الجهاز، ما يطلع شي برّا) ----------
+   يعرف: مين (اسم عامل، قلاب، مشروع)، ومتى (اليوم، أمس، الأسبوع، الشهر)، ووش (ساعات، أوفر، غياب، تأخير، مستحق…)
+   ويتذكر آخر عامل سألت عنه: «كم ساعات عرفان؟» ← «وكم أوفر؟» يفهم إنك تقصد عرفان */
+const AXC = { who: null };
+const AX_STOPW = new Set(['محمد', 'احمد', 'علي', 'عبد', 'الله', 'خان', 'بن', 'ابو']);
+function axWho(n) {
+  const D = D_(), toks = n.split(/\s+/).filter(w => w.length >= 3);
+  let best = [], top = 0;
+  D.codes.filter(c => c.name && c.status !== 'free').forEach(c => {
+    const nt = axN(c.name + ' ' + (c.name_en || '')).split(/\s+/).filter(w => w.length >= 3);
+    const sc = toks.reduce((s, w) => s + (nt.some(x => x === w || (w.length >= 4 && (x.startsWith(w) || w.startsWith(x)))) ? (AX_STOPW.has(w) ? .4 : 1) : 0), 0);
+    if (sc > top) { top = sc; best = [c]; } else if (sc && sc === top) best.push(c);
+  });
+  return top >= 1 ? best : [];
+}
+function axPer(n) {
+  const t = rDate();
+  if (/امس|البارح/.test(n)) return { from: addDays(t, -1), to: addDays(t, -1), lb: 'أمس' };
+  if (/اليوم|الحين|الحين/.test(n)) return { from: t, to: t, lb: 'اليوم' };
+  if (/اسبوع|سبوع/.test(n)) return { from: addDays(t, -6), to: t, lb: 'آخر ٧ أيام' };
+  const from = A.ym + '-01', end = addDays(from, daysIn(A.ym) - 1);
+  return { from, to: end > t ? t : end, lb: A.ym === rYM() ? 'هالشهر لين اليوم' : 'شهر ' + A.ym };
+}
+const AX_MET = [['ot', /اوفر|اضافي/], ['late', /تاخر|متاخر|تاخير/], ['abs', /غاب|غياب|ما حضر|ما داوم|غايب/], ['forgot', /نسي|منسي/], ['due', /مستحق|راتب|صافي|فلوس|كم له|يطلب/], ['adv', /سلف/], ['warn', /انذار|جزاء|مخالف|عقوب/], ['hours', /ساعات|ساعه/], ['pres', /حضر|حضور|داوم|دوام|ايام/]];
+const axMet = n => (AX_MET.find(([, r]) => r.test(n)) || [null])[0];
+const hm = ms => { const m = Math.round(ms / 6e4); return `${Math.floor(m / 60)} ساعة${m % 60 ? ' و' + (m % 60) + ' دقيقة' : ''}`; };
+function axBrain(q) {
+  const D = typeof D_ === 'function' && D_(); if (!D || !D.codes || typeof xStats !== 'function') return null;
+  const n = axN(q).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)), met = axMet(n), r = axPer(n);
+  const money_ = canMoney();
+  // قلاب: «مين يسوق 101» «القلاب TR-101»
+  const eqm = n.match(/(?:tr-?)?(\d{2,4})/i), eq = eqm && /قلاب|معده|يسوق|سواق|tr|سياره/.test(n) && D.equipment.find(e => String(e.id).replace(/\D/g, '').endsWith(eqm[1]));
+  if (eq) {
+    const d = eqDrivers(eq.id), exp = [['istimara_exp', 'الاستمارة'], ['insurance_exp', 'التأمين'], ['inspection_exp', 'الفحص'], ['opcard_exp', 'كرت التشغيل']].filter(([k]) => eq[k]).map(([k, l]) => `${l}: ${eq[k]}`);
+    return { t: `🚛 القلاب ${eq.id}`, l: [`☀ النهار: ${d.day ? d.day.name : 'شاغر'}`, `🌙 الليل: ${d.night ? d.night.name : 'شاغر'}`, `📍 ${pName(eq.project_id)}${eq.status === 'broken' ? ' · ⚠ معطّل' : ''}`, ...exp], go: [['🚛 افتحه', 'eq|' + eq.id]], ch: [] };
+  }
+  // مشروع: «كم عامل في مشروع المواهة»
+  const pj = /مشروع|موقع/.test(n) && D.projects.find(p => axN(p.name).split(/\s+/).filter(w => w.length >= 3 && w !== 'مشروع').some(w => n.includes(w)));
+  if (pj) {
+    const ws = activeCodes().filter(c => c.project_id === pj.id), here = ws.filter(c => D.att.some(a => a.code === c.code && a.day === rDate() && a.in_at));
+    return { t: `🏗 ${pj.name}`, l: [`👷 العمال: ${ws.length}`, `✅ حضر اليوم: ${here.length}`, `🚛 القلابات: ${D.equipment.filter(e => e.project_id === pj.id).length}`, ...(ws.length - here.length ? [`ما سجّلوا: ${ws.filter(c => !here.includes(c)).map(c => c.name).join('، ')}`] : [])], go: [['📋 حضور اليوم', 'today']], ch: [] };
+  }
+  let who = axWho(n);
+  const tk = n.trim().split(/\s+/), pron = tk.some(w => ['له', 'حقه', 'عنده', 'هو', 'نفسه', 'ساعاته', 'غيابه', 'تاخيره', 'مستحقه', 'سلفه', 'وامس', 'وهالاسبوع', 'واليوم'].includes(w)) || /^و/.test(tk[0] || '');
+  const rank = /مين|اكثر|اقل|ترتيب|افضل|اسوا|كل العمال|العمال/.test(n) || (/كم (حضر|واحد|عامل|غاب|تاخر)/.test(n) && !/^و/.test(n.trim()));
+  if (!who.length && AXC.who && !rank && (met || pron)) who = [AXC.who];
+  if (who.length > 1) return { t: '🤔 قصدك مين؟', l: who.slice(0, 6).map(c => c.name), go: [], ch: who.slice(0, 6).map(c => c.name) };
+  if (who.length === 1) {
+    const c = who[0]; AXC.who = c;
+    const s = xStats(r), o = s.per.find(x => x.c.code === c.code); if (!o) return null;
+    const L = [], all = !met;
+    if (all || met === 'pres' || met === 'hours') L.push(`✅ داوم ${o.pres} يوم · ⏱ ${hm(o.h)}`);
+    if (all || met === 'ot') L.push(`🌙 أوفر تايم: ${o.ot ? hm(o.ot) : 'ما فيه'}`);
+    if (all || met === 'abs') L.push(`✕ غياب بدون تسجيل: ${o.none} · بعذر: ${o.abs}`);
+    if (all || met === 'late') L.push(`⏰ تأخير: ${o.late} يوم${o.short ? ` · أيام ناقصة: ${o.short}` : ''}`);
+    if (all || met === 'forgot') L.push(`⏳ نسي نهاية الدوام: ${o.forgot} يوم`);
+    if (r.lb === 'اليوم') { const a = D.att.find(x => x.code === c.code && x.day === rDate()); L.unshift(a?.in_at ? `🟢 بدأ ${fT(a.in_at)}${a.out_at ? ' وخلص ' + fT(a.out_at) : ' وللحين شغال'}` : '⚪ ما سجّل حضور اليوم'); }
+    if (money_ && (all || met === 'due')) { const d_ = axDue(c); if (d_) L.push('💰 ' + d_); }
+    if (money_ && met === 'adv') { const a = (D.advs || []).filter(x => x.code === c.code && x.month === A.ym && x.status === 'approved'); L.push(`💵 سلف ${A.ym}: ${money(a.reduce((s_, x) => s_ + +x.amount, 0))} ريال (${a.length})`); }
+    if (met === 'warn') { const w = (D.warns || []).filter(x => x.code === c.code && x.status !== 'cancelled'); L.push(`⚠ إنذارات: ${w.length}${w[0] ? ' · آخر واحد ' + w[0].day : ''}`); }
+    if (all) L.push(`📍 ${pName(c.project_id)}${c.equipment_id ? ' · 🚛 ' + c.equipment_id : ''}`);
+    const ch = ['وكم أوفر؟', 'وكم غاب؟', 'وكم تأخر؟', money_ ? 'وكم مستحقه؟' : 'ونسي كم مرة؟', 'وأمس؟', 'وهالأسبوع؟'].filter(x => !(met === 'ot' && /اوفر|أوفر/.test(x)));
+    return { t: `👷 ${c.name} — ${r.lb}`, l: L, go: [['📂 ملفه', `w|${c.code}|data`], ...(money_ || isMgr() ? [['🧾 تمشيطه', 'slip|' + c.code]] : [])], ch };
+  }
+  // ترتيب: «مين أكثر واحد تأخر هالشهر» / «كم حضر اليوم»
+  if ((met === 'abs' || met === 'late') && r.lb === 'اليوم') return null;   // قائمة اليوم تطلع من axAsk مع «وديني»
+  if (met && /مين|اكثر|اقل|ترتيب|افضل|اسوا|كم/.test(n)) {
+    const s = xStats(r);
+    if (met === 'pres' && /كم/.test(n) && !/اكثر|اقل/.test(n)) {
+      if (r.lb === 'اليوم' || r.lb === 'أمس') { const ds = r.from, act = activeCodes(), p = act.filter(c => D.att.some(a => a.code === c.code && a.day === ds && a.in_at)); return { t: `👷 الحضور ${r.lb}`, l: [`حضر ${p.length} من ${act.length}`, ...(act.length - p.length ? [`ما سجّلوا: ${act.filter(c => !p.includes(c)).map(c => c.name).join('، ')}`] : [])], go: [['📋 افتح الحضور', 'today']], ch: ['مين أكثر واحد غاب هالشهر؟', 'مين أكثر واحد تأخر؟'] }; }
+    }
+    const key = { ot: 'ot', late: 'late', abs: 'none', forgot: 'forgot', hours: 'h', pres: 'pres' }[met]; if (!key) return null;
+    const low = /اقل|اسوا/.test(n) && ['h', 'pres'].includes(key);
+    const rows = s.per.filter(o => o.c.status === 'active').sort((a, b) => low ? a[key] - b[key] : b[key] - a[key]).filter(o => low || o[key] > 0).slice(0, 5);
+    const fmt = o => key === 'h' || key === 'ot' ? hm(o[key]) : o[key] + ' يوم';
+    const lb = { ot: 'الأكثر أوفر تايم', late: 'الأكثر تأخير', none: 'الأكثر غياب بدون تسجيل', forgot: 'الأكثر نسيان لنهاية الدوام', h: low ? 'الأقل ساعات' : 'الأكثر ساعات', pres: low ? 'الأقل حضور' : 'الأكثر حضور' }[key];
+    return { t: `📊 ${lb} — ${r.lb}`, l: rows.length ? rows.map((o, i) => `${i + 1}. ${o.c.name}: ${fmt(o)}`) : ['ما فيه أحد ✅'], go: [], ch: rows.slice(0, 3).map(o => o.c.name) };
+  }
+  return null;
+}
 async function axGo(go) {
   const [t, a] = go.split('|');
   if (t === 'slip') { A.tab = 'slips'; A.view = null; A.slip = a; aRender(); return window.scrollTo(0, 0); }
@@ -544,8 +630,9 @@ async function axGo(go) {
 
 function axSheet() {
   const T = L.ar, list = axList(), cats = AX_CATS[axRole()] || [];
+  AXC.who = null;
   const el = sheet(`<div class="asst"><h3>🤖 المساعد</h3><p class="mut">هلا ${esc(axFirst())}، اسأل أو اختر الموضوع.</p>
-    <input id="asq" class="bigtext" type="search" placeholder="اكتب سؤالك…" autocomplete="off">
+    <input id="asq" class="bigtext" type="search" placeholder="اسأل أي شي… مثل: كم ساعات عرفان؟ مين غايب اليوم؟" autocomplete="off">
     <div id="asl" class="asl"></div><div id="asa" hidden></div>
     <button class="ghost wide" id="asx">إغلاق</button></div>`, 'rtl');
   const L_ = el.q('#asl'), A_ = el.q('#asa'), inp = el.q('#asq');
@@ -555,8 +642,9 @@ function axSheet() {
     A_.hidden = true; L_.hidden = false; inp.hidden = false; voiceStop();
     const q = inp.value.trim();
     if (q) {
-      const pp = axPeople(q), ask = axAsk(q), cl = axCalc(q), r = asSearch(q, list);
-      L_.innerHTML = (cl ? '<h4 class="ascat">🧮 الحساب</h4><div class="card smst">' + cl.map(x => `<p>${x}</p>`).join('') + '<small class="mut">اليومية والساعة من الراتب، والجمعة والأوفر من «الإعدادات».</small></div>' : '') + (pp.length ? '<h4 class="ascat">👷 العمال</h4>' + pp.map(({ c, st: s_ }) => `<div class="card axp"><b>${esc(c.name)}</b><small class="mut">${esc(s_)} · ${esc(pName(c.project_id))}${c.equipment_id ? ' · ' + esc(c.equipment_id) : ''}</small>${(d_ => d_ ? `<small>💰 ${esc(d_)}</small>` : '')(axDue(c))}<div class="row2"><button class="ghost xs" data-ax="w|${esc(c.code)}|data">📂 ملفه</button>${canMoney() || isMgr() ? `<button class="ghost xs" data-ax="slip|${esc(c.code)}">🧾 تمشيطه</button>` : ''}</div></div>`).join('') : '')
+      let br = null; try { br = axBrain(q); if (br && axRole() === 'x') br.go = []; } catch (e) { br = null; }
+      const pp = br ? [] : axPeople(q), ask = br ? null : axAsk(q), cl = axCalc(q), r = asSearch(q, list);
+      L_.innerHTML = (br ? `<div class="axbr"><b>🤖 ${esc(br.t)}</b>${br.l.map(x => `<p>${esc(x)}</p>`).join('')}${br.go.length ? `<div class="row2">${br.go.map(([l, g]) => `<button class="btn xs" data-ax="${esc(g)}">${esc(l)}</button>`).join('')}</div>` : ''}${br.ch.length ? `<div class="axch">${br.ch.map(x => `<button data-ch="${esc(x)}">${esc(x)}</button>`).join('')}</div>` : ''}</div>` : '') + (cl ? '<h4 class="ascat">🧮 الحساب</h4><div class="card smst">' + cl.map(x => `<p>${x}</p>`).join('') + '<small class="mut">اليومية والساعة من الراتب، والجمعة والأوفر من «الإعدادات».</small></div>' : '') + (pp.length ? '<h4 class="ascat">👷 العمال</h4>' + pp.map(({ c, st: s_ }) => `<div class="card axp"><b>${esc(c.name)}</b><small class="mut">${esc(s_)} · ${esc(pName(c.project_id))}${c.equipment_id ? ' · ' + esc(c.equipment_id) : ''}</small>${(d_ => d_ ? `<small>💰 ${esc(d_)}</small>` : '')(axDue(c))}<div class="row2"><button class="ghost xs" data-ax="w|${esc(c.code)}|data">📂 ملفه</button>${canMoney() || isMgr() ? `<button class="ghost xs" data-ax="slip|${esc(c.code)}">🧾 تمشيطه</button>` : ''}</div></div>`).join('') : '')
         + (ask ? `<h4 class="ascat">${esc(ask[0])}</h4>` + (ask[1].length ? ask[1].slice(0, 12).map(([tx, go]) => `<div class="smal"><span>${esc(tx)}</span>${go ? `<button class="btn xs" data-ax="${esc(go)}">وديني</button>` : ''}</div>`).join('') : '<p class="mut">ما فيه شي ✅</p>') : '')
         + (r.length ? (pp.length || ask || cl ? '<h4 class="ascat">أسئلة قريبة</h4>' : '') + r.map(qBtn).join('') : pp.length || ask || cl ? '' : '<p class="mut">ما لقيت سؤال قريب. جرّب كلمة ثانية، أو اختر من الأقسام.</p>');
     }
@@ -576,6 +664,7 @@ function axSheet() {
       const pb = L_.querySelector('#aspg'); if (pb) pb.onclick = () => pageScanList(L_, document.querySelector('.adm .abody') || document.querySelector('.adm'), pn, () => { voiceStop(); el.close(); }, showList);
     }
     L_.querySelectorAll('[data-k]').forEach(b => b.onclick = () => showAns(b.dataset.k));
+    L_.querySelectorAll('[data-ch]').forEach(b => b.onclick = () => { inp.value = b.dataset.ch; showList(); inp.focus(); });
     bindAx();
   };
   const bindAx = () => L_.querySelectorAll('[data-ax]').forEach(b => b.onclick = () => { voiceStop(); el.close(); setTimeout(() => axGo(b.dataset.ax), 200); });
@@ -598,7 +687,7 @@ function axSheet() {
 // زر المساعد العائم في لوحة المدير التنفيذي والمشرف
 (function () {
   const st = document.createElement('style');
-  st.textContent = '.axl{display:block;width:100%;text-align:start;font:inherit;padding:8px 4px;border:0;border-bottom:1px solid #eef0f4;background:none;color:inherit;cursor:pointer}.axl:last-child{border:0}.smck{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0}.smck.ok{color:#15803d}.axp{display:flex;flex-direction:column;gap:4px;padding:10px 12px}.smal{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border:1px solid #fde68a;background:#fffbeb;border-radius:12px;margin:4px 0}.smst{padding:8px 12px}.adm .asfab{bottom:calc(84px + env(safe-area-inset-bottom))}@media print{.asfab{display:none!important}}';
+  st.textContent = '.axbr{background:linear-gradient(#eef4ff,#f8faff);border:1px solid #c7d7fe;border-radius:16px;padding:12px 14px;margin:8px 0}.axbr p{margin:4px 0;line-height:1.7}.axbr .row2{margin-top:8px}.axch{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.axch button{font:inherit;font-size:13px;border:1px solid #c7d7fe;background:#fff;color:#1e3a8a;border-radius:20px;padding:5px 12px;cursor:pointer}.axl{display:block;width:100%;text-align:start;font:inherit;padding:8px 4px;border:0;border-bottom:1px solid #eef0f4;background:none;color:inherit;cursor:pointer}.axl:last-child{border:0}.smck{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0}.smck.ok{color:#15803d}.axp{display:flex;flex-direction:column;gap:4px;padding:10px 12px}.smal{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border:1px solid #fde68a;background:#fffbeb;border-radius:12px;margin:4px 0}.smst{padding:8px 12px}.adm .asfab{bottom:calc(84px + env(safe-area-inset-bottom))}@media print{.asfab{display:none!important}}';
   document.head.appendChild(st);
   const _aRender = aRender;
   aRender = function () {

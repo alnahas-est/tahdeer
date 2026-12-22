@@ -98,6 +98,12 @@ const ASST = [
       en: 'In the «{tab_inbox}» tab write your message or record your voice. Replies come in the same place.',
       ur: '«{tab_inbox}» ٹیب میں پیغام لکھیں یا آواز ریکارڈ کریں۔ جواب وہیں آئے گا۔',
       ps: 'په «{tab_inbox}» برخه کې خپل پیغام ولیکئ یا غږ ثبت کړئ. ځوابونه همالته راځي.' } },
+  { k: 'ask', tab: 'home', kw: 'اسال المساعد كم اشتغلت اليوم اوفر اقامتي قلابي ask assistant today hours overtime iqama truck پوچھیں آج کتنے گھنٹے پوښتنه نن',
+    q: { ar: 'وش أقدر أسأل المساعد؟', en: 'What can I ask the assistant?', ur: 'میں مددگار سے کیا پوچھ سکتا ہوں؟', ps: 'له مرستندوی څخه څه پوښتلی شم؟' },
+    a: { ar: 'اسأله عن نفسك بلغتك: كم اشتغلت اليوم؟ كم الأوفر تايم؟ كم سلفي؟ متى تنتهي إقامتي؟ وش قلابي ووقت دوامي؟ يجاوبك من بياناتك على طول.',
+      en: 'Ask about yourself in your language: How long did I work today? How much overtime? My advances? When does my iqama expire? My truck and shift time? It answers from your own data.',
+      ur: 'اپنی زبان میں اپنے بارے میں پوچھیں: آج کتنا کام کیا؟ اوور ٹائم کتنا؟ ایڈوانس کتنا؟ اقامہ کب ختم ہوگا؟ میری گاڑی اور ڈیوٹی کا وقت؟ یہ آپ کے اپنے ڈیٹا سے جواب دیتا ہے۔',
+      ps: 'په خپله ژبه د خپل ځان په اړه وپوښتئ: نن مې څومره کار وکړ؟ اوور ټایم څومره دی؟ پور مې څومره دی؟ اقامه مې کله پای ته رسېږي؟ زما موټر او د دندې وخت؟ دا ستاسو له خپلو معلوماتو ځواب درکوي.' } },
   { k: 'smart', tab: 'home', kw: 'كم راتبي كم يوم وضعي تنبيه النقطة الحمراء my status salary days red dot tankhwa haziri میری تنخواہ حاضری زما معاش',
     q: { ar: 'كيف أعرف وضعي هالشهر؟', en: 'How do I see my status this month?', ur: 'اس مہینے اپنی صورتحال کیسے دیکھوں؟', ps: 'د دې میاشتې خپل حالت څنګه وګورم؟' },
     a: { ar: 'افتح المساعد، يطلع لك أيامك وساعاتك ومستحقك التقريبي هالشهر. وإذا شفت رقم أحمر على زر المساعد، يعني عندك شي يحتاج انتباهك، اضغط «افتح» ويوديك له.',
@@ -288,7 +294,7 @@ ASST.push(
 const AS_CATS = [
   ['day', '🕐', { ar: 'الدوام والحضور', en: 'Attendance', ur: 'حاضری', ps: 'حاضري' }, ['in', 'late', 'closed', 'out', 'forgot', 'short', 'ot', 'abs', 'report', 'exst', 'leave']],
   ['truck', '🚛', { ar: 'المعدة والأعطال', en: 'Truck & breakdowns', ur: 'گاڑی اور خرابی', ps: 'موټر او خرابي' }, ['chk', 'stop', 'endStop', 'tech', 'techCancel', 'maint', 'notruck', 'fuel', 'acc']],
-  ['money', '💰', { ar: 'الراتب والسلفة', en: 'Salary & advance', ur: 'تنخواہ اور ایڈوانس', ps: 'معاش او پور' }, ['smart', 'pay', 'calc', 'frot', 'oldmonth', 'adv', 'rcpt', 'ts']],
+  ['money', '💰', { ar: 'الراتب والسلفة', en: 'Salary & advance', ur: 'تنخواہ اور ایڈوانس', ps: 'معاش او پور' }, ['smart', 'ask', 'pay', 'calc', 'frot', 'oldmonth', 'adv', 'rcpt', 'ts']],
   ['msgs', '✉️', { ar: 'الرسائل والإنذارات', en: 'Messages & warnings', ur: 'پیغامات اور وارننگ', ps: 'پیغامونه او خبرتیاوې' }, ['msg', 'warn']],
   ['docs', '📄', { ar: 'الوثائق والعهدة', en: 'Documents & custody', ur: 'کاغذات اور سامان', ps: 'کاغذونه او شیان' }, ['docs', 'custody']],
   ['app', '📱', { ar: 'الجوال والتطبيق', en: 'Phone & app', ur: 'فون اور ایپ', ps: 'ټیلیفون او ایپ' }, ['net', 'qerr', 'gps', 'phone', 'lang', 'install']],
@@ -386,6 +392,51 @@ function smStatus() {
     return out;
   } catch (e) { return []; }
 }
+// عقل مساعد العامل: يجاوب عن بياناته هو بس، بلغته (حتى لو كتب بحروف إنجليزية)
+const WB = {
+  ar: { today: 'اليوم', in: 'بدأت {t}', run: 'وللحين شغال', out: 'وخلصت {t}', worked: 'اشتغلت {h}', left: 'باقي لك {h} لين تكمل ساعات الدوام', none: 'ما سجلت حضور اليوم', ot: 'الأوفر تايم هالشهر: {h} ساعة = {a} ريال', ot0: 'ما عندك أوفر تايم هالشهر', adv: 'سلفك هالشهر: {a} ريال', adv0: 'ما عندك سلف هالشهر', advp: 'وفيه طلب ينتظر الموافقة', doc: '{k}: تنتهي {d}', doc0: 'ما فيه تاريخ انتهاء مسجل لوثائقك', truck: 'قلابك: {e}', proj: 'مشروعك: {p}', shift: 'دوامك من {a} إلى {b} ({h} ساعات)', warn: 'عندك {n} إنذار، {u} منها ما قريته', warn0: 'ما عندك إنذارات ✅', h: '{h} ساعة و{m} دقيقة' },
+  en: { today: 'Today', in: 'You started at {t}', run: 'and you are still working', out: 'and finished at {t}', worked: 'You worked {h}', left: '{h} left to complete your shift hours', none: 'You have not checked in today', ot: 'Overtime this month: {h} hours = {a} SAR', ot0: 'No overtime this month', adv: 'Advances this month: {a} SAR', adv0: 'No advances this month', advp: 'and a request is waiting for approval', doc: '{k}: expires {d}', doc0: 'No expiry dates recorded for your documents', truck: 'Your truck: {e}', proj: 'Your project: {p}', shift: 'Your shift is from {a} to {b} ({h} hours)', warn: 'You have {n} warning(s), {u} unread', warn0: 'No warnings ✅', h: '{h} h {m} min' },
+  ur: { today: 'آج', in: 'آپ نے {t} پر شروع کیا', run: 'اور ابھی کام جاری ہے', out: 'اور {t} پر ختم کیا', worked: 'آپ نے {h} کام کیا', left: 'ڈیوٹی کے گھنٹے پورے ہونے میں {h} باقی', none: 'آج آپ نے حاضری درج نہیں کی', ot: 'اس مہینے اوور ٹائم: {h} گھنٹے = {a} ریال', ot0: 'اس مہینے کوئی اوور ٹائم نہیں', adv: 'اس مہینے ایڈوانس: {a} ریال', adv0: 'اس مہینے کوئی ایڈوانس نہیں', advp: 'اور ایک درخواست منظوری کے انتظار میں ہے', doc: '{k}: {d} کو ختم', doc0: 'آپ کے کاغذات کی ختم ہونے کی تاریخ درج نہیں', truck: 'آپ کی گاڑی: {e}', proj: 'آپ کا پروجیکٹ: {p}', shift: 'آپ کی ڈیوٹی {a} سے {b} تک ({h} گھنٹے)', warn: 'آپ کی {n} وارننگ، {u} ابھی نہیں پڑھی', warn0: 'کوئی وارننگ نہیں ✅', h: '{h} گھنٹے {m} منٹ' },
+  ps: { today: 'نن', in: 'تاسو په {t} پیل کړی', run: 'او لا کار کوئ', out: 'او په {t} مو پای ته ورساوه', worked: 'تاسو {h} کار کړی', left: 'د دندې ساعتونو پوره کېدو ته {h} پاتې', none: 'نن مو حاضري نه ده ثبت کړې', ot: 'د دې میاشتې اوور ټایم: {h} ساعته = {a} ریال', ot0: 'په دې میاشت کې اوور ټایم نشته', adv: 'د دې میاشتې پور: {a} ریال', adv0: 'په دې میاشت کې پور نشته', advp: 'او یوه غوښتنه منظورۍ ته انتظار کوي', doc: '{k}: په {d} پای ته رسېږي', doc0: 'ستاسو د کاغذونو د پای نېټه نه ده ثبت شوې', truck: 'ستاسو موټر: {e}', proj: 'ستاسو پروژه: {p}', shift: 'ستاسو دنده له {a} څخه تر {b} پورې ({h} ساعته)', warn: 'تاسو {n} خبرتیاوې لرئ، {u} یې نه دي لوستل شوي', warn0: 'هیڅ خبرتیا نشته ✅', h: '{h} ساعته {m} دقیقې' }
+};
+const WB_I = [
+  ['today', /اليوم|الحين|today|\bnow\b|\baa?j\b|آج|\sنن\s|\sنن؟/],
+  ['ot', /اوفر|اضافي|overtime|\bot\b|اوور/],
+  ['adv', /سلف|advance|ایڈوانس|پور|qarz|قرض/],
+  ['doc', /اقام|رخص|بطاق|وثيق|iqama|licen|card|document|اقامہ|لائسنس|کاغذ|اقامه|لایسنس|کارت/],
+  ['truck', /قلاب|معد|مشروع|شفت|وقت الدوام|متى الدوام|truck|project|shift|gari|gaari|گاڑی|پروجیکٹ|موټر|پروژه|ڈیوٹی|دنده/],
+  ['warn', /انذار|warning|وارننگ|خبرتیا/]
+];
+function smBrain(q) {
+  const me = S.me; if (!me) return null;
+  const n = asNorm(q), raw = ' ' + String(q).toLowerCase() + ' ', it = (WB_I.find(([, r]) => r.test(raw) || r.test(n)) || [null])[0]; if (!it) return null;
+  const B = WB[S.lang] || WB.ar, F = smF, ym = rYM(), out = [];
+  const hmT = ms => { const m = Math.max(0, Math.round(ms / 6e4)); return F(B.h, { h: Math.floor(m / 60), m: m % 60 }); };
+  try {
+    const sh = shiftOf(me, W.shifts), s = st();
+    if (it === 'today') {
+      const ds = shiftDay(sh), a = (wView().att || []).find(x => x.day === ds);
+      if (!a || !a.in_at) out.push(B.none);
+      else { const ms = netMs(a, sh, wView().stops); out.push(F(B.in, { t: fT(a.in_at) }) + ' ' + (a.out_at ? F(B.out, { t: fT(a.out_at) }) : B.run), F(B.worked, { h: hmT(ms) })); const left = +s.std_hours * 36e5 - ms; if (!a.out_at && left > 0) out.push(F(B.left, { h: hmT(left) })); }
+    } else if (it === 'ot') {
+      const v = wView(), p = payCalc(me, ym, { att: v.att, stops: v.stops, excuses: v.excuses, leaves: v.leaves, shifts: W.shifts, wins: W.wins, advs: [], items: [], warns: W.warns });
+      out.push(p.otH ? F(B.ot, { h: r2(p.otH), a: money(p.otAmt) }) : B.ot0);
+    } else if (it === 'adv') {
+      const a = (W.advs || []).filter(x => x.month === ym && x.status === 'approved').reduce((s_, x) => s_ + +x.amount, 0);
+      out.push(a ? F(B.adv, { a: money(a) }) : B.adv0); if ((W.advs || []).some(x => x.status === 'pending')) out.push(B.advp);
+    } else if (it === 'doc') {
+      const U = smT(); [['iqama', 'iqama_exp'], ['license', 'license_exp'], ['driver_card', 'driver_card_exp']].forEach(([k, f]) => me[f] && out.push(F(B.doc, { k: U.dk[k], d: me[f] })));
+      if (!out.length) out.push(B.doc0);
+    } else if (it === 'truck') {
+      const eq = typeof myEq === 'function' ? myEq(shiftDay(sh)) : null;
+      if (eq) out.push(F(B.truck, { e: eq.id + (eq.plate ? ' · ' + eq.plate : '') })); if (W.proj) out.push(F(B.proj, { p: W.proj.name }));
+      out.push(F(B.shift, { a: sh.start, b: sh.end, h: s.std_hours }));
+    } else if (it === 'warn') {
+      const w = (W.warns || []).filter(x => x.status !== 'cancelled'); out.push(w.length ? F(B.warn, { n: w.length, u: w.filter(x => !x.ack_at).length }) : B.warn0);
+    }
+  } catch (e) { return null; }
+  return out.length ? out : null;
+}
 // أسئلة عن الوضع (راتب، أيام…) بأي لغة، حتى بحروف إنجليزية
 const SM_INTENT = /راتب|مستحق|فلوس|كم يوم|ايام|دوام|حضور|ساعات|tankh|tankhw|salary|pay|money|paisa|paise|days|hours|haziri|hazri|تنخواہ|تنخواه|پیسے|پیسه|معاش|پیسې|حاضری|حاضري|دن|ورځ|ساعت|گھنٹے/i;
 // تهجئة أوردو/بشتو بحروف إنجليزية ← كلمات البحث
@@ -408,7 +459,8 @@ function assistSheet() {
     const q = inp.value.trim();
     if (q) {
       const r = asSearch(q, list);
-      L_.innerHTML = (SM_INTENT.test(q) ? smCard() : '') + (r.map(qBtn).join('') || (SM_INTENT.test(q) ? '' : `<p class="mut">${esc(U.none)}</p>`)) + `<button class="btn wide" id="asm">${esc(U.ask)}</button>`;
+      const wb = smBrain(q);
+      L_.innerHTML = (wb ? `<div class="axbr"><b>🤖</b>${wb.map(x => `<p>${esc(x)}</p>`).join('')}</div>` : SM_INTENT.test(q) ? smCard() : '') + (r.map(qBtn).join('') || (SM_INTENT.test(q) || wb ? '' : `<p class="mut">${esc(U.none)}</p>`)) + `<button class="btn wide" id="asm">${esc(U.ask)}</button>`;
       el.q('#asm').onclick = () => { enqueue({ t: 'msg', text: '❓ ' + q }); W.msgs?.unshift({ body: '❓ ' + q, created_at: new Date().toISOString(), from_staff: false }); toast(U.asked); el.close(); wRender(); };
     } else if (cat) {
       const c = cats.find(x => x[0] === cat);
@@ -450,7 +502,7 @@ function assistSheet() {
   const st = document.createElement('style');
   st.textContent = `.asfab{position:fixed;left:14px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:40;display:flex;align-items:center;gap:6px;border:0;border-radius:999px;padding:10px 16px;font:inherit;font-weight:700;font-size:15px;background:#1b1f2e;color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer}
 .asl{display:flex;flex-direction:column;gap:8px;margin:12px 0;max-height:58vh;overflow:auto}.asq{font:inherit;font-size:16px;text-align:start;padding:12px 14px;border:1px solid #e3e6ee;border-radius:14px;background:#fff;color:inherit;cursor:pointer;min-height:48px}
-.asfab{position:fixed}.smdot{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;border-radius:10px;background:#dc2626;color:#fff;font:700 12px/20px sans-serif;font-style:normal;text-align:center;padding:0 5px}.smbub{position:fixed;left:14px;bottom:calc(146px + env(safe-area-inset-bottom));z-index:41;background:#fff7ed;border:1px solid #fdba74;color:#9a3412;border-radius:14px;padding:10px 14px;font-weight:700;box-shadow:0 6px 20px #0002;animation:smb .4s ease-out}@keyframes smb{from{transform:translateY(10px);opacity:0}}.smal{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border:1px solid #fde68a;background:#fffbeb;border-radius:14px}.smal.hi{border-color:#fca5a5;background:#fef2f2}.smst p{margin:4px 0;line-height:1.8}.smh{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.asfab{position:fixed}.smdot{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;border-radius:10px;background:#dc2626;color:#fff;font:700 12px/20px sans-serif;font-style:normal;text-align:center;padding:0 5px}.smbub{position:fixed;left:14px;bottom:calc(146px + env(safe-area-inset-bottom));z-index:41;background:#fff7ed;border:1px solid #fdba74;color:#9a3412;border-radius:14px;padding:10px 14px;font-weight:700;box-shadow:0 6px 20px #0002;animation:smb .4s ease-out}@keyframes smb{from{transform:translateY(10px);opacity:0}}.smal{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border:1px solid #fde68a;background:#fffbeb;border-radius:14px}.smal.hi{border-color:#fca5a5;background:#fef2f2}.smst p{margin:4px 0;line-height:1.8}.axbr{background:linear-gradient(#eef4ff,#f8faff);border:1px solid #c7d7fe;border-radius:16px;padding:12px 14px;margin:8px 0}.axbr p{margin:4px 0;line-height:1.8}.smh{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .asans{margin:10px 0}.asans p{margin:8px 0 0;line-height:1.9}
 .ascat{margin:6px 0 0;font-size:15px;color:#6b7280}.ascats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ascard{font:inherit;display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px 8px;border:1px solid #e3e6ee;border-radius:16px;background:#fff;color:inherit;cursor:pointer;min-height:96px}.ascard span{font-size:30px}.ascard b{font-size:15px;text-align:center}`;
   document.head.appendChild(st);

@@ -120,6 +120,8 @@ const CX = [
   { k: 'c_logout', c: 'cmore', q: 'كيف أسجّل خروج؟', kw: 'خروج تسجيل خروج',
     a: 'في «المزيد» تحت اضغط «تسجيل الخروج».',
     tour: [{ route: 'more', sel: '.rw[onclick="accLogout()"]', info: 1, s: 'اضغط هنا تسجّل خروج.' }] },
+  { k: 'c_brain', c: 'cstart', q: 'وش أقدر أسأل المساعد عن الأرقام؟', kw: 'اسال كم صرفنا قلاب مصاريف ديزل باقي عند جهة اقساط',
+    a: 'اسأله بالكلام ويجاوبك من حسابات الشهر المفتوح. مثل: كم صرفنا على القلاب مية وواحد؟ أو: كم مصاريف الديزل؟ أو: كم باقي عند الجهة الفلانية؟ أو: الأقساط. وتحت الجواب زر يوديك للصفحة.' },
   { k: 'c_smart', c: 'cstart', q: 'وش «الوضع الحين» في المساعد؟', kw: 'الوضع الحين اقساط متاخرة متاخر تحويل ملخص',
     a: 'أول ما تفتح المساعد يعطيك ملخص من بيانات التطبيق: الأقساط المتأخرة، واللي تستحق خلال أسبوع، والجهات المتأخرة في التحويل. اضغط أي سطر يوديك له على طول.' },
   { k: 'c_sec', c: 'cmore', q: 'المساعد يرسل بيانات الحسابات لأحد؟', kw: 'المساعد يرسل بيانات خصوصية امان',
@@ -167,10 +169,34 @@ function cxLive() {
   } catch (e) { }
   return out;
 }
+// عقل مساعد الحسابات: «كم صرفنا على 101؟» «كم مصاريف الديزل؟» «كم باقي عند فلان؟» «الأقساط» (من بيانات الشهر المفتوح)
+function cxBrain(q) {
+  const nf = x => money(x), nf0 = x => Math.round(+x || 0).toLocaleString('en-US');
+  if (typeof AC === 'undefined' || !AC.d || !AC.d.exp) return null;
+  const n = cxNorm(q).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)), mlb = typeof ymLabel === 'function' ? ymLabel(AC.ym) : AC.ym;
+  const toks = n.split(/\s+/).filter(w => w.length >= 3);
+  // قلاب
+  const m = n.match(/(\d{2,5})/), eq = m && (AC.d.eq || []).find(e => String(e.id).replace(/\D/g, '').endsWith(m[1]));
+  if (eq && typeof eqMonthCost === 'function') { const c = eqMonthCost(eq.id); return { t: `🚛 ${eq.id} — ${mlb}`, l: [`المصاريف: ${nf(c.exp)}`, `من المخزون: ${nf(c.stock)}`, `القسط بدون ضريبة: ${nf(c.inst)}`, `المجموع: ${nf(c.total)}`, ...Object.entries(c.byGrp).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([g, v]) => `· ${g}: ${nf(v)}`)], go: [['🚛 افتح القلاب', 'eq/' + encodeURIComponent(eq.id)]] }; }
+  // جهة لنا عندها فلوس
+  const cli = typeof cliStat === 'function' && (AC.d.cli || []).find(c => cxNorm(c.name).split(/\s+/).filter(w => w.length >= 3).some(w => toks.includes(w)));
+  if (cli) { const s = cliStat(cli); return { t: `💼 ${cli.name}`, l: [`فوترنا: ${nf(s.invoiced)}`, `وصلنا: ${nf(s.received)}`, `الباقي عندهم: ${nf(s.balance)}`, s.overdue > 0.005 ? `⚠ متأخر: ${nf(s.overdue)}${s.lastPay ? ' · آخر تحويل ' + s.lastPay : ''}` : '✅ ما عليهم متأخر', ...(s.credit > 0.005 ? [`رصيد لهم زيادة: ${nf(s.credit)}`] : [])], go: [['💼 افتح الجهة', 'cli/' + cli.id]] }; }
+  // الأقساط
+  if (/قسط|اقساط/.test(n) && typeof conStat === 'function') {
+    const cs = (AC.d.cons || []).filter(c => c.active).map(c => ({ c, s: conStat(c) })), od = cs.filter(x => x.s.overdue > 0.005);
+    const nx = cs.filter(x => x.c.alerts && x.s.next).sort((a, b) => a.s.next.due.localeCompare(b.s.next.due))[0];
+    return { t: '📑 الأقساط', l: [`المتأخر الحين: ${nf0(od.reduce((s_, x) => s_ + x.s.overdue, 0))}${od.length ? ' (' + od.map(x => x.c.name).join('، ') + ')' : ''}`, `المتبقي كامل: ${nf0(cs.reduce((s_, x) => s_ + x.s.remaining, 0))}`, ...(nx ? [`القسط الجاي: ${nx.c.name} · ${nf0(nx.s.next.left)} · ${nx.s.next.due}`] : [])], go: [['📑 الأقساط', 'con']] };
+  }
+  // نوع مصروف: «كم صرفنا على الديزل»
+  const live = expLive(AC.d.exp), cat = (AC.d.cats || []).find(c => cxNorm(c.name).split(/\s+/).filter(w => w.length >= 3).some(w => toks.some(t => t === w || (t.length >= 4 && (t.startsWith(w) || w.startsWith(t))))));
+  if (cat && /كم|صرف|مصروف|مصاريف/.test(n)) { const L = live.filter(e => e.cat_id === cat.id); return { t: `🧾 ${cat.name} — ${mlb}`, l: [`المجموع بدون ضريبة: ${nf(L.reduce((s_, e) => s_ + +e.net, 0))}`, `شامل الضريبة: ${nf(L.reduce((s_, e) => s_ + +e.total, 0))}`, `عدد القيود: ${L.length}`], go: [['🧾 المصاريف', 'exp']] }; }
+  if (/كم صرفنا|مصاريف الشهر|اجمالي|المجموع|كم المصاريف/.test(n)) { const E = AC.d.exp; return { t: `🧾 مصاريف ${mlb}`, l: [`شامل الضريبة: ${nf(E.reduce((s_, e) => s_ + +e.total, 0))}`, `بدون ضريبة: ${nf(E.reduce((s_, e) => s_ + +e.net, 0))}`, `عدد القيود: ${live.length}`], go: [['🏠 الرئيسية', 'home']] }; }
+  return null;
+}
 function cxSheet() {
   const list = cxList(), cats = CX_CATS.filter(c => list.some(x => x.c === c[0]));
   const el = accSheet(`<div class="asst"><h3>🤖 المساعد</h3><p class="mut">هلا ${esc((S.me?.name || '').split(' ')[0])}، اسأل أو اختر الموضوع.</p>
-    <input id="asq" class="bigtext" type="search" placeholder="اكتب سؤالك…" autocomplete="off">
+    <input id="asq" class="bigtext" type="search" placeholder="اسأل أي شي… مثل: كم صرفنا على 101؟" autocomplete="off">
     <div id="asl" class="asl"></div><div id="asa" hidden></div>
     <button class="ghost wide" id="asx">إغلاق</button></div>`);
   const L_ = el.q('#asl'), A_ = el.q('#asa'), inp = el.q('#asq');
@@ -179,7 +205,9 @@ function cxSheet() {
   const showList = () => {
     A_.hidden = true; L_.hidden = false; inp.hidden = false; voiceStop();
     const q = inp.value.trim();
-    if (q) L_.innerHTML = cxSearch(q, list).map(qBtn).join('') || '<p class="mut">ما لقيت سؤال قريب. جرّب كلمة ثانية، أو اختر من الأقسام.</p>';
+    if (q) { let br = null; try { br = cxBrain(q); } catch (e) { br = null; } const r = cxSearch(q, list);
+      L_.innerHTML = (br ? `<div class="axbr"><b>🤖 ${esc(br.t)}</b>${br.l.map(x => `<p>${esc(x)}</p>`).join('')}<div class="row2">${br.go.map(([l, g]) => `<button class="btn xs" data-cr="${esc(g)}">${esc(l)}</button>`).join('')}</div></div>` : '') + (r.map(qBtn).join('') || (br ? '' : '<p class="mut">ما لقيت سؤال قريب. جرّب كلمة ثانية، أو اختر من الأقسام.</p>'));
+      L_.querySelectorAll('[data-cr]').forEach(b => b.onclick = () => { voiceStop(); el.close(); setTimeout(() => go(b.dataset.cr), 200); }); }
     else if (cat) {
       const c = cats.find(x => x[0] === cat);
       L_.innerHTML = `<h4 class="ascat">${c[1]} ${esc(c[2])}</h4>` + list.filter(x => x.c === cat).map(qBtn).join('') + '<button class="ghost wide" id="ascb">رجوع</button>';
@@ -218,7 +246,7 @@ function cxSheet() {
 (function () {
   if (typeof render !== 'function' || typeof accBoot !== 'function') return;
   const st = document.createElement('style');
-  st.textContent = `.axl{display:block;width:100%;text-align:start;font:inherit;padding:8px 4px;border:0;border-bottom:1px solid #eef0f4;background:none;color:inherit;cursor:pointer}.axl:last-child{border:0}.smst{padding:8px 12px}
+  st.textContent = `.axbr{background:linear-gradient(#eef4ff,#f8faff);border:1px solid #c7d7fe;border-radius:16px;padding:12px 14px;margin:8px 0}.axbr p{margin:4px 0;line-height:1.7}.axbr .row2{margin-top:8px}.axl{display:block;width:100%;text-align:start;font:inherit;padding:8px 4px;border:0;border-bottom:1px solid #eef0f4;background:none;color:inherit;cursor:pointer}.axl:last-child{border:0}.smst{padding:8px 12px}
 .asfab{position:fixed;left:14px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:40;display:flex;align-items:center;gap:6px;border:0;border-radius:999px;padding:10px 16px;font:inherit;font-weight:700;font-size:15px;background:#1b1f2e;color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer}
 .asl{display:flex;flex-direction:column;gap:8px;margin:12px 0;max-height:58vh;overflow:auto}.asq{font:inherit;font-size:16px;text-align:start;padding:12px 14px;border:1px solid #e3e6ee;border-radius:14px;background:#fff;color:inherit;cursor:pointer;min-height:48px}
 .asans{margin:10px 0}.asans p{margin:8px 0 0;line-height:1.9}.big2{font-size:17px}
