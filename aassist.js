@@ -286,6 +286,9 @@ const AX = [
   { k: 'o_rcpt', r: 'o', c: 'opay', q: 'كيف أطلع سند استلام الراتب للعامل؟', kw: 'سند استلام توقيع خارج الكفالة',
     a: 'للعامل اللي خارج الكفالة: في «الرواتب والسندات» اضغط «إصدار سند» جنب اسمه بعد ما ينعتمد تمشيطه. يوصله في جواله، ويوقّع بإصبعه ويصوّر وجهه، ويصير «موقّع».',
     tour: [{ tab: 'pay', sel: 'button[onclick^="rcptIssue"]', info: 1, s: 'اضغط «إصدار سند» جنب اسم العامل.' }] },
+  { k: 'o_rcpttr', r: 'o', c: 'opay', q: 'كيف أرفق صورة التحويل مع سند الاستلام؟', kw: 'صورة التحويل حوالة تحويل بنكي كاش نقد طريقة الاستلام ارفاق',
+    a: 'قبل ما ترسل السند تختار طريقة الاستلام: كاش أو تحويل. ولو اخترت تحويل تقدر ترفق صورة التحويل على طول. ولو حوّلت بعدين، روح «الرواتب والسندات» واضغط «إرفاق» في خانة «صورة التحويل» جنب «سند الاستلام»، حتى لو العامل وقّع. والصورة تطلع داخل السند.',
+    tour: [{ tab: 'pay', sel: 'table.pay th:last-child', info: 1, s: 'هنا خانة «صورة التحويل»، اضغط «إرفاق» جنب اسم العامل.' }] },
   { k: 'o_paid', r: 'o', c: 'opay', q: 'كيف أسجّل إني صرفت الرواتب؟', kw: 'صرف رواتب باقي انصرف',
     a: 'في «الرواتب والسندات» اضغط «تسجيل صرف رواتب» للشهر، واكتب اللي صرفته. والجدول يطلع لك كم انصرف وكم باقي لكل واحد.',
     tour: [{ tab: 'pay', sel: 'button[onclick="spForm()"]', info: 1, s: 'اضغط «تسجيل صرف رواتب».' }] },
@@ -437,7 +440,7 @@ const axRole = () => S.kind === 'staff' && S.me ? { exec: 'x', supervisor: 's', 
 // الرئيس ياخذ أسئلته + أسئلة المشرف (ما عدا اللي جوابها «القرار من الرئيس») + تثبيت التطبيق
 const AX_NOT_OWNER = new Set(['s_ot', 's_exc', 's_code', 's_brain', 's_smart']);
 // المحاسب: أسئلته + اللي يخصه من أسئلة الرئيس والمشرف (صفحاته: التماشيط، الرواتب، الأرشيف، المديونيات، الحضور، التقارير، الرسائل)
-const AX_ACC = { o_brain: 'smore', k_flow: 'ocalc', k_daily: 'ocalc', k_day: 'ocalc', k_abs: 'ocalc', k_excdec: 'ocalc', k_fri: 'ocalc', k_ot: 'ocalc', k_settle: 'ocalc', k_net: 'ocalc', k_mid: 'ocalc', k_leave: 'ocalc', k_late: 'ocalc', k_rest: 'ocalc', k_adv: 'ocalc', k_rate: 'ocalc', k_calc: 'ocalc', k_dues: 'ocalc', o_smart: 'opay', o_smartask: 'opay', o_slips: 'opay', o_item: 'opay', o_otadd: 'opay', o_fdue: 'opay', o_due: 'opay', o_left: 'opay', o_projmove: 'opay', o_paper: 'opay', o_manual: 'opay', o_slipdoc: 'opay', o_payx: 'opay', o_rcpt: 'opay', o_paid: 'opay', o_extra: 'opay', o_debt: 'opay', o_org: 'aorg', o_snap: 'aorg', s_today: 'sday', s_day: 'sday', s_reports: 'sday', s_archive: 'sday', s_msg: 'smore', s_help: 'smore', o_sec_pass: 'smore', o_sec_asst: 'smore', x_install: 'smore', s_logout: 'smore' };
+const AX_ACC = { o_brain: 'smore', k_flow: 'ocalc', k_daily: 'ocalc', k_day: 'ocalc', k_abs: 'ocalc', k_excdec: 'ocalc', k_fri: 'ocalc', k_ot: 'ocalc', k_settle: 'ocalc', k_net: 'ocalc', k_mid: 'ocalc', k_leave: 'ocalc', k_late: 'ocalc', k_rest: 'ocalc', k_adv: 'ocalc', k_rate: 'ocalc', k_calc: 'ocalc', k_dues: 'ocalc', o_smart: 'opay', o_smartask: 'opay', o_slips: 'opay', o_item: 'opay', o_otadd: 'opay', o_fdue: 'opay', o_due: 'opay', o_left: 'opay', o_projmove: 'opay', o_paper: 'opay', o_manual: 'opay', o_slipdoc: 'opay', o_payx: 'opay', o_rcpt: 'opay', o_rcpttr: 'opay', o_paid: 'opay', o_extra: 'opay', o_debt: 'opay', o_org: 'aorg', o_snap: 'aorg', s_today: 'sday', s_day: 'sday', s_reports: 'sday', s_archive: 'sday', s_msg: 'smore', s_help: 'smore', o_sec_pass: 'smore', o_sec_asst: 'smore', x_install: 'smore', s_logout: 'smore' };
 const axList = () => { const r = axRole(); return AASST.filter(x => x.r === r || (r !== 'a' && x.r === 'b') || (r === 's' && x.k === 'x_install') || (r === 'o' && x.r === 's' && !AX_NOT_OWNER.has(x.k)) || (r === 'o' && (x.k === 'a_upload' || x.k === 'a_letter')) || (r === 'a' && AX_ACC[x.k])); };
 const axInCat = (x, cat) => axRole() === 'a' && AX_ACC[x.k] ? AX_ACC[x.k] === cat : axRole() === 'o' && x.r === 'a' ? cat === 'oset' : x.c === cat || (x.k === 'x_install' && cat === (axRole() === 'o' ? 'osec' : 'xacc'));
 
@@ -454,7 +457,7 @@ function axSuggest() {
     out.push('o_slips', 's_alerts', 'o_sec_who');
   } else if (axRole() === 'a') {
     if (A.slip) out.push('o_item', 'o_otadd', 'o_manual', 'o_slipdoc');
-    if (A.tab === 'pay') out.push('o_payx', 'o_rcpt', 'o_paid');
+    if (A.tab === 'pay') out.push('o_payx', 'o_rcpt', 'o_rcpttr', 'o_paid');
     if (A.tab === 'org') out.push('a_upload', 'a_letter');
     out.push('o_slips', 'a_role');
   } else if (axRole() === 'x') {

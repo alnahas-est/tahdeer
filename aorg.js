@@ -37,7 +37,8 @@ function workerPayRow(c) {
   const days = p.fullMonth ? 30 : Math.min(30, worked);
   const add = r2(p.otAmt + p.bonus), food = r2(s.food != null ? +s.food : +c.food_amt || 0);
   const due = r2(p.final + food), ded = r2(basic + allow + add + food - due);
-  const method = c.pay_method || (c.sponsored === false ? 'cash' : 'bank');
+  const rc0 = typeof rcOf === 'function' && P.rc ? rcOf(c.code) : null; // طريقة الاستلام المختارة في السند تغلب
+  const method = (rc0 && rc0.status !== 'void' && rc0.method) || c.pay_method || (c.sponsored === false ? 'cash' : 'bank');
   const bank = s.paid_bank != null ? +s.paid_bank : method === 'bank' ? due : 0, cash = s.paid_cash != null ? +s.paid_cash : method === 'cash' ? due : 0;
   return { t: 'w', id: c.code, c, name: c.name || c.code, job: c.profession || '', idno: c.iqama_no || '', basic, allow, days, add, food, ded, due, bank, cash, method, p, s, ok: s.status === 'approved' };
 }
@@ -173,10 +174,10 @@ function aPay() {
     ${spBox(rows)}
     <div class="row2"><button class="btn green" onclick="payXlsx()">⬇ جدول الرواتب (Excel)</button>${canPayW() ? '<button class="ghost" onclick="extraEdit()">＋ موظف إدارة (خارج التطبيق)</button>' : ''}</div>
     <p class="mut sm">الجدول يتعبّى من التماشيط مباشرة. اضغط على أي اسم لتعديل البدلات أو الإعاشة أو طريقة السداد.</p>
-    <div class="tsw"><table class="tbl pay"><tr><th>#</th><th>الاسم</th><th>أساسي</th><th>بدلات</th><th>أيام</th><th>إضافات</th><th>إعاشة</th><th>خصومات</th><th>المستحق</th><th>تحويل</th><th>كاش</th><th>انصرف</th><th>الباقي</th><th>سند الاستلام</th></tr>
+    <div class="tsw"><table class="tbl pay"><tr><th>#</th><th>الاسم</th><th>أساسي</th><th>بدلات</th><th>أيام</th><th>إضافات</th><th>إعاشة</th><th>خصومات</th><th>المستحق</th><th>تحويل</th><th>كاش</th><th>انصرف</th><th>الباقي</th><th>سند الاستلام</th><th>صورة التحويل</th></tr>
     ${rows.map((r, i) => `<tr><td>${i + 1}</td><td class="l"><button class="lnk" onclick="${r.t === 'w' ? `payEdit('${r.id}')` : `extraEdit(${r.id})`}">${esc(r.name)}</button><br><small class="mut">${esc(r.job)}${r.t === 'x' ? ' · إدارة' : r.ok ? '' : ' · ⏳ غير معتمد'}</small></td>
-      <td>${money(r.basic)}</td><td>${money(r.allow)}</td><td>${r.days}</td><td>${r.add ? money(r.add) : ''}</td><td>${r.food ? money(r.food) : ''}</td><td class="red">${r.ded ? money(r.ded) : ''}</td><td><b>${money(r.due)}</b></td><td>${r.bank ? money(r.bank) : ''}</td><td>${r.cash ? money(r.cash) : ''}</td>${(x => `<td>${x.paid ? money(x.paid) : ''}</td><td>${x.left ? `<b class="red">${money(x.left)}</b>` : x.paid ? '✅' : ''}</td>`)(spRow(r))}<td>${rcCell(r)}</td></tr>`).join('')}
-    <tr class="tot"><td></td><td>الإجمالي</td><td>${money(T('basic'))}</td><td>${money(T('allow'))}</td><td></td><td>${money(T('add'))}</td><td>${money(T('food'))}</td><td>${money(T('ded'))}</td><td>${money(T('due'))}</td><td>${money(T('bank'))}</td><td>${money(T('cash'))}</td>${(L => `<td>${money(r2(L.reduce((n, x) => n + x.paid, 0)))}</td><td>${money(r2(L.reduce((n, x) => n + x.left, 0)))}</td>`)(rows.map(spRow))}<td></td></tr></table></div>
+      <td>${money(r.basic)}</td><td>${money(r.allow)}</td><td>${r.days}</td><td>${r.add ? money(r.add) : ''}</td><td>${r.food ? money(r.food) : ''}</td><td class="red">${r.ded ? money(r.ded) : ''}</td><td><b>${money(r.due)}</b></td><td>${r.bank ? money(r.bank) : ''}</td><td>${r.cash ? money(r.cash) : ''}</td>${(x => `<td>${x.paid ? money(x.paid) : ''}</td><td>${x.left ? `<b class="red">${money(x.left)}</b>` : x.paid ? '✅' : ''}</td>`)(spRow(r))}<td>${rcCell(r)}</td><td>${r.t === 'w' && r.c.sponsored === false ? rcptTrCell(rcOf(r.id)) : '—'}</td></tr>`).join('')}
+    <tr class="tot"><td></td><td>الإجمالي</td><td>${money(T('basic'))}</td><td>${money(T('allow'))}</td><td></td><td>${money(T('add'))}</td><td>${money(T('food'))}</td><td>${money(T('ded'))}</td><td>${money(T('due'))}</td><td>${money(T('bank'))}</td><td>${money(T('cash'))}</td>${(L => `<td>${money(r2(L.reduce((n, x) => n + x.paid, 0)))}</td><td>${money(r2(L.reduce((n, x) => n + x.left, 0)))}</td>`)(rows.map(spRow))}<td></td><td></td></tr></table></div>
     ${spHist()}
     ${P.rc.filter(r => r.status === 'void').length ? `<details class="card sm"><summary>سندات ملغاة (${P.rc.filter(r => r.status === 'void').length})</summary>${P.rc.filter(r => r.status === 'void').map(r => `<div class="li"><span>${esc(cName(r.code))} · ${money(r.amount)}</span><small class="mut">${esc(r.note || '')}</small></div>`).join('')}</details>` : ''}`;
 }
@@ -356,17 +357,48 @@ function rcptLines(c) {
   if (Math.abs(r.due - sum) > .009) out.push({ l: `تعديل الإدارة${r.s.final_reason ? ': ' + r.s.final_reason : ''}`, v: r2(r.due - sum) });
   return { lines: out, amount: r.due, method: r.method };
 }
-async function rcptIssue(code) {
-  const c = cOf(code), x = rcptLines(c);
-  if (!confirm(`إصدار سند استلام لـ ${c.name} بمبلغ ${money(x.amount)} ريال؟\nيوصله في تطبيقه ويوقّع عليه بإصبعه مع صورة سيلفي.`)) return;
-  const r = await sb.from('salary_receipts').insert({ code, month: A.ym, amount: x.amount, lines: x.lines, method: x.method });
-  if (r.error) return toast(friendly(r.error), true);
-  await sb.from('messages').insert({ code, body: `📝 سند استلام راتب شهر ${A.ym} بمبلغ ${money(x.amount)} ريال بانتظار توقيعك في الصفحة الرئيسية` });
-  toast('انرسل السند للعامل'); await payLoad(true); aRender(true);
+// قبل الإرسال: طريقة الاستلام (كاش / تحويل) وصورة التحويل (اختيارية، تقدر ترفقها بعدين من «الرواتب والسندات»)
+function rcptIssue(code) {
+  const c = cOf(code), x = rcptLines(c); let photo = null;
+  const el = sheet(`<h3>📝 سند استلام راتب ${esc(A.ym)}</h3><p>${esc(c.name || code)} · <b>${money(x.amount)} ريال</b></p>
+    <label class="fl">طريقة الاستلام<div class="seg wide" id="rmS"><button type="button" data-m="cash" class="${x.method !== 'bank' ? 'on' : ''}">💵 كاش</button><button type="button" data-m="bank" class="${x.method === 'bank' ? 'on' : ''}">🏦 تحويل</button></div></label>
+    <div id="rmB" ${x.method === 'bank' ? '' : 'hidden'}><button type="button" class="ghost wide" id="rmP">📎 إرفاق صورة التحويل (اختياري)</button><div id="rmV"></div><p class="hint">لو ما حوّلت للحين، ترفقها بعدين من «الرواتب والسندات» في خانة «صورة التحويل».</p></div>
+    <p class="hint">يوصل السند للعامل في تطبيقه، ويوقّع عليه بإصبعه مع صورة سيلفي.</p>
+    <div class="row2"><button class="ghost" id="rmC">إلغاء</button><button class="btn green" id="rmO">إرسال السند</button></div>`);
+  let method = x.method === 'bank' ? 'bank' : 'cash';
+  el.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { method = b.dataset.m; el.querySelectorAll('[data-m]').forEach(z => z.classList.toggle('on', z === b)); el.q('#rmB').hidden = method !== 'bank'; });
+  el.q('#rmP').onclick = async () => { const v = await pickImage(); if (!v) return; photo = v; el.q('#rmV').innerHTML = /^data:application\/pdf/.test(v) ? '<p>📄 ملف PDF مرفق</p>' : `<img src="${v}" class="docimg" alt="">`; el.q('#rmP').textContent = '📎 تغيير صورة التحويل'; };
+  el.q('#rmC').onclick = el.close;
+  el.q('#rmO').onclick = async () => {
+    el.q('#rmO').disabled = true;
+    const row = { code, month: A.ym, amount: x.amount, lines: x.lines, method };
+    if (method === 'bank' && photo) { try { row.transfer_path = await uploadAdmin(photo); } catch (e) { el.q('#rmO').disabled = false; return toast(friendly(e), true); } }
+    const r = await sb.from('salary_receipts').insert(row);
+    if (r.error) { el.q('#rmO').disabled = false; return toast(/transfer_path|column/i.test(errMsg(r.error)) ? 'شغّل التحديث رقم 27 في Supabase أولاً' : friendly(r.error), true); }
+    el.close();
+    await sb.from('messages').insert({ code, body: `📝 سند استلام راتب شهر ${A.ym} بمبلغ ${money(x.amount)} ريال بانتظار توقيعك في الصفحة الرئيسية` });
+    toast('انرسل السند للعامل'); await payLoad(true); aRender(true);
+  };
+}
+// إرفاق أو تغيير صورة التحويل لسند موجود
+async function rcptTransfer(id) {
+  if (!canPayW()) return;
+  const v = await pickImage(); if (!v) return;
+  toast('جاري رفع الصورة…');
+  let p; try { p = await uploadAdmin(v); } catch (e) { return toast(friendly(e), true); }
+  const r = await sb.from('salary_receipts').update({ transfer_path: p }).eq('id', id);
+  if (r.error) return toast(/transfer_path|column/i.test(errMsg(r.error)) ? 'شغّل التحديث رقم 27 في Supabase أولاً' : friendly(r.error), true);
+  toast('انحفظت صورة التحويل ✓'); await payLoad(true); aRender(true);
+}
+function rcptTrCell(x) {
+  if (!x || x.status === 'void') return '—';
+  if (x.method !== 'bank') return '<small class="mut">💵 كاش</small>';
+  if (x.transfer_path) return `${thumb(x.transfer_path, 'th sm')}${canPayW() ? `<br><button class="ghost xs" onclick="rcptTransfer(${x.id})">تغيير</button>` : ''}`;
+  return canPayW() ? `<button class="btn xs" onclick="rcptTransfer(${x.id})">📎 إرفاق</button>` : '<small class="amber">ما انرفقت</small>';
 }
 // بنود السند: المصروفة الحين، والباقية للعامل (تنصرف بعدين)، والملاحظات
 const rcSplit = r => { const L = r.lines || []; return { pay: L.filter(x => !x.due && x.note == null), dues: L.filter(x => x.due), notes: L.filter(x => x.note).map(x => x.note) }; };
-function rcptBody(r, c, sign, selfie, stamp) {
+function rcptBody(r, c, sign, selfie, stamp, transfer) {
   const { pay: lines, dues, notes } = rcSplit(r), dueSum = r2(dues.reduce((n, x) => n + +x.v, 0));
   const fin = r.kind === 'final';
   return `<div class="ttl" style="font-size:18px">${fin ? 'مخالصة نهائية — استلام آخر راتب ومستحقات' : 'سند استلام راتب'}</div><div class="sub" dir="ltr">${fin ? 'Final Settlement — last working day ' + esc(r.last_day || '') : 'Salary Receipt — ' + esc(r.month)}</div>
@@ -378,15 +410,16 @@ function rcptBody(r, c, sign, selfie, stamp) {
   ${dues.length ? `<table class="g" style="margin-top:10px"><tr><th style="width:70%">مستحقات باقية للعامل (لم تُصرف مع هذه المخالصة)</th><th>المبلغ (ريال)</th></tr>${dues.map(x => `<tr><td class="l">${esc(x.l)}</td><td dir="ltr">${money(x.v)}</td></tr>`).join('')}<tr class="tot"><td>مجموع الباقي للعامل</td><td dir="ltr">${money(dueSum)}</td></tr></table>` : ''}
   ${notes.length ? `<div style="margin:10px 0;font-size:14px"><b>ملاحظات:</b>${notes.map(n => `<p style="margin:4px 0;white-space:pre-line">${esc(n)}</p>`).join('')}</div>` : ''}
   <p style="font-size:14px;margin:12px 0">${fin && dues.length ? `أقر أنا الموقّع أدناه <b>${esc(c.name || '')}</b> بأنني استلمت مبلغ <b>${money(r.amount)} ريال</b> عن فترة عملي لدى المؤسسة حتى آخر يوم عمل <b>${esc(r.last_day || '')}</b> حسب التفاصيل الموضحة أعلاه، وتبقى لي المستحقات الموضحة في جدول «مستحقات باقية للعامل» بمبلغ <b>${money(dueSum)} ريال</b> وتلتزم المؤسسة بصرفها.` : fin ? `أقر أنا الموقّع أدناه <b>${esc(c.name || '')}</b> بأنني استلمت كامل مستحقاتي عن فترة عملي لدى المؤسسة حتى آخر يوم عمل <b>${esc(r.last_day || '')}</b>، بمبلغ <b>${money(r.amount)} ريال</b> حسب التفاصيل الموضحة أعلاه.` : `أقر أنا الموقّع أدناه <b>${esc(c.name || '')}</b> بأنني استلمت راتبي عن شهر <b>${esc(ymAr(r.month))}</b> بمبلغ <b>${money(r.amount)} ريال</b> كاملاً حسب التفاصيل أعلاه، ولا أطالب المؤسسة بأي مبلغ عن هذا الشهر.`}</p>
+  ${transfer ? `<div style="margin:10px 0;text-align:center"><b>صورة التحويل البنكي</b>${/^data:image/.test(transfer) ? `<img src="${transfer}" alt="" style="max-height:260px;max-width:100%;display:block;margin:6px auto;border:1px solid #ccc;border-radius:6px">` : '<p>📄 مرفق ملف PDF</p>'}</div>` : ''}
   <table class="sig"><tr><td><b>توقيع العامل</b>${sign ? `<img class="signimg" src="${sign}" alt="">` : '<i></i>'}</td>
     <td><b>صورة العامل عند التوقيع</b>${selfie ? `<img class="selfie" src="${selfie}" alt="">` : '<i></i>'}</td>
     <td><b>ختم المؤسسة</b>${stamp ? `<img src="${stamp}" alt="" style="max-height:110px;max-width:170px;display:block;margin:4px auto 0">` : '<i></i>'}</td></tr></table>
   <p class="sm mut">${r.status === 'signed' ? `وُقّع إلكترونياً من تطبيق العامل بتاريخ ${esc(fDT(r.signed_at))}${r.sign_lat != null ? ` · الموقع: <span dir="ltr">${(+r.sign_lat).toFixed(5)}, ${(+r.sign_lng).toFixed(5)}</span>` : ''} · رقم السند ${r.id}` : r.status === 'void' ? `<b class="red">⚠ هذا السند ملغى: ${esc(r.note || '')}</b>` : '⏳ بانتظار توقيع العامل'}</p>`;
 }
 async function rcptDoc(r) {
-  const c = cOf(r.code), [sign, selfie, stamp] = await Promise.all([pathToData(r.sign_path), pathToData(r.selfie_path), r.status === 'signed' ? stampData() : '']);
+  const c = cOf(r.code), [sign, selfie, stamp, transfer] = await Promise.all([pathToData(r.sign_path), pathToData(r.selfie_path), r.status === 'signed' ? stampData() : '', r.method === 'bank' ? pathToData(r.transfer_path) : '']);
   const title = `${r.kind === 'final' ? 'مخالصة نهائية' : 'سند استلام راتب'} ${c.name || r.code} — ${r.month}`;
-  return { title, name: title, cat: 'receipts', ym: r.month, html: await docWrap(title, rcptBody(r, c, sign, selfie, stamp)) };
+  return { title, name: title, cat: 'receipts', ym: r.month, html: await docWrap(title, rcptBody(r, c, sign, selfie, stamp, transfer)) };
 }
 async function rcptShow(id) {
   const r = P.rc.find(x => x.id === id) || Object.values(FIN).flat().find(x => x && x.id === id); if (!r) return;

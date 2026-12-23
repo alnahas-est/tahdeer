@@ -516,9 +516,9 @@ function slipRcptCard(c, appr) {
   if (c.stop_date) return h + `<p class="mut sm">العامل ترك العمل بتاريخ ${esc(c.stop_date)}. راتبه الأخير ومستحقاته تنرسل في <b>المخالصة</b> من ملفه: «إنهاء العمل والمخالصة».</p></section>`;
   if (!payReady()) return h + '<p class="mut">جاري التحميل…</p></section>';
   const x = rcOf(c.code);
-  if (x) return h + `<div class="li"><span>${x.status === 'signed' ? '<span class="tag green">✅ وقّع العامل على الاستلام</span>' : '<span class="tag amber">⏳ انرسل السند، بانتظار توقيعه</span>'} <small class="mut">${money(x.amount)} ريال</small></span><button class="ghost xs" onclick="rcptShow(${x.id})">عرض السند</button></div></section>`;
+  if (x) return h + `<div class="li"><span>${x.status === 'signed' ? '<span class="tag green">✅ وقّع العامل على الاستلام</span>' : '<span class="tag amber">⏳ انرسل السند، بانتظار توقيعه</span>'} <small class="mut">${money(x.amount)} ريال · ${x.method === 'bank' ? '🏦 تحويل' : '💵 كاش'}</small></span><button class="ghost xs" onclick="rcptShow(${x.id})">عرض السند</button></div>${x.method === 'bank' && x.status !== 'void' ? `<div class="li"><span>صورة التحويل</span><span>${rcptTrCell(x)}</span></div>` : ''}</section>`;
   if (!appr) return h + '<p class="mut sm">اعتمد التمشيط أول، وبعدها يطلع لك زر إرسال سند الاستلام للعامل.</p></section>';
-  return h + (canPayW() ? `<button class="btn green wide" onclick="rcptIssue('${c.code}')">📝 إرسال سند استلام راتب ${A.ym} للعامل</button><p class="hint">يوصله في تطبيقه، يوقّع بإصبعه مع صورة سيلفي، والسند ينحفظ بكليشة المؤسسة.</p>` : '<p class="mut sm">لم يُرسل السند بعد.</p>') + '</section>';
+  return h + (canPayW() ? `<button class="btn green wide" onclick="rcptIssue('${c.code}')">📝 إرسال سند استلام راتب ${A.ym} للعامل</button><p class="hint">قبل الإرسال تختار طريقة الاستلام (كاش أو تحويل)، ولو تحويل ترفق صورة التحويل. يوصله في تطبيقه، يوقّع بإصبعه مع صورة سيلفي، والسند ينحفظ بكليشة المؤسسة.</p>` : '<p class="mut sm">لم يُرسل السند بعد.</p>') + '</section>';
 }
 function aSlip(code) {
   const D = D_(), c = cOf(code), p = payOf(c), s = D.slips.find(x => x.code === code) || {}, items = D.items.filter(i => i.code === code), appr = s.status === 'approved';
