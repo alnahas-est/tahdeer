@@ -1,12 +1,12 @@
 /* =====================================================================
    v5 — الشكل الحديث (كل التطبيقات: العمال، لوحة المالك، المدير التنفيذي، الحسابات)
    ===================================================================== */
-:root{--navy:#2E3A6E;--pr:#2E3A6E;--gold:#F2B530;--bgreen:#4F8A63;--pr2:#4F8A63;--ink:#151a30;--mut:#5b6279;--bg:#F3F4F9;--card:#fff;--line:#eceef5;
-  --red:#d23c2e;--green:#2f7a4b;--amber:#c47f00;--r:22px;--sh:0 1px 2px rgba(20,24,40,.04),0 10px 26px -14px rgba(20,24,40,.18);
-  --t-gold:#FDF1D6;--t-green:#E3EFE7;--t-navy:#E4E7F5;--t-red:#FBE3E1;--field:#F7F8FC}
-html,body{font-family:'IBM Plex Sans Arabic',Cairo,system-ui,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+:root{--navy:#2B3A80;--pr:#2B3A80;--gold:#F2B530;--bgreen:#3F8F63;--pr2:#3F8F63;--ink:#141A33;--mut:#545B78;--bg:#F4F5FA;--card:#fff;--line:#E3E6F0;
+  --red:#C53A2C;--green:#2F7F52;--amber:#B87500;--r:22px;--sh:0 1px 2px rgba(20,26,51,.04),0 10px 26px -16px rgba(20,26,51,.22);
+  --t-gold:#FCF1D6;--t-green:#E2F0E7;--t-navy:#E6E9F7;--t-red:#FBE6E2;--field:#F7F8FC}
+html,body{font-family:'Readex Pro','IBM Plex Sans Arabic',Cairo,system-ui,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font-family:inherit}
-[lang=ur] .codein,[lang=ur] [dir=ltr],[lang=ps] .codein,[lang=ps] [dir=ltr]{font-family:'IBM Plex Sans Arabic',Cairo,system-ui,sans-serif}
+[lang=ur] .codein,[lang=ur] [dir=ltr],[lang=ps] .codein,[lang=ps] [dir=ltr]{font-family:'Readex Pro','IBM Plex Sans Arabic',Cairo,system-ui,sans-serif}
 h1,h2,h3{letter-spacing:-.01em}
 h3{font-size:17px}
 
@@ -28,7 +28,7 @@ h3{font-size:17px}
 input,select,textarea{background:#fff;border:1.5px solid #d5d9e6;border-radius:14px;color:var(--ink)}
 .sheet input,.sheet select,.sheet textarea{background:#fff;border-color:#cdd2e1}
 input::placeholder,textarea::placeholder{color:#a3a8ba}
-input:focus,select:focus,textarea:focus{background:#fff;border-color:var(--navy);box-shadow:0 0 0 4px rgba(46,58,110,.12)}
+input:focus,select:focus,textarea:focus{background:#fff;border-color:var(--navy);box-shadow:0 0 0 4px rgba(43,58,128,.12)}
 input[type=checkbox],input[type=radio]{accent-color:var(--navy)}
 .icb{background:#fff;border:1px solid var(--line);border-radius:14px;color:var(--navy)}
 .seg,.lg{background:#e9ebf3;border-radius:14px}
@@ -170,7 +170,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--navy)}
 .btn.xs{box-shadow:none}
 .whead{background-image:none;box-shadow:none}
 #toast{box-shadow:0 8px 24px -10px rgba(20,24,40,.35)}
-input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px rgba(46,58,110,.14)}
+input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px rgba(43,58,128,.14)}
 
 /* تركيز واضح بالكيبورد */
 :where(button,a,[tabindex],.tile,.code):focus-visible{outline:2px solid var(--navy);outline-offset:2px}
@@ -179,3 +179,32 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px rgba(46,58,110,.14)
 .kpis b,.k3 b,.xkc b,.tbl td,.ts td,.bigcode{font-variant-numeric:tabular-nums}
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* =====================================================================
+   v7 — الكحلي الجديد: أوضح وأحدث
+   ===================================================================== */
+h1,h2,h3{font-weight:600;letter-spacing:0}
+.card>h3,section.card>h3{display:flex;align-items:center;gap:8px}
+.card>h3 .ei,section.card>h3 .ei{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:11px;background:var(--t-navy);color:var(--navy);flex:none}
+.card>h3 .ei svg{width:18px;height:18px}
+.btn{border-radius:16px;font-weight:600;min-height:48px}
+.btn.xs,.ghost.xs{min-height:34px}
+.btn.green{background:var(--bgreen)}
+.btn.gold,.btn.amber{background:var(--gold);color:var(--ink)}
+.kpis>div{background:#fff}.kpis b{font-size:26px}
+.kpis small{color:var(--mut)}
+.bnav button.on,.tabs button.on{background:var(--navy)}
+.bnav button,.tabs button{color:#6a7194}
+.ahead .brand b,.ach .brand b{font-weight:600}
+.brand .lg-ic{width:42px;height:42px}
+.tag{border-radius:99px;padding-inline:10px}
+.li{border-color:var(--line)}
+.hint{background:var(--t-navy);color:#33427f}
+.tile{background:#fff}
+.tile svg{border-radius:14px}
+.whead{background:var(--navy)}
+.ring{background:var(--navy);box-shadow:0 0 0 10px var(--t-navy),0 0 0 11px #d5daf0,0 14px 28px -14px rgba(20,26,51,.5)}
+.hero .blogo{display:flex;justify-content:center;margin-bottom:10px}
+.lg-hero{width:84px;height:84px;filter:drop-shadow(0 14px 22px rgba(43,58,128,.28))}
+.hero .bname{font-weight:600;color:var(--mut);font-size:14px}
+.hero h1{color:var(--ink);font-weight:700}

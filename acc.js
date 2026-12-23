@@ -27,7 +27,7 @@ const num = v => { const x = parseFloat(toLatin(String(v ?? '')).replace(/[,\s]/
 /* ---------- الدخول ---------- */
 function accLogin(err) {
   app().innerHTML = `<div class="login fade">
-    <div class="hero">${brandStripe()}<div class="blogo">${logoWord(54)}</div><b class="bname">${BRAND.ar}</b><h1>الحسابات</h1></div>
+    <div class="hero"><div class="blogo">${brandMark("lg-hero")}</div><b class="bname">${BRAND.ar}</b><h1>الحسابات</h1></div>
     <form class="card" id="lf">
       <label>البريد الإلكتروني</label><input id="le" type="email" dir="ltr" required autocomplete="email">
       <label>كلمة المرور</label><input id="lp" type="password" dir="ltr" required autocomplete="current-password">

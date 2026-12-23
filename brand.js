@@ -7,7 +7,7 @@ const BRAND = {
   ar: 'مؤسسة مروان إبراهيم النحاس للمقاولات', short: 'النحاس للمقاولات',
   en: 'MARWAN IBRAHIM ALNAHAS', en2: 'Contracting EST',
   cr: '4650265651', email: 'office@alnahaasco.com',
-  gold: '#F2B530', green: '#5C8F6B', navy: '#3D4B80', ink: '#1b1f2e'
+  gold: '#F2B530', green: '#3F8F63', navy: '#2B3A80', ink: '#141A33'
 };
 // الشعار (ALNAHAS) — الحروف بالأسود وضربات ملونة بألوان المؤسسة
 function logoWord(h = 40, dark = false) {
@@ -26,10 +26,8 @@ function logoWord(h = 40, dark = false) {
   return `<svg class="lword" viewBox="-8 -4 316 62" height="${h}" role="img" aria-label="ALNAHAS"><g stroke-linecap="butt">${g}</g></svg>`;
 }
 // أيقونة مربعة صغيرة
-const brandMark = (cls = 'lg-ic') => `<svg viewBox="0 0 48 48" class="${cls}"><defs><linearGradient id="bmg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#26315f"/><stop offset=".55" stop-color="${BRAND.navy}"/><stop offset="1" stop-color="#5566a6"/></linearGradient><linearGradient id="bmy" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD166"/><stop offset="1" stop-color="#F2A916"/></linearGradient></defs>
-  <rect width="48" height="48" rx="13" fill="url(#bmg)"/>
-  <g stroke-linecap="round" fill="none" stroke-width="4.6"><path d="M14.3 35 24 14.8" stroke="#fff"/><path d="M24 14.8 33.7 35" stroke="url(#bmy)"/><path d="M18.8 28.2h10.4" stroke="#62B27E" stroke-width="3"/></g>
-  <rect x="18.4" y="39.4" width="7.3" height="1.4" rx=".7" fill="#F2B530"/><rect x="26.6" y="39.4" width="3" height="1.4" rx=".7" fill="#62B27E"/></svg>`;
+// الشعار الجديد: دائرة كحلية + حرف A أبيض + خط ذهبي + نقطة خضراء
+const brandMark = (cls = 'lg-ic') => `<svg viewBox="0 0 56 56" class="${cls}" role="img" aria-label="${BRAND.short}"><circle cx="28" cy="28" r="28" fill="${BRAND.navy}"/><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M15 38 28 15l13 23" stroke="#fff" stroke-width="5.5"/><path d="M21 31h14" stroke="${BRAND.gold}" stroke-width="4.5"/></g><circle cx="28" cy="44.5" r="2.6" fill="${BRAND.green}"/></svg>`;
 ICON.logo = brandMark();
 const brandStripe = () => `<div class="bstripe"><i></i><i></i><i></i></div>`;
 

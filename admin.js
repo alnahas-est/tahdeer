@@ -11,7 +11,7 @@ const supScope = () => role() === 'supervisor' && S.me.projects && S.me.projects
 function adminLogin(err, mode = 'in') {
   document.documentElement.dir = 'rtl'; document.documentElement.lang = 'ar';
   app().innerHTML = `<div class="login fade">
-    <div class="hero">${brandStripe()}<div class="blogo">${logoWord(54)}</div><b class="bname">${BRAND.ar}</b><h1>لوحة الإدارة</h1></div>
+    <div class="hero"><div class="blogo">${brandMark("lg-hero")}</div><b class="bname">${BRAND.ar}</b><h1>لوحة الإدارة</h1></div>
     <form class="card" id="af">
       <div class="seg"><button type="button" data-m="in" class="${mode === 'in' ? 'on' : ''}">دخول</button><button type="button" data-m="up" class="${mode === 'up' ? 'on' : ''}">حساب جديد</button></div>
       ${mode === 'up' ? '<label>الاسم</label><input id="an" required>' : ''}
