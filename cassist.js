@@ -138,13 +138,7 @@ function cxTexts() { const s = new Set([PAGE_INTRO]); CX.forEach(x => { s.add(x.
 const cxCanW = () => typeof cW === 'function' ? cW() : canW();
 const cxList = () => CASST.filter(x => x.ro ? !canW() : x.m ? isMgrA() && cxCanW() : x.w ? cxCanW() : true);
 const cxNorm = s => (s || '').toLowerCase().replace(/[\u064B-\u065F\u0670]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
-function cxSearch(q, list) {
-  const STOP = new Set(['كيف', 'متى', 'وين', 'ليش', 'اللي', 'هذا', 'هذي', 'عندي', 'ابغى', 'ابي', 'ابغا']);
-  const words = cxNorm(q).split(/\s+/).filter(w => w.length > 2 && !STOP.has(w));
-  if (!words.length) return list;
-  return list.map(x => { const hay = cxNorm([x.kw, x.q.ar, x.a.ar].join(' ')); return [x, words.reduce((n, w) => n + (hay.includes(w) ? 1 : w.length > 4 && hay.includes(w.slice(0, -1)) ? .5 : 0), 0)]; })
-    .filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).map(([x]) => x);
-}
+function cxSearch(q, list) { return nluRank(q, list).map(r => r.x); }
 function cxSuggest() {
   const p = (location.hash.slice(2) || 'home').split('/')[0], out = [];
   const by = { home: ['c_xl', 'c_pay', 'c_month'], exp: ['c_find', 'c_rev', 'c_photos'], eq: ['c_eqcost', 'c_eqedit'], con: ['c_pay', 'c_late', 'c_payrev'], cli: ['c_inv', 'c_rcv', 'c_clilate'], stock: ['c_stockout', 'c_stockbuy'], more: ['c_snap', 'c_admin'] };
@@ -205,9 +199,9 @@ function cxSheet() {
   const showList = () => {
     A_.hidden = true; L_.hidden = false; inp.hidden = false; voiceStop();
     const q = inp.value.trim();
-    if (q) { let br = null; try { br = cxBrain(q); } catch (e) { br = null; } const r = cxSearch(q, list);
-      L_.innerHTML = (br ? `<div class="axbr"><b>🤖 ${esc(br.t)}</b>${br.l.map(x => `<p>${esc(x)}</p>`).join('')}<div class="row2">${br.go.map(([l, g]) => `<button class="btn xs" data-cr="${esc(g)}">${esc(l)}</button>`).join('')}</div></div>` : '') + (r.map(qBtn).join('') || (br ? '' : '<p class="mut">ما لقيت سؤال قريب. جرّب كلمة ثانية، أو اختر من الأقسام.</p>'));
-      L_.querySelectorAll('[data-cr]').forEach(b => b.onclick = () => { voiceStop(); el.close(); setTimeout(() => go(b.dataset.cr), 200); }); }
+    if (q) { let br = null; try { br = cxBrain(q); } catch (e) { br = null; } const rk = br ? [] : nluRank(q, list), sure = nluSure(rk), r = (br ? cxSearch(q, list) : rk.map(z => z.x)).slice(sure ? 1 : 0, 8), pf = !br && !sure ? nluPage(q, document.querySelector('.acc .abd')) : [];
+      L_.innerHTML = (sure ? nluAnsHtml(rk[0].x, 'ar') : '') + nluPageHtml(pf, 'ar') + (br ? `<div class="axbr"><b>🤖 ${esc(br.t)}</b>${br.l.map(x => `<p>${esc(x)}</p>`).join('')}<div class="row2">${br.go.map(([l, g]) => `<button class="btn xs" data-cr="${esc(g)}">${esc(l)}</button>`).join('')}</div></div>` : '') + (r.map(qBtn).join('') || (br || sure || pf.length ? '' : '<p class="mut">ما لقيت سؤال قريب. جرّب كلمة ثانية، أو اختر من الأقسام.</p>'));
+      L_.querySelectorAll('[data-cr]').forEach(b => b.onclick = () => { voiceStop(); el.close(); setTimeout(() => go(b.dataset.cr), 200); }); nluPageBind(L_, pf, () => { voiceStop(); el.close(); }); }
     else if (cat) {
       const c = cats.find(x => x[0] === cat);
       L_.innerHTML = `<h4 class="ascat">${c[1]} ${esc(c[2])}</h4>` + list.filter(x => x.c === cat).map(qBtn).join('') + '<button class="ghost wide" id="ascb">رجوع</button>';

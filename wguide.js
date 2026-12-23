@@ -300,3 +300,118 @@ function voiceTexts() {
   }
   S.lang = keep; return out;
 }
+
+/* =====================================================================
+   محرك الفهم (بديل قريب من الذكاء الصناعي، يشتغل داخل الجوال بدون نت ولا أي جهة برّا)
+   - يوحّد الكتابة (أ/ا، ة/ه، ي/ى، أوردو/بشتو)، ويشيل البادئات واللواحق (ال، و، ب… ات، ين، ها…)
+   - يعرف المرادفات باللهجة: أشيل = أحذف = ألغي، وين = فين، قلاب = معدة = سيارة…
+   - يرتب الأجوبة بوزن الكلمة (الكلمة النادرة أهم)، ويتحمّل غلطة حرف
+   - إذا ما لقى جواب جاهز، يدوّر في الصفحة المفتوحة نفسها ويأشّر على الزر
+   ===================================================================== */
+const NLU_N = s => String(s || '').toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/[ةۃ]/g, 'ه').replace(/[ىیيې]/g, 'ي').replace(/[کك]/g, 'ك').replace(/[ہھ]/g, 'ه').replace(/[ګگ]/g, 'گ').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^\p{L}\p{N}\s]/gu, ' ');
+const NLU_SYN = [
+  ['add', 'اضيف ضيف اضافه اسجل سجل تسجيل ادخل دخل احط حط اعبي انشئ جديد زود ازيد اكتب add new create register'],
+  ['del', 'احذف حذف امسح مسح اشيل شيل اشطب شطب الغي الغاء اكنسل كنسل delete remove cancel'],
+  ['edit', 'اعدل عدل تعديل اغير غير تغيير اصلح صحح تصحيح احدث حدث تحديث غلط خطا edit change update wrong'],
+  ['where', 'وين فين مكان الاقي القى لقيت اين where'],
+  ['see', 'اشوف شوف اعرف عرض اطلع طلع اتابع متابعه see show view check'],
+  ['print', 'اطبع طباعه طبع pdf بي دي اف print'],
+  ['send', 'ارسل رسل ارسال ابعث بعث اوصل send'],
+  ['ok', 'اعتمد اعتماد معتمد اوافق موافقه وافق اقبل قبول approve accept'],
+  ['no', 'ارفض رفض مرفوض reject'],
+  ['forgive', 'اسامح مسامحه سامح اعفي عفو forgive'],
+  ['worker', 'عامل عمال العامل سواق سائق سايق موظف شغيل driver worker مزدور'],
+  ['staff', 'مشرف محاسب مدير اداره supervisor accountant manager'],
+  ['truck', 'قلاب قلابات معده معدات سياره سيارات شاحنه دينا truck گاڑی موټر'],
+  ['pay', 'راتب رواتب معاش فلوس اجر اجره مستحق مستحقات يومية يوميه salary pay تنخواه معاش'],
+  ['slip', 'تمشيط تماشيط كشف حساب ورقه timesheet slip'],
+  ['adv', 'سلفه سلف قرض دين ديون مديونيه advance loan ایڈوانس پور'],
+  ['abs', 'غياب غايب غاب ماجا ماحضر absent'],
+  ['late', 'تاخير متاخر تاخر تاخرت late دير'],
+  ['ot', 'اوفر اوفرتايم اضافي اضافيه overtime اوور'],
+  ['exc', 'عذر اعذار سبب excuse عذر'],
+  ['leave', 'اجازه اجازات اجازة اوف عطله leave چھٹي'],
+  ['doc', 'اقامه اقامات رخصه رخص وثيقه وثائق بطاقه هويه جواز استماره تامين فحص iqama license document'],
+  ['tyre', 'بنشري بنشر كفر كفرات تاير بنچر puncture tyre پنكچر'],
+  ['fuel', 'ديزل وقود بنزين تعبئه تفويل diesel fuel'],
+  ['warn', 'انذار انذارات جزاء جزاءات عقوبه مخالفه مخالفات خصم warning'],
+  ['code', 'كود رمز دخول باسوورد كلمه المرور code login'],
+  ['proj', 'مشروع مشاريع موقع مواقع project'],
+  ['exp', 'مصروف مصاريف مصروفات فاتوره فواتير expense invoice'],
+  ['inst', 'قسط اقساط تقسيط عقد عقود'],
+  ['cli', 'عميل عملاء جهه جهات شركه شركات client'],
+  ['rcpt', 'سند سندات ايصال استلام توقيع receipt'],
+  ['stamp', 'ختم كليشه ترويسه شعار stamp'],
+  ['msg', 'رساله رسائل محادثه message'],
+  ['phone', 'جوال جواله جوالي تلفون موبايل phone'],
+  ['report', 'تقرير تقارير احصائيات report'],
+  ['shift', 'شفت شفتات دوام الدوام وقت ليلي نهاري shift'],
+  ['att', 'حضور حاضر بصمه بصمت سجلت انصراف خروج attendance'],
+  ['photo', 'صوره صور سيلفي كاميرا تصوير photo selfie'],
+  ['stock', 'مخزون مستودع زيت كفرات stock'],
+  ['month', 'شهر الشهر اشهر نهايه month'],
+  ['broke', 'خربان خربت عطل معطل تعطل خراب عطلان broken'],
+  ['acc', 'حادث حوادث صدم صدمه accident']
+];
+const NLU_PRE = ['وبال', 'فال', 'بال', 'كال', 'وال', 'لل', 'ال', 'و', 'ف', 'ب', 'ل'], NLU_SUF = ['يات', 'ات', 'ين', 'ون', 'وا', 'ها', 'هم', 'كم', 'نا', 'ني', 'تي', 'ته', 'يه', 'ه', 'ي', 'ك'];
+function nluStem(w) {
+  for (const p of NLU_PRE) if (w.startsWith(p) && w.length - p.length >= 3) { w = w.slice(p.length); break; }
+  for (const s of NLU_SUF) if (w.endsWith(s) && w.length - s.length >= 3) { w = w.slice(0, -s.length); break; }
+  return w;
+}
+const NLU_MAP = (() => { const m = new Map(); NLU_SYN.forEach(([id, ws]) => NLU_N(ws).split(/\s+/).forEach(w => { m.set(w, id); m.set(nluStem(w), id); })); return m; })();
+const NLU_STOP = new Set(NLU_N('كيف متى ليش اللي هذا هذي هاذا هذه عندي ابغى ابي ابغا ودي يبغى ابا لو اذا ممكن طيب يعني شي شيء ايش وش في من على الى عن مع او ثم بس كل هو هي انا انت حق حقي حقه ما لا لما زي مثل كذا هنا هناك يا how what the can and is to a i my کیا کیسے میں میرا ہے کو څنګه زما چېرته څه').split(/\s+/));
+// كلمات النص ← جذور + معاني
+function nluTok(s) {
+  const out = [];
+  NLU_N(s).split(/\s+/).forEach(w => {
+    if (!w || NLU_STOP.has(w)) return;
+    const st = nluStem(w), c = NLU_MAP.get(w) || NLU_MAP.get(st);
+    if (c) out.push('#' + c);
+    if (st.length >= 2) out.push(st);
+  });
+  return out;
+}
+const NLU_IDX = new WeakMap();
+function nluIndex(list) {
+  let I = NLU_IDX.get(list); if (I) return I;
+  const txt = v => v && typeof v === 'object' ? Object.values(v).join(' ') : String(v || '');
+  const docs = list.map(x => { const f = new Map(), add = (s, wt) => nluTok(s).forEach(t => f.set(t, Math.max(f.get(t) || 0, wt))); add(txt(x.a), 1); add(x.kw, 2); add(txt(x.q), 3); return f; });
+  const df = new Map(); docs.forEach(d => d.forEach((_, t) => df.set(t, (df.get(t) || 0) + 1)));
+  const words = [...df.keys()].filter(t => t[0] !== '#' && t.length >= 4);
+  I = { docs, df, n: list.length, words }; NLU_IDX.set(list, I); return I;
+}
+const nluNear = (a, b) => { if (Math.abs(a.length - b.length) > 1) return false; let i = 0, j = 0, d = 0; while (i < a.length && j < b.length) { if (a[i] === b[j]) { i++; j++; continue; } if (++d > 1) return false; if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; } } return d + (a.length - i) + (b.length - j) <= 1; };
+// يرتب القائمة حسب قرب كل سؤال من كلام المستخدم. يرجع [{x, s}] ، s = الدرجة (0..1 تقريباً)
+function nluRank(q, list, extra) {
+  const I = nluIndex(list); let qt = [...new Set(nluTok(q).concat(extra ? nluTok(extra) : []))]; if (!qt.length) return [];
+  // كلمة ما يعرفها: يدوّر على أقرب كلمة فيها غلطة حرف
+  qt = qt.flatMap(t => t[0] === '#' || I.df.has(t) || t.length < 4 ? [t] : (I.words.find(w => nluNear(t, w)) ? [I.words.find(w => nluNear(t, w))] : [t]));
+  const idf = t => Math.log(1 + I.n / (I.df.get(t) || .5)), max = qt.reduce((s, t) => s + idf(t) * 3, 0) || 1;
+  return list.map((x, i) => { const d = I.docs[i]; let s = 0; qt.forEach(t => { const w = d.get(t); if (w) s += idf(t) * w; }); return { x, s: s / max }; })
+    .filter(r => r.s > 0.04).sort((a, b) => b.s - a.s).filter((r, i, R) => r.s >= Math.max(.08, R[0].s * .35));
+}
+// متأكد من الجواب الأول؟ (درجة عالية وفرق واضح عن الثاني)
+const nluSure = r => !!(r[0] && ((r[0].s >= 0.45 && (!r[1] || r[0].s >= r[1].s * 1.05)) || (r[0].s >= 0.3 && (!r[1] || r[0].s >= r[1].s * 1.3))));
+// يدوّر في الصفحة المفتوحة على زر أو عنوان قريب من الكلام (يشمل أي ميزة جديدة تلقائياً)
+function nluPage(q, root) {
+  if (!root || typeof pageScan !== 'function') return [];
+  const qt = nluTok(q).filter(t => t[0] !== '#' ? t.length >= 3 : true); if (!qt.length) return [];
+  return pageScan(root).map(it => { const tt = new Set(nluTok(it.t)); return { it, s: qt.filter(t => tt.has(t) || [...tt].some(w => w.length >= 4 && t.length >= 4 && nluNear(t, w))).length / qt.length }; })
+    .filter(r => r.s >= 0.34).sort((a, b) => b.s - a.s).slice(0, 4).map(r => r.it);
+}
+// واجهة مشتركة: جواب مباشر + «لقيت في هالصفحة»
+const NLU_UI = { ar: ['💡 أقرب جواب لسؤالك (وتحته أسئلة قريبة لو مو هذا قصدك)', '🔊 اسمع الجواب', '🔎 لقيت في هالصفحة', 'اضغط عليه وأأشّر لك مكانه', '👆 ورّني كيف'], en: ['💡 Best answer', '🔊 Listen', '🔎 Found on this page', 'Tap to see where it is', '👆 Show me'], ur: ['💡 بہترین جواب', '🔊 سنیں', '🔎 اس صفحے پر ملا', 'دبائیں، جگہ دکھاؤں گا', '👆 دکھائیں'], ps: ['💡 غوره ځواب', '🔊 واورئ', '🔎 په دې پاڼه کې', 'کېکاږئ، ځای به یې وښیم', '👆 راته وښایه'] };
+function nluAnsHtml(x, lg) {
+  const U = NLU_UI[lg] || NLU_UI.ar, q = x.q[lg] || x.q.ar, a = x.a[lg] || x.a.ar;
+  const tour = (typeof ATOURS !== 'undefined' && ATOURS[x.k]) || (typeof CTOURS !== 'undefined' && CTOURS[x.k]) || (typeof TOURS !== 'undefined' && TOURS[x.k]);
+  return `<div class="axbr nlua"><small class="mut" style="display:block">${esc(U[0])}</small><b style="display:block;margin-top:4px">${esc(q)}</b><p>${esc(typeof asFill === 'function' && S.kind !== 'staff' ? asFill(a) : a)}</p><button class="btn xs" data-k="${esc(x.k)}">${esc(U[1])}${tour ? ' · ' + esc(U[4]) : ''}</button></div>`;
+}
+function nluPageHtml(items, lg) {
+  if (!items.length) return '';
+  const U = NLU_UI[lg] || NLU_UI.ar;
+  return `<h4 class="ascat">${esc(U[2])}</h4><p class="mut sm">${esc(U[3])}</p>` + items.map((x, i) => `<button class="aspg" data-pf="${i}">🔘 ${esc(x.t)}</button>`).join('');
+}
+function nluPageBind(L_, items, close) {
+  L_.querySelectorAll('[data-pf]').forEach(b => b.onclick = () => { const it = items[+b.dataset.pf]; close(); setTimeout(() => pageFlash(it.el), 320); });
+}

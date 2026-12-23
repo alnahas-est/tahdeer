@@ -259,7 +259,7 @@ const AX = [
   { k: 'o_slipforgive', r: 'o', c: 'odec', q: 'أقدر أسامح العامل من التمشيط نفسه؟', kw: 'مسامحة عذر مرفوض تمشيط',
     a: 'إيه. في جدول أيام التمشيط، جنب «العذر مرفوض» فيه زر «مسامحة». اختر يوم كامل أو نص يوم أو مبلغ، واكتب السبب، والتمشيط يتعدّل على طول.',
     tour: [{ tab: 'slips', keepView: 'slip', sel: '.abody > .codes .code', s: 'اضغط على اسم العامل.' }, { sel: '[data-a=forgive]', info: 1, s: 'اضغط «مسامحة» جنب اليوم.' }] },
-  { k: 'o_paper', r: 'o', c: 'opay', q: 'كيف أطبع ورقة الحساب؟', kw: 'ورقة الحساب طباعة كليشة توقيع',
+  { k: 'o_paper', r: 'o', c: 'opay', q: 'كيف أطبع ورقة الحساب؟', kw: 'كشف حساب ورقة الحساب كليشة ترويسة طباعة ورقة الحساب طباعة كليشة توقيع',
     a: 'في تمشيط العامل اضغط «ورقة الحساب»، تطلع بكليشة المؤسسة وفيها الأيام والمبالغ وخانات التوقيع، وتقدر تنزّلها PDF أو صورة.',
     tour: [{ tab: 'slips', keepView: 'slip', sel: '.abody > .codes .code', s: 'اضغط على اسم العامل.' }, { sel: '[data-a=slipPrint]', info: 1, s: 'اضغط «ورقة الحساب».' }] },
   { k: 'o_stamp', r: 'o', c: 'oset', q: 'كيف أرفع ختم المؤسسة أو أغيّره؟', kw: 'ختم المؤسسة رفع تغيير',
@@ -643,10 +643,10 @@ function axSheet() {
     const q = inp.value.trim();
     if (q) {
       let br = null; try { br = axBrain(q); if (br && axRole() === 'x') br.go = []; } catch (e) { br = null; }
-      const pp = br ? [] : axPeople(q), ask = br ? null : axAsk(q), cl = axCalc(q), r = asSearch(q, list);
-      L_.innerHTML = (br ? `<div class="axbr"><b>🤖 ${esc(br.t)}</b>${br.l.map(x => `<p>${esc(x)}</p>`).join('')}${br.go.length ? `<div class="row2">${br.go.map(([l, g]) => `<button class="btn xs" data-ax="${esc(g)}">${esc(l)}</button>`).join('')}</div>` : ''}${br.ch.length ? `<div class="axch">${br.ch.map(x => `<button data-ch="${esc(x)}">${esc(x)}</button>`).join('')}</div>` : ''}</div>` : '') + (cl ? '<h4 class="ascat">🧮 الحساب</h4><div class="card smst">' + cl.map(x => `<p>${x}</p>`).join('') + '<small class="mut">اليومية والساعة من الراتب، والجمعة والأوفر من «الإعدادات».</small></div>' : '') + (pp.length ? '<h4 class="ascat">👷 العمال</h4>' + pp.map(({ c, st: s_ }) => `<div class="card axp"><b>${esc(c.name)}</b><small class="mut">${esc(s_)} · ${esc(pName(c.project_id))}${c.equipment_id ? ' · ' + esc(c.equipment_id) : ''}</small>${(d_ => d_ ? `<small>💰 ${esc(d_)}</small>` : '')(axDue(c))}<div class="row2"><button class="ghost xs" data-ax="w|${esc(c.code)}|data">📂 ملفه</button>${canMoney() || isMgr() ? `<button class="ghost xs" data-ax="slip|${esc(c.code)}">🧾 تمشيطه</button>` : ''}</div></div>`).join('') : '')
+      const pp = br ? [] : axPeople(q), ask = br ? null : axAsk(q), cl = axCalc(q), rk = br ? [] : asRank(q, list), sure = !cl && nluSure(rk), pf = !br && !cl && !sure && !(pp.length) && !ask ? nluPage(q, document.querySelector('.adm .abody') || document.querySelector('.adm')) : [], r = (br ? asSearch(q, list) : rk.map(z => z.x)).slice(sure ? 1 : 0, 8);
+      L_.innerHTML = (sure ? nluAnsHtml(rk[0].x, 'ar') : '') + nluPageHtml(pf, 'ar') + (br ? `<div class="axbr"><b>🤖 ${esc(br.t)}</b>${br.l.map(x => `<p>${esc(x)}</p>`).join('')}${br.go.length ? `<div class="row2">${br.go.map(([l, g]) => `<button class="btn xs" data-ax="${esc(g)}">${esc(l)}</button>`).join('')}</div>` : ''}${br.ch.length ? `<div class="axch">${br.ch.map(x => `<button data-ch="${esc(x)}">${esc(x)}</button>`).join('')}</div>` : ''}</div>` : '') + (cl ? '<h4 class="ascat">🧮 الحساب</h4><div class="card smst">' + cl.map(x => `<p>${x}</p>`).join('') + '<small class="mut">اليومية والساعة من الراتب، والجمعة والأوفر من «الإعدادات».</small></div>' : '') + (pp.length ? '<h4 class="ascat">👷 العمال</h4>' + pp.map(({ c, st: s_ }) => `<div class="card axp"><b>${esc(c.name)}</b><small class="mut">${esc(s_)} · ${esc(pName(c.project_id))}${c.equipment_id ? ' · ' + esc(c.equipment_id) : ''}</small>${(d_ => d_ ? `<small>💰 ${esc(d_)}</small>` : '')(axDue(c))}<div class="row2"><button class="ghost xs" data-ax="w|${esc(c.code)}|data">📂 ملفه</button>${canMoney() || isMgr() ? `<button class="ghost xs" data-ax="slip|${esc(c.code)}">🧾 تمشيطه</button>` : ''}</div></div>`).join('') : '')
         + (ask ? `<h4 class="ascat">${esc(ask[0])}</h4>` + (ask[1].length ? ask[1].slice(0, 12).map(([tx, go]) => `<div class="smal"><span>${esc(tx)}</span>${go ? `<button class="btn xs" data-ax="${esc(go)}">وديني</button>` : ''}</div>`).join('') : '<p class="mut">ما فيه شي ✅</p>') : '')
-        + (r.length ? (pp.length || ask || cl ? '<h4 class="ascat">أسئلة قريبة</h4>' : '') + r.map(qBtn).join('') : pp.length || ask || cl ? '' : '<p class="mut">ما لقيت سؤال قريب. جرّب كلمة ثانية، أو اختر من الأقسام.</p>');
+        + (r.length ? (pp.length || ask || cl ? '<h4 class="ascat">أسئلة قريبة</h4>' : '') + r.map(qBtn).join('') : pp.length || ask || cl || sure || pf.length ? '' : '<p class="mut">ما لقيت سؤال قريب. جرّب كلمة ثانية، أو اختر من الأقسام.</p>');
     }
     else if (cat) {
       const c = cats.find(x => x[0] === cat);
@@ -664,6 +664,7 @@ function axSheet() {
       const pb = L_.querySelector('#aspg'); if (pb) pb.onclick = () => pageScanList(L_, document.querySelector('.adm .abody') || document.querySelector('.adm'), pn, () => { voiceStop(); el.close(); }, showList);
     }
     L_.querySelectorAll('[data-k]').forEach(b => b.onclick = () => showAns(b.dataset.k));
+    if (inp.value.trim()) nluPageBind(L_, nluPage(inp.value.trim(), document.querySelector('.adm .abody') || document.querySelector('.adm')), () => { voiceStop(); el.close(); });
     L_.querySelectorAll('[data-ch]').forEach(b => b.onclick = () => { inp.value = b.dataset.ch; showList(); inp.focus(); });
     bindAx();
   };

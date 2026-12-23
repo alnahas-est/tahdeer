@@ -331,18 +331,12 @@ function asFill(s) {
 }
 // تطبيع للبحث: يشيل التشكيل ويوحّد الحروف العربية والأردية
 const asNorm = s => (s || '').toLowerCase().replace(/[\u064B-\u065F\u0670]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/[ةۃ]/g, 'ه').replace(/[ىیيې]/g, 'ي').replace(/[کك]/g, 'ك').replace(/[ہھ]/g, 'ه').replace(/[ګگ]/g, 'گ').replace(/[^\p{L}\p{N}\s]/gu, ' ');
-function asSearch(q, list) {
-  const STOP = new Set(['كيف', 'متى', 'وين', 'ليش', 'اللي', 'هذا', 'هذي', 'عندي', 'ابغى', 'ابي', 'ابغا', 'how', 'what', 'the', 'can', 'and', 'کیا', 'کیسے', 'میں', 'میرا', 'څنګه', 'زما', 'چېرته']);
-  const raw = asNorm(q).split(/\s+/).filter(w => w.length > 2 && !STOP.has(w));
-  const words = raw.flatMap(w => SM_ROMAN[w] ? [w, asNorm(SM_ROMAN[w])] : [w]);
-  if (!words.length) return list;
-  // يتحمّل غلطة حرف وحدة في الكلمات الطويلة (مثل: تمشيت ← تمشيط)
-  const near = (a, b) => { if (Math.abs(a.length - b.length) > 1) return false; let i = 0, j = 0, d = 0; while (i < a.length && j < b.length) { if (a[i] === b[j]) { i++; j++; continue; } if (++d > 1) return false; if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; } } return d + (a.length - i) + (b.length - j) <= 1; };
-  return list.map(x => {
-    const hay = asNorm([x.kw, ...Object.values(x.q), x.a[S.lang] || x.a.ar].join(' ')), hw = hay.split(/\s+/);
-    return [x, words.reduce((n, w) => n + (hay.includes(w) ? 1 : w.length > 4 && hay.includes(w.slice(0, -1)) ? .5 : w.length > 3 && hw.some(h => near(w, h)) ? .4 : 0), 0)];
-  }).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).map(([x]) => x);
+// البحث بمحرك الفهم (wguide.js): مرادفات، جذور الكلمات، غلطة حرف، وحروف إنجليزية للأوردو والبشتو
+function asRank(q, list) {
+  const ex = asNorm(q).split(/\s+/).map(w => SM_ROMAN[w]).filter(Boolean).join(' ');
+  return typeof nluRank === 'function' ? nluRank(q, list, ex) : [];
 }
+function asSearch(q, list) { return asRank(q, list).map(r => r.x); }
 
 /* ---------- المساعد الذكي: يجاوب من بيانات العامل نفسه (داخل الجوال، ما يطلع شي برّا) ---------- */
 const SM_UI = {
@@ -458,9 +452,9 @@ function assistSheet() {
     A_.hidden = true; L_.hidden = false; inp.hidden = false; (window.voiceStop ? voiceStop() : speechSynthesis.cancel?.());
     const q = inp.value.trim();
     if (q) {
-      const r = asSearch(q, list);
-      const wb = smBrain(q);
-      L_.innerHTML = (wb ? `<div class="axbr"><b>🤖</b>${wb.map(x => `<p>${esc(x)}</p>`).join('')}</div>` : SM_INTENT.test(q) ? smCard() : '') + (r.map(qBtn).join('') || (SM_INTENT.test(q) || wb ? '' : `<p class="mut">${esc(U.none)}</p>`)) + `<button class="btn wide" id="asm">${esc(U.ask)}</button>`;
+      const rk = asRank(q, list), sure = nluSure(rk), r = rk.map(z => z.x).slice(0, 8);
+      const wb = smBrain(q), pf = !wb && !sure ? nluPage(q, document.querySelector('.wk')) : [];
+      L_.innerHTML = (wb ? `<div class="axbr"><b>🤖</b>${wb.map(x => `<p>${esc(x)}</p>`).join('')}</div>` : SM_INTENT.test(q) ? smCard() : '') + (sure && !wb ? nluAnsHtml(r[0], lg) : '') + nluPageHtml(pf, lg) + ((sure && !wb ? r.slice(1) : r).map(qBtn).join('') || (SM_INTENT.test(q) || wb || sure || pf.length ? '' : `<p class="mut">${esc(U.none)}</p>`)) + `<button class="btn wide" id="asm">${esc(U.ask)}</button>`;
       el.q('#asm').onclick = () => { enqueue({ t: 'msg', text: '❓ ' + q }); W.msgs?.unshift({ body: '❓ ' + q, created_at: new Date().toISOString(), from_staff: false }); toast(U.asked); el.close(); wRender(); };
     } else if (cat) {
       const c = cats.find(x => x[0] === cat);
@@ -473,6 +467,7 @@ function assistSheet() {
       L_.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { cat = b.dataset.c; showList(); L_.scrollTop = 0; });
     }
     bindQ();
+    if (q && typeof nluPageBind === 'function') nluPageBind(L_, nluPage(q, document.querySelector('.wk')), () => { voiceStop(); el.close(); });
     L_.querySelectorAll('[data-sms]').forEach(b => b.onclick = () => { const V = smSay(); if (b.dataset.sms === 'st') return speak(V.status); const ks = [...new Set(smAlerts().map(x => x[3]))]; speak([V.intro, ...ks.map(k => V[k]).filter(Boolean)]); });
     L_.querySelectorAll('[data-smt]').forEach(b => b.onclick = () => { (window.voiceStop ? voiceStop() : 0); el.close(); W.tab = b.dataset.smt; wRender(); window.scrollTo(0, 0); });
   };
