@@ -23,6 +23,7 @@ function alertsField(out) {
   D.accs.filter(a => a.status === 'open').forEach(a => out.push(['acc', `حادث: ${cName(a.code)} — ${a.equipment_id || ''} — ${fDT(a.at)}${a.injuries ? ' — فيه إصابات!' : ''}`, a.code, `acc|${a.id}`]));
   D.viols.filter(v => v.status === 'open').forEach(v => out.push(['viol', `مخالفة ${v.equipment_id || ''} ${fDT(v.at)} ${v.amount ? money(v.amount) + ' ريال' : ''} — ${v.code ? cName(v.code) : 'السائق غير محدد'}`, v.code, `viol|${v.id}`]));
   D.mstat.filter(m => m.state === 'overdue').forEach(m => out.push(['oil', `${m.equipment_id}: ${MK[m.kind]} متأخر${m.due_day ? ' (موعده ' + m.due_day + ')' : ''}${m.due_meter != null ? ' (عند العداد ' + m.due_meter + '، الحين ' + (m.cur_meter ?? '—') + ')' : ''}`, null, `maint|${m.equipment_id}`]));
+  if (CARE === null) careLoad(); else careWashDue().forEach(w => out.push(['oil', `القلاب ${w.e}: ${w.n} يوم بدون غسيل${w.last ? ' (آخر غسيل ' + w.last + ')' : ' (ما انسجل له غسيل)'}`, null, `care|${w.e}`]));
   D.mstat.filter(m => m.state === 'soon').forEach(m => out.push(['oil', `${m.equipment_id}: ${MK[m.kind]} قرّب موعده${m.due_day ? ' (' + m.due_day + ')' : ''}${m.due_meter != null ? ' (عند العداد ' + m.due_meter + ')' : ''}`, null, `maint|${m.equipment_id}`]));
 }
 function lastService(eq) {
@@ -40,9 +41,9 @@ function truckField(e) {
 function aField() {
   const D = D_(), sec = A.fsec || 'jobs';
   const secs = [['jobs', '🔧 طلبات البنشري', D.jobs.filter(j => ['open', 'taken', 'arrived'].includes(j.status)).length], ['custody', '📦 العهد'], ['fuel', '⛽ الديزل'], ['warns', '⚠ الإنذارات'], ['viols', '🚦 المخالفات', D.viols.filter(v => v.status === 'open').length], ['accs', '🚨 الحوادث', D.accs.filter(a => a.status === 'open').length]];
-  secs.push(['dmg', '🔨 أضرار المعدات'], ['tyres', '🛞 الكفرات']);
+  secs.push(['dmg', '🔨 أضرار المعدات'], ['tyres', '🛞 الكفرات'], ['care', '🧽 الغسيل والزيت', careWashDue().length]);
   if (isMgr() || canMoney()) secs.push(['debts', '💳 المديونيات']);
-  const body = ({ jobs: fJobs, custody: fCustody, fuel: fFuel, warns: fWarns, viols: fViols, accs: fAccs, debts: fDebts, dmg: fDmg, tyres: fTyres }[sec] || fJobs)();
+  const body = ({ jobs: fJobs, custody: fCustody, fuel: fFuel, warns: fWarns, viols: fViols, accs: fAccs, debts: fDebts, dmg: fDmg, tyres: fTyres, care: fCare }[sec] || fJobs)();
   return `<h2>الميدان</h2><div class="seg wide">${secs.map(([k, l, n]) => `<button data-a="fsec" data-v="${k}" class="${sec === k ? 'on' : ''}">${l}${n ? ` <b class="dot">${n}</b>` : ''}</button>`).join('')}</div>${body}`;
 }
 function jobCard(j) {

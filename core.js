@@ -161,7 +161,7 @@ async function enqueue(op) {
   flush();
 }
 let flushing = false, onFlushed = null;
-const Q_KEEP = new Set(['in', 'out', 'stop', 'stopEnd', 'excuse', 'ot', 'tyre']);
+const Q_KEEP = new Set(['in', 'out', 'stop', 'stopEnd', 'excuse', 'ot', 'tyre', 'care']);
 const Q_NAME = { in: 'تسجيل بداية الدوام', out: 'تسجيل نهاية الدوام', stop: 'تسجيل التوقف', stopEnd: 'إنهاء التوقف', excuse: 'العذر', ot: 'الأوفر تايم', tyre: 'فيديو تغيير الكفرات' };
 const isAuthErr = e => /jwt|token|not authenticated|401/i.test(errMsg(e));
 async function flush() {

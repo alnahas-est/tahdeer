@@ -68,6 +68,14 @@ const TOURS = {
     { tab: 'home', sel: '[data-act=reqTech]', s: { ar: 'اضغط «{reqTech}».', en: 'Tap «{reqTech}».', ur: '«{reqTech}» دبائیں۔', ps: '«{reqTech}» کېکاږئ.' } },
     { sel: '.ov.in .sheet:has(#jo)', s: { ar: 'اختر وش تحتاج، وتقدر تصوّر المشكلة، بعدين اضغط «{send}».', en: 'Choose what you need, you can photograph the problem, then tap «{send}».', ur: 'ضرورت چنیں، مسئلے کی تصویر لے سکتے ہیں، پھر «{send}» دبائیں۔', ps: 'اړتیا وټاکئ، د ستونزې عکس اخیستلی شئ، بیا «{send}» کېکاږئ.' } }
   ],
+  wash: [
+    { tab: 'home', sel: '[data-act=care][data-k=wash]', s: { ar: 'اضغط «غسيل القلاب».', en: 'Tap «Truck wash».', ur: '«گاڑی دھلائی» دبائیں۔', ps: '«د موټر وینځل» کېکاږئ.' } },
+    { sel: '.ov.in .sheet:has(#co)', s: { ar: 'اضغط «صوّر الفيديو» وابدأ بلوحة القلاب، بعدين اضغط «حفظ».', en: 'Tap «Record video» and start with the plate, then tap «Save».', ur: '«ویڈیو بنائیں» دبائیں اور نمبر پلیٹ سے شروع کریں، پھر «محفوظ» دبائیں۔', ps: '«ویډیو واخلئ» کېکاږئ او له نمبر پلیټ پیل وکړئ، بیا «خوندي کول» کېکاږئ.' } }
+  ],
+  oilch: [
+    { tab: 'home', sel: '[data-act=care][data-k=oil]', s: { ar: 'اضغط «تغيير الزيت».', en: 'Tap «Oil change».', ur: '«تیل بدلنا» دبائیں۔', ps: '«تېل بدلول» کېکاږئ.' } },
+    { sel: '.ov.in .sheet:has(#co)', s: { ar: 'اضغط «صوّر الفيديو» وابدأ بلوحة القلاب، بعدين اضغط «حفظ».', en: 'Tap «Record video» and start with the plate, then tap «Save».', ur: '«ویڈیو بنائیں» دبائیں اور نمبر پلیٹ سے شروع کریں، پھر «محفوظ» دبائیں۔', ps: '«ویډیو واخلئ» کېکاږئ او له نمبر پلیټ پیل وکړئ، بیا «خوندي کول» کېکاږئ.' } }
+  ],
   fuel: [
     { tab: 'home', sel: '[data-act=fuel]', s: { ar: 'اضغط «{fuelBtn}».', en: 'Tap «{fuelBtn}».', ur: '«{fuelBtn}» دبائیں۔', ps: '«{fuelBtn}» کېکاږئ.' } },
     { sel: '.ov.in .sheet:has(#fo)', s: { ar: 'صوّر الفاتورة، واكتب المبلغ، بعدين اضغط الزر اللي تحت عشان تحفظ.', en: 'Photograph the receipt, type the amount, then tap the button below to save.', ur: 'رسید کی تصویر لیں، رقم لکھیں، پھر محفوظ کرنے کے لیے نیچے والا بٹن دبائیں۔', ps: 'د رسید عکس واخلئ، پیسې ولیکئ، بیا د خوندي کولو لپاره لاندې تڼۍ کېکاږئ.' } }

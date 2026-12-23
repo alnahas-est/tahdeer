@@ -62,6 +62,7 @@ async function runOp2(op, f, c) {
     case 'fuel': return T('fuel').insert({ liters: op.liters, amount: op.amount, station: op.station || null, meter: op.meter, receipt_path: f.receipt });
     case 'acc': return T('accidents').insert({ description: op.text || null, place: op.place || null, injuries: !!op.injuries, lat: op.lat, lng: op.lng, voice_path: f.voice || null, media: Object.keys(f).filter(k => k.startsWith('m')).sort().map(k => f[k]) });
     case 'warnAck': return sb.rpc('warn_ack', { p_id: op.wid });
+    case 'care': return T('truck_care').insert({ kind: op.kind, equipment_id: op.e, meter: op.meter, note: op.note || null, video_path: f.video, voice_path: f.voice || null });
     case 'tyre': return T('tyre_changes').insert({ equipment_id: op.e, qty: op.qty, positions: op.pos || null, tyre_state: op.state || null, note: op.note || null, video_path: f.video, voice_path: f.voice || null });
   }
   return { error: { message: 'unknown op ' + op.t } };
@@ -96,7 +97,8 @@ function wFieldBtns() {
   const T = t(), eq = myEq(rDate()); let h = '';
   const due = (W.maint || []).filter(m => eq && m.equipment_id === eq.id && m.state === 'overdue');
   if (due.length && !S.me.is_tech) h += `<div class="bar warn">🛠 ${esc(T.maintDue.replace('{k}', due.map(m => T.mk[m.kind]).join('، ')))}</div>`;
-  h += `<div class="fbtns"><button class="btn dark" data-act="reqTech">${esc(T.reqTech)}</button><button class="ghost" data-act="fuel">${esc(T.fuelBtn)}</button><button class="ghost red" data-act="acc">${esc(T.accBtn)}</button></div>`;
+  h += careDueBar();
+  h += `<div class="fbtns"><button class="btn dark" data-act="reqTech">${esc(T.reqTech)}</button><button class="ghost" data-act="fuel">${esc(T.fuelBtn)}</button><button class="ghost red" data-act="acc">${esc(T.accBtn)}</button></div>` + careBtns();
   return h;
 }
 
@@ -211,6 +213,8 @@ async function wActField(act, d) {
     el.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { kind = b.dataset.k; el.querySelectorAll('[data-k]').forEach(x => x.classList.toggle('on', x === b)); el.q('#so').disabled = false; });
     el.q('#sc').onclick = el.close;
     el.q('#so').onclick = async () => { el.close(); await direct(sb.from('jobs').insert({ kind, equipment_id: el.q('#se').value, note: el.q('#sn').value.trim() || null, tech_code: me.code })); W.tab = 'jobs'; wRender(); };
+  } else if (act === 'care') {
+    return careSheet(d.k === 'oil' ? 'oil' : 'wash');
   } else if (act === 'tyreNew') {
     return tyreSheet();
   } else if (act === 'jobMaint') {
@@ -338,3 +342,75 @@ function tyreSheet() {
 Object.assign(L.ar, { chkMedia: 'صوّر المشكلة (صورة أو فيديو) — إلزامي', tyreBtn: '🛞 تغيير كفرات', tyreT: 'تسجيل تغيير كفرات', tyreQty: 'كم كفر غيّرت؟', tyrePosL: 'مكان الكفرات (اختياري)', tyrePos: { fl: 'أمامي يسار', fr: 'أمامي يمين', rl: 'خلفي يسار', rr: 'خلفي يمين', mid: 'وسط', spare: 'استبنة' }, tyreStL: 'الكفر الجديد (اختياري)', tyreSt: { new: 'جديد', used: 'مستعمل', patch: 'ترقيع / إصلاح' }, tyreHint: 'ابدأ الفيديو بتصوير لوحة القلاب، بعدين امشِ للكفرات وصوّر كل كفر غيّرته. الفيديو لين 5 دقائق.', tyreVid: 'صوّر الفيديو (إلزامي)', tyreDone: 'انحفظ تغيير الكفرات ✅', tyrePend: '{n} فيديو تغيير كفرات بانتظار الإرسال' });
 Object.assign(L.en, { chkMedia: 'Document the problem (photo or video) — required', tyreBtn: '🛞 Tyre change', tyreT: 'Record a tyre change', tyreQty: 'How many tyres?', tyrePosL: 'Tyre position (optional)', tyrePos: { fl: 'Front left', fr: 'Front right', rl: 'Rear left', rr: 'Rear right', mid: 'Middle', spare: 'Spare' }, tyreStL: 'New tyre (optional)', tyreSt: { new: 'New', used: 'Used', patch: 'Patched / repaired' }, tyreHint: 'Start the video on the truck number plate, then walk to the tyres and film every tyre you changed. Up to 5 minutes.', tyreVid: 'Record the video (required)', tyreDone: 'Tyre change saved ✅', tyrePend: '{n} tyre-change video(s) waiting to send' });
 Object.assign(L.ur, { chkMedia: 'مسئلے کی تصویر یا ویڈیو لیں — لازمی', tyreBtn: '🛞 ٹائر تبدیل کیے', tyreT: 'ٹائر تبدیلی درج کریں', tyreQty: 'کتنے ٹائر بدلے؟', tyrePosL: 'ٹائر کی جگہ (اختیاری)', tyrePos: { fl: 'آگے بائیں', fr: 'آگے دائیں', rl: 'پیچھے بائیں', rr: 'پیچھے دائیں', mid: 'درمیان', spare: 'اسٹپنی' }, tyreStL: 'نیا ٹائر (اختیاری)', tyreSt: { new: 'نیا', used: 'پرانا', patch: 'پنکچر / مرمت' }, tyreHint: 'ویڈیو گاڑی کی نمبر پلیٹ سے شروع کریں، پھر ٹائروں کی طرف جائیں اور ہر بدلا ہوا ٹائر دکھائیں۔ ویڈیو 5 منٹ تک۔', tyreVid: 'ویڈیو بنائیں (لازمی)', tyreDone: 'ٹائر تبدیلی محفوظ ہو گئی ✅', tyrePend: '{n} ٹائر ویڈیو بھیجنے کے انتظار میں' });
+
+/* ---------- غسيل القلاب وتغيير الزيت (السواق والبنشري): فيديو إلزامي يبدأ بلوحة القلاب ---------- */
+const CARE_DAYS = 14;
+const CARE_L = {
+  ar: { wash: '🧽 غسيل القلاب', oil: '🛢 تغيير الزيت', washT: 'تسجيل غسيل القلاب', oilT: 'تسجيل تغيير الزيت',
+    washHint: 'الفيديو إلزامي: ابدأ بتصوير لوحة القلاب، بعدين لف حول القلاب وصوّره من كل جهة بعد الغسيل.',
+    oilHint: 'الفيديو إلزامي: ابدأ بتصوير لوحة القلاب، بعدين صوّر الزيت الجديد وهو ينصب، وعداد القلاب.',
+    vid: 'صوّر الفيديو', meter: 'قراءة العداد (اختياري)', saved: 'انحفظ ✓ وبيوصل للإدارة', pend: '{n} تسجيل ينتظر الإرسال',
+    due: 'قلابك {e} له {n} يوم بدون غسيل. اغسله وسجّله بالفيديو.', last: 'آخر غسيل: {d}' },
+  en: { wash: '🧽 Truck wash', oil: '🛢 Oil change', washT: 'Record truck wash', oilT: 'Record oil change',
+    washHint: 'Video is required: start with the truck plate, then walk around the truck and film every side after washing.',
+    oilHint: 'Video is required: start with the truck plate, then film the new oil being poured and the meter.',
+    vid: 'Record video', meter: 'Meter reading (optional)', saved: 'Saved ✓ It will reach the office', pend: '{n} records waiting to send',
+    due: 'Your truck {e} has not been washed for {n} days. Wash it and record a video.', last: 'Last wash: {d}' },
+  ur: { wash: '🧽 گاڑی دھلائی', oil: '🛢 تیل بدلنا', washT: 'گاڑی دھلائی درج کریں', oilT: 'تیل بدلنا درج کریں',
+    washHint: 'ویڈیو لازمی ہے: پہلے گاڑی کی نمبر پلیٹ دکھائیں، پھر دھلائی کے بعد گاڑی کے چاروں طرف گھوم کر ویڈیو بنائیں۔',
+    oilHint: 'ویڈیو لازمی ہے: پہلے گاڑی کی نمبر پلیٹ دکھائیں، پھر نیا تیل ڈالتے ہوئے اور میٹر کی ویڈیو بنائیں۔',
+    vid: 'ویڈیو بنائیں', meter: 'میٹر ریڈنگ (اختیاری)', saved: 'محفوظ ہو گیا ✓ انتظامیہ تک پہنچ جائے گا', pend: '{n} اندراج بھیجنے کے انتظار میں',
+    due: 'آپ کی گاڑی {e} کو {n} دن سے نہیں دھویا گیا۔ دھو کر ویڈیو کے ساتھ درج کریں۔', last: 'آخری دھلائی: {d}' },
+  ps: { wash: '🧽 د موټر وینځل', oil: '🛢 تېل بدلول', washT: 'د موټر وینځل ثبت کړئ', oilT: 'تېل بدلول ثبت کړئ',
+    washHint: 'ویډیو اړینه ده: لومړی د موټر نمبر پلیټ وښایئ، بیا له وینځلو وروسته د موټر شاوخوا وګرځئ او له هرې خوا ویډیو واخلئ.',
+    oilHint: 'ویډیو اړینه ده: لومړی د موټر نمبر پلیټ وښایئ، بیا د نوي تېلو اچول او میټر ویډیو کړئ.',
+    vid: 'ویډیو واخلئ', meter: 'د میټر شمېر (اختیاري)', saved: 'خوندي شو ✓ ادارې ته به ورسېږي', pend: '{n} ثبتونه د لېږلو په تمه',
+    due: 'ستاسو موټر {e} {n} ورځې نه دی وینځل شوی. ویې وینځئ او په ویډیو یې ثبت کړئ.', last: 'وروستی وینځل: {d}' }
+};
+const careT = () => CARE_L[S.lang] || CARE_L.ar;
+function careLoadW() {
+  sb.from('truck_care').select('id,kind,equipment_id,day,status,by_code,created_at').order('created_at', { ascending: false }).limit(60)
+    .then(r => { W.care = r.error ? null : r.data || []; if (S.kind === 'worker' && W.tab === 'home' && !document.querySelector('.ov')) wRender(); }, () => { W.care = null; });
+}
+// آخر غسيل للقلاب (المسجّل في السيرفر أو اللي ينتظر الإرسال)
+function careLastWash(eqId) {
+  const q = QCACHE.filter(o => o.t === 'care' && o.kind === 'wash' && o.e === eqId).map(o => rDate(o.at));
+  const s = (W.care || []).filter(x => x.kind === 'wash' && x.status === 'active' && x.equipment_id === eqId).map(x => x.day);
+  return [...q, ...s].sort().pop() || null;
+}
+function careDueBar() {
+  const C = careT(), eq = myEq(rDate());
+  if (!eq || !W.care || S.me.is_tech) return '';
+  const last = careLastWash(eq.id); if (!last) return '';
+  const n = Math.floor((new Date(rDate()) - new Date(last)) / 864e5);
+  return n >= CARE_DAYS ? `<div class="bar warn">🧽 ${esc(C.due.replace('{e}', eq.id).replace('{n}', n))}</div>` : '';
+}
+function careBtns() {
+  const C = careT(), q = QCACHE.filter(o => o.t === 'care').length;
+  return `<div class="row2 carebtns"><button class="ghost" data-act="care" data-k="wash">${esc(C.wash)}</button><button class="ghost" data-act="care" data-k="oil">${esc(C.oil)}</button></div>`
+    + (q ? `<p class="mut sm center">⏳ ${esc(C.pend.replace('{n}', q))}</p>` : '');
+}
+function careSheet(kind) {
+  const T = t(), C = careT(); let video = null, voice = null;
+  const vb = voiceBox(v => { voice = v; });
+  const mine = myEq(rDate()), hint = kind === 'wash' ? C.washHint : C.oilHint;
+  const el = sheet(`<h3>${esc(kind === 'wash' ? C.washT : C.oilT)}</h3>
+    <label class="fl">${esc(T.truckSel)}<select id="ce">${W.eqs.map(e => `<option value="${esc(e.id)}" ${mine && mine.id === e.id ? 'selected' : ''}>${esc(e.id)}${e.plate ? ' · ' + esc(e.plate) : ''}</option>`).join('')}</select></label>
+    <label class="fl">${esc(C.meter)}<input id="cm" inputmode="decimal" dir="ltr"></label>
+    <div class="bar warn">🎥 ${esc(hint)}</div>
+    <button class="btn dark wide" id="cv">🎥 ${esc(C.vid)}</button><div id="cvp"></div>
+    <textarea id="cn" rows="2" class="bigtext" placeholder="${esc(T.details)}"></textarea>${vb.html}
+    <div class="row2"><button class="ghost" id="cc">${esc(T.cancel)}</button><button class="btn" id="co" disabled>${esc(T.save)}</button></div>`, T.dir);
+  vb.bind(el);
+  const ok = () => el.q('#co').disabled = !(video && el.q('#ce').value);
+  el.q('#cm').oninput = e => { e.target.value = toLatin(e.target.value).replace(/[^\d.]/g, ''); };
+  el.q('#cv').onclick = async () => { const v = await capture('vlong', hint); if (!v) return; video = v; el.q('#cvp').innerHTML = `<video src="${v}" controls class="docimg"></video>`; el.q('#cv').textContent = '🎥 ' + T.retake; ok(); };
+  el.q('#cc').onclick = el.close;
+  el.q('#co').onclick = async () => {
+    const m = parseFloat(toLatin(el.q('#cm').value));
+    el.close();
+    await enqueue({ t: 'care', kind, e: el.q('#ce').value, meter: isNaN(m) ? null : m, note: el.q('#cn').value.trim(), at: new Date().toISOString(), files: { video, voice } });
+    toast(C.saved); wRender();
+  };
+  ok();
+}

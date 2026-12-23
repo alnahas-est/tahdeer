@@ -98,6 +98,56 @@ function dmgFor(k, v) {
   return `<section class="card"><h3>🔨 أضرار المعدات (${L_.length})</h3>${L_.map(x => `<div class="li"><span>${x.day} · <b>${esc(x.what)}</b>${k === 'code' ? (x.equipment_id ? ` · <span dir="ltr">${esc(x.equipment_id)}</span>` : '') : ' · ' + esc(x.person || cName(x.code))}${x.cost != null ? ' · ' + money(x.cost) : ''} <span class="tag ${(DMG_ON[x.on_whom] || DMG_ON.pending)[1]}">${(DMG_ON[x.on_whom] || DMG_ON.pending)[0]}</span></span><span>${(x.media || []).slice(0, 2).map(m => thumb(m, 'th sm')).join('')}</span></div>`).join('')}</section>`;
 }
 
+/* ---------- غسيل القلابات وتغيير الزيت (فيديو إلزامي) ---------- */
+let CARE = null, CARE_ERR = '';
+const CARE_K = { wash: ['🧽', 'غسيل'], oil: ['🛢', 'تغيير زيت'] }, CARE_DAYS_A = 14;
+function careLoad() {
+  if (careLoad.busy) return; careLoad.busy = 1;
+  sb.from('truck_care').select('*').order('created_at', { ascending: false }).limit(800).then(r => {
+    careLoad.busy = 0; CARE_ERR = r.error ? lazyErr(r.error, 26) : ''; CARE = r.error ? [] : r.data || []; setTimeout(() => aRender(true), 0);
+  });
+}
+// القلابات اللي لها 14 يوم أو أكثر بدون غسيل (تبدأ من أول غسيل انسجل في النظام)
+function careWashDue() {
+  if (CARE === null || CARE_ERR) return [];
+  const act = CARE.filter(x => x.status === 'active' && x.kind === 'wash'); if (!act.length) return [];
+  const start = act.map(x => x.day).sort()[0], today = rDate(), out = [];
+  D_().equipment.forEach(e => {
+    const last = act.filter(x => x.equipment_id === e.id).map(x => x.day).sort().pop() || null;
+    const n = Math.floor((new Date(today) - new Date(last || start)) / 864e5);
+    if (n >= CARE_DAYS_A) out.push({ e: e.id, last, n });
+  });
+  return out.sort((a, b) => b.n - a.n);
+}
+function fCare() {
+  if (CARE === null) { careLoad(); return '<p class="center mut">جاري التحميل…</p>'; }
+  if (CARE_ERR) return `<div class="bar warn">${esc(CARE_ERR)}</div>`;
+  const k = A.careK || 'wash', f = A.careF || '', ym = rYM(), [ic, lb] = CARE_K[k];
+  const act = CARE.filter(x => x.status === 'active'), list = CARE.filter(x => x.kind === k && (!f || x.equipment_id === f));
+  const due = careWashDue();
+  const form = isStaffW() ? `<details class="card"><summary><b>＋ تسجيل ${lb} (فيديو)</b></summary><form data-f="careAdd" class="frm"><input type="hidden" name="k" value="${k}">
+      <label>القلاب${eSel('e', '')}</label><label>قراءة العداد<input name="m" type="number" step="0.1" min="0" dir="ltr" placeholder="اختياري"></label>
+      <label class="full">ملاحظة<input name="n"></label>
+      <div class="full"><div class="bar warn">🎥 الفيديو إلزامي: ابدأ بتصوير لوحة القلاب، ${k === 'wash' ? 'بعدين صوّر القلاب من كل جهة بعد الغسيل' : 'بعدين صوّر الزيت الجديد وهو ينصب وعداد القلاب'}.</div>${mediaBox('careM', { video: true })}</div>
+      <button class="btn">حفظ</button></form></details>` : '';
+  const stat = k === 'wash' ? `<section class="card sm"><b>🧽 حالة الغسيل لكل قلاب</b><p class="mut sm">التذكير لما يعدّي ${CARE_DAYS_A} يوم بدون غسيل. يطلع للإدارة في التنبيهات، وللسواق في جواله.</p>
+      <div class="chips">${D_().equipment.map(e => { const last = act.filter(x => x.kind === 'wash' && x.equipment_id === e.id).map(x => x.day).sort().pop(); const d = due.find(z => z.e === e.id);
+        return `<button data-a="careF" data-v="${esc(e.id)}" class="${f === e.id ? 'on' : ''} ${d ? 'red' : ''}" dir="ltr" data-hl="care-${esc(e.id)}">${esc(e.id)} · ${last ? last.slice(5) : '—'}${d ? ' · ⚠ ' + d.n + ' يوم' : ''}</button>`; }).join('')}</div></section>` : '';
+  return `<h3>الغسيل والزيت</h3><p class="mut sm">السواق والبنشري يسجلونها من جوالهم، والمشرف من هنا. كل تسجيل معه فيديو يبدأ بلوحة القلاب.</p>
+    <div class="seg"><button data-a="careK" data-v="wash" class="${k === 'wash' ? 'on' : ''}">🧽 الغسيل</button><button data-a="careK" data-v="oil" class="${k === 'oil' ? 'on' : ''}">🛢 تغيير الزيت</button></div>${form}
+    <div class="kpis"><div><small>${lb} ${ym}</small><b>${act.filter(x => x.kind === k && x.day.startsWith(ym)).length}</b></div>${k === 'wash' ? `<div><small>متأخر غسيلها</small><b class="${due.length ? 'red' : ''}">${due.length}</b></div>` : ''}</div>
+    ${stat}${f ? `<p><button class="ghost xs" data-a="careF" data-v="">✕ كل القلابات</button></p>` : ''}
+    ${list.map(x => `<div class="card sm${x.status === 'void' ? ' void' : ''}"><div class="sp"><b>${ic} <span dir="ltr">${esc(x.equipment_id)}</span> · ${lb}</b><small class="mut">${x.day} ${fT(x.created_at)}</small></div>
+      <small>${[x.meter != null ? 'العداد ' + x.meter : '', x.note].filter(Boolean).map(esc).join(' · ')}${x.by_name ? ` · بواسطة <b>${esc(x.by_name)}</b>` : ''}${x.status === 'void' ? ` · <span class="red">ملغى: ${esc(x.void_note || '')}</span>` : ''}</small>
+      <div class="ph2">${thumb(x.video_path)}${x.voice_path ? `<audio controls preload="none" data-path="${esc(x.voice_path)}"></audio>` : ''}</div>
+      ${isStaffW() && x.status === 'active' ? `<div class="acts"><button class="ghost xs red" data-a="careVoid" data-id="${x.id}">إلغاء</button></div>` : ''}</div>`).join('') || `<p class="mut">ما فيه ${lb} مسجل.</p>`}`;
+}
+function careFor(e) {
+  if (CARE === null) { careLoad(); return ''; }
+  const L_ = CARE.filter(x => x.status === 'active' && x.equipment_id === e);
+  return L_.length ? `<section class="card"><h3>🧽 الغسيل والزيت</h3>${L_.slice(0, 20).map(x => `<div class="li"><span>${x.day} · ${CARE_K[x.kind][0]} ${CARE_K[x.kind][1]}${x.meter != null ? ' · العداد ' + x.meter : ''}${x.by_name ? ' · ' + esc(x.by_name) : ''}</span>${thumb(x.video_path, 'th sm')}</div>`).join('')}</section>` : '';
+}
+
 /* ---------- تغيير الكفرات ---------- */
 function fTyres() {
   if (TYRES === null) { tyreLoad(); return '<p class="center mut">جاري التحميل…</p>'; }
@@ -124,7 +174,8 @@ function fTyres() {
 async function eqHistory(e) {
   if (DMG === null) { const r = await sb.from('damages').select('*').order('day', { ascending: false }); if (!r.error) DMG = r.data || []; }
   if (TYRES === null) { const r = await sb.from('tyre_changes').select('*').order('created_at', { ascending: false }).limit(400); if (!r.error) TYRES = r.data || []; }
-  return (DMG ? dmgFor('equipment_id', e) : '') + (TYRES ? tyreFor(e) : '');
+  if (CARE === null) { const r = await sb.from('truck_care').select('*').order('created_at', { ascending: false }).limit(800); CARE = r.error ? [] : r.data || []; }
+  return (DMG ? dmgFor('equipment_id', e) : '') + (TYRES ? tyreFor(e) : '') + careFor(e);
 }
 function tyreFor(e) {
   if (TYRES === null) { tyreLoad(); return ''; }
@@ -241,6 +292,24 @@ aActField = async function (act, d, el, ev, run) {
       if (r.error) return toast(friendly(r.error), true);
       if (x?.debt_id) await sb.from('debts').update({ status: 'void', void_note: 'انلغى الضرر: ' + n.trim() }).eq('id', x.debt_id);
       DMG = null; DEBTS = null; toast('أُلغي ✓'); return aRender(true);
+    }
+    case 'careK': A.careK = d.v; A.careF = ''; return aRender(true);
+    case 'careF': A.careF = d.v || ''; return aRender(true);
+    case 'careAdd': {
+      const m = mediaOf('careM'); if (!el.e.value) return toast('اختر القلاب', true);
+      if (!m.length) return toast('الفيديو إلزامي', true);
+      toast('جاري رفع الفيديو…');
+      let p; try { p = (await uploadAll(m.slice(0, 1)))[0]; } catch (x) { return toast(friendly(x), true); }
+      const mv = parseFloat(el.m.value);
+      const r = await sb.from('truck_care').insert({ kind: el.k.value, equipment_id: el.e.value, meter: isNaN(mv) ? null : mv, note: el.n.value.trim() || null, video_path: p });
+      if (r.error) return toast(lazyErr(r.error, 26), true);
+      CARE = null; toast('انحفظ ✓'); return aRender(true);
+    }
+    case 'careVoid': {
+      const n = prompt('سبب الإلغاء:'); if (!n || !n.trim()) return;
+      const r = await sb.from('truck_care').update({ status: 'void', void_note: n.trim() }).eq('id', id);
+      if (r.error) return toast(friendly(r.error), true);
+      CARE = null; return aRender(true);
     }
     case 'tyF': A.tyF = d.v || ''; return aRender(true);
     case 'tyreAdd': {

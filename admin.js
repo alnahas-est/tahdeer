@@ -297,6 +297,7 @@ async function aGo(go) {
   else if (t === 'job') { A.tab = 'field'; A.fsec = 'jobs'; A.hl = 'job-' + a; }
   else if (t === 'acc') { A.tab = 'field'; A.fsec = 'accs'; A.hl = 'acc-' + a; }
   else if (t === 'viol') { A.tab = 'field'; A.fsec = 'viols'; A.hl = 'viol-' + a; }
+  else if (t === 'care') { A.tab = 'field'; A.fsec = 'care'; A.careK = 'wash'; A.careF = ''; A.hl = 'care-' + a; }
   else if (t === 'maint') { A.tab = 'trucks'; A.tsec = 'maint'; A.hl = 'm-' + a; }
   else if (t === 'eq') { A.tab = 'trucks'; A.tsec = 'drivers'; A.hl = 'eq-' + a; }
   else if (t === 'msgs') { A.tab = 'msgs'; }

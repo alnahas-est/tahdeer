@@ -103,7 +103,7 @@ async function wRefresh(first) {
     if (S.me.status === 'locked') return wFinal(S.me);
     if (S.me.status !== 'active') { await sb.auth.signOut(); S.session = null; return workerLogin(t().locked); }
     [, W.att, W.stops, W.excuses, W.leaves, W.msgs, W.advs, W.docs, W.shifts, W.wins, W.eqs] = rs.map(r => r.data || []);
-    wRcptLoad();
+    wRcptLoad(); careLoadW();
     W.proj = rs[11].data; W.jobs = rs[12].data || []; W.custody = rs[13].data || []; W.warns = rs[14].data || []; W.maint = rs[15].data || [];
     localStorage.setItem('tz-me', JSON.stringify({ me: S.me, st: S.st }));
     localStorage.setItem('tz-wcache', JSON.stringify({ att: W.att, stops: W.stops, excuses: W.excuses, leaves: W.leaves, msgs: W.msgs, advs: W.advs, docs: W.docs, shifts: W.shifts, wins: W.wins, eqs: W.eqs, proj: W.proj, jobs: W.jobs, custody: W.custody, warns: W.warns, maint: W.maint }));
