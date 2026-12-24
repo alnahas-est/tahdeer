@@ -350,6 +350,12 @@ const AX = [
   { k: 'o_mon', r: 'o', c: 'oset', q: 'كيف أعرف مين من الإدارة دخل ووش سوّى؟', kw: 'متابعة الادارة دخول تعديلات',
     a: 'روح «متابعة الإدارة». تشوف لكل واحد متى دخل آخر مرة، وكم تعديل سوّى اليوم وفي الأسبوع. واضغط عليه تشوف كل شي سوّاه.',
     tour: [{ tab: 'staffmon', sel: '.abody > p.mut', info: 1, s: 'هنا كل واحد من الإدارة، اضغط عليه تشوف وش سوّى.' }] },
+  { k: 'o_news', r: 'o', c: 'oset', q: 'كيف أرسل مقطع تعليمي أو شرح تعديل للموظفين والعمال؟', kw: 'مقطع فيديو تعليمي شرح تعديل جديد رفع ارسل العمال الموظفين',
+    a: 'أي تعديل في التطبيق يطلع شرحه لصاحبه تلقائياً أول ما يفتح التطبيق، بلغته وبصوت. وللمقاطع: روح «المزيد»، واضغط «الجديد ومقاطع الشرح»، وبعدين «رفع مقطع تعليمي جديد»، واختر لمين ولغته والفيديو. يطلع لهم لحاله، ويبقى محفوظ عندهم، وتشوف مين شافه.',
+    tour: [{ tab: 'more', sel: '[data-news]', s: 'اضغط «الجديد ومقاطع الشرح».' }, { sel: '#nwu', info: 1, s: 'اضغط هنا وارفع المقطع، واختر لمين.' }] },
+  { k: 's_news', r: 's', c: 'smore', q: 'وين ألقى شرح التعديلات الجديدة والمقاطع التعليمية؟', kw: 'جديد تعديل مقطع فيديو شرح تعليمي',
+    a: 'أي تعديل في صفحتك يطلع لك شرحه أول ما تفتح التطبيق. وترجع له متى ما بغيت من «المزيد» ثم «الجديد ومقاطع الشرح»، وفيها المقاطع التعليمية بعد.',
+    tour: [{ tab: 'more', sel: '[data-news]', info: 1, s: 'هنا الجديد ومقاطع الشرح، ترجع لها متى ما بغيت.' }] },
   { k: 'o_arrivemon', r: 'o', c: 'oset', q: 'كيف أعرف متى وصل المشرف الميداني للموقع؟', kw: 'وصول المشرف متى وصل موقع صورة متابعة',
     a: 'المشرف يسجّل وصوله من «الرئيسية» بصورة وموقع. وأنت تشوفه في «متابعة الإدارة»: جنب اسمه وقت وصوله اليوم، واضغط على اسمه تشوف كل وصول بصورته والمشروع وكم يبعد عن الموقع.',
     tour: [{ tab: 'staffmon', sel: '.abody > p.mut', info: 1, s: 'اضغط على اسم المشرف تشوف أوقات وصوله وصوره.' }] },
@@ -450,7 +456,7 @@ const AX_CATS = {
 };
 const axRole = () => S.kind === 'staff' && S.me ? { exec: 'x', supervisor: 's', owner: 'o', accountant: 'a' }[S.me.role] : null;
 // الرئيس ياخذ أسئلته + أسئلة المشرف (ما عدا اللي جوابها «القرار من الرئيس») + تثبيت التطبيق
-const AX_NOT_OWNER = new Set(['s_ot', 's_exc', 's_code', 's_brain', 's_smart', 's_arrive']);
+const AX_NOT_OWNER = new Set(['s_ot', 's_exc', 's_code', 's_brain', 's_smart', 's_arrive', 's_news']);
 // المحاسب: أسئلته + اللي يخصه من أسئلة الرئيس والمشرف (صفحاته: التماشيط، الرواتب، الأرشيف، المديونيات، الحضور، التقارير، الرسائل)
 const AX_ACC = { o_brain: 'smore', k_flow: 'ocalc', k_daily: 'ocalc', k_day: 'ocalc', k_abs: 'ocalc', k_excdec: 'ocalc', k_fri: 'ocalc', k_ot: 'ocalc', k_settle: 'ocalc', k_net: 'ocalc', k_mid: 'ocalc', k_leave: 'ocalc', k_late: 'ocalc', k_rest: 'ocalc', k_adv: 'ocalc', k_rate: 'ocalc', k_calc: 'ocalc', k_dues: 'ocalc', o_smart: 'opay', o_smartask: 'opay', o_slips: 'opay', o_item: 'opay', o_otadd: 'opay', o_fdue: 'opay', o_due: 'opay', o_left: 'opay', o_projmove: 'opay', o_paper: 'opay', o_manual: 'opay', o_slipdoc: 'opay', o_payx: 'opay', o_rcpt: 'opay', o_rcpttr: 'opay', o_paid: 'opay', o_extra: 'opay', o_debt: 'opay', o_org: 'aorg', o_snap: 'aorg', s_today: 'sday', s_day: 'sday', s_reports: 'sday', s_archive: 'sday', s_msg: 'smore', s_help: 'smore', o_sec_pass: 'smore', o_sec_asst: 'smore', x_install: 'smore', s_logout: 'smore' };
 const axList = () => { const r = axRole(); return AASST.filter(x => x.r === r || (r !== 'a' && x.r === 'b') || (r === 's' && x.k === 'x_install') || (r === 'o' && x.r === 's' && !AX_NOT_OWNER.has(x.k)) || (r === 'o' && (x.k === 'a_upload' || x.k === 'a_letter')) || (r === 'a' && AX_ACC[x.k])); };

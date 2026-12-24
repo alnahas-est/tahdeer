@@ -302,6 +302,7 @@ function voiceTexts() {
     if (typeof SM_SAY !== 'undefined' && SM_SAY[lg]) Object.entries(SM_SAY[lg]).forEach(([k, v]) => k !== 'listen' && set.add(v));
     Object.values(T.help || {}).forEach(h => typeof h === 'string' && set.add(h));
     if (lg === 'ar') set.add(PAGE_INTRO);
+    if (typeof NEWS !== 'undefined') NEWS.forEach(n => n.b[lg] && set.add(n.b[lg]));
     if (lg === 'ar' && typeof AASST !== 'undefined') { AASST.forEach(x => set.add(x.a.ar)); Object.values(ATOURS).forEach(st => st.forEach(s => set.add(s.s.ar))); }
     (T.terms || []).concat(T.termsNS ? [T.termsNS] : []).forEach(x => set.add(voiceNum(x, lg)));
     out[lg] = [...set].map(s => s.trim()).filter(Boolean);
