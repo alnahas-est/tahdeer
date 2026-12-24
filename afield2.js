@@ -112,7 +112,7 @@ function careWashDue() {
   if (CARE === null || CARE_ERR) return [];
   const act = CARE.filter(x => x.status === 'active' && x.kind === 'wash'); if (!act.length) return [];
   const start = act.map(x => x.day).sort()[0], today = rDate(), out = [];
-  D_().equipment.forEach(e => {
+  D_().equipment.filter(e => e.cat !== 'car').forEach(e => {
     const last = act.filter(x => x.equipment_id === e.id).map(x => x.day).sort().pop() || null;
     const n = Math.floor((new Date(today) - new Date(last || start)) / 864e5);
     if (n >= CARE_DAYS_A) out.push({ e: e.id, last, n });

@@ -329,12 +329,33 @@ function aAlerts(al) {
 }
 
 /* ---------- المعدات (شاغر / ممتلئ) ---------- */
+const isCar = e => e && e.cat === 'car';
+// سيارات المؤسسة الميدانية (الوانيت، الجمس…): كل شي ينسجل عليها مثل القلاب
+function aCars(cars) {
+  const D = D_(), dd = (e, k) => e[k] ? (daysTo(e[k]) < 0 ? `<span class="tag red">منتهية</span>` : daysTo(e[k]) <= 30 ? `<span class="tag amber">${daysTo(e[k])} يوم</span>` : `<small class="mut">${e[k]}</small>`) : '<small class="amber">ما انسجلت</small>';
+  const card = e => {
+    const ws = activeCodes().filter(c => c.equipment_id === e.id);
+    return `<div class="truck ${e.status === 'broken' ? 'broken' : ''}" data-hl="eq-${esc(e.id)}">
+      <div class="sp"><b>🚗 ${esc(e.id)}</b>${e.status === 'broken' ? '<span class="tag red">معطلة</span>' : '<span class="tag green">شغّالة</span>'}</div>
+      <small class="mut">${esc(e.holder || 'حدد مستخدمها من «تعديل»')}${e.plate ? ' · لوحة ' + esc(e.plate) : ''}</small>
+      ${ws.length ? `<div class="slot">مع: ${ws.map(w => `<button class="lnk" data-w="${w.code}">${esc(w.name)}</button>`).join('، ')}</div>` : ''}
+      <div class="li"><span>الاستمارة</span>${dd(e, 'istimara_exp')}</div><div class="li"><span>التأمين</span>${dd(e, 'insurance_exp')}</div><div class="li"><span>الفحص الدوري</span>${dd(e, 'inspection_exp')}</div>
+      ${e.broken_note ? `<small class="red">${esc(e.broken_note)}</small>` : ''}
+      <div class="acts"><button class="ghost xs" data-a="eqEdit" data-id="${esc(e.id)}">تعديل</button><button class="ghost xs ${e.status === 'broken' ? '' : 'red'}" data-a="eqBroken" data-id="${esc(e.id)}">${e.status === 'broken' ? '✓ تم الإصلاح' : '🔧 بلاغ عطل'}</button></div>
+      <div class="acts"><button class="ghost xs" data-a="fsecGo" data-v="fuel">⛽ بنزين</button><button class="ghost xs" data-a="tsec" data-v="maint">🛠 صيانة</button><button class="ghost xs" data-a="fsecGo" data-v="accs">🚨 حادث</button><button class="ghost xs" data-a="fsecGo" data-v="viols">🚦 مخالفة</button></div></div>`;
+  };
+  return `<section class="card" data-hl="cars"><h3>🚗 سيارات المؤسسة الميدانية</h3>
+    <p class="mut sm">سيارات تشتغل للمؤسسة (مو قلابات). ينسجل عليها كل شي: الأعطال والصيانة والبنزين والحوادث والمخالفات، وتنبيه قبل انتهاء الاستمارة والتأمين والفحص.</p>
+    <div class="trucks">${cars.map(card).join('') || '<p class="mut">ما فيه سيارات. شغّل التحديث 29 أو أضفها من تحت.</p>'}</div>
+    <form data-f="carAdd" class="send wrap"><input name="eid" placeholder="اسم السيارة (مثل: وانيت 1380)" required><input name="pl" placeholder="رقم اللوحة"><input name="h" placeholder="مين يستخدمها"><button class="btn">إضافة سيارة</button></form></section>`;
+}
 function eqDrivers(id) { const cs = activeCodes().filter(c => c.equipment_id === id); return { day: cs.find(c => c.shift !== 'night'), night: cs.find(c => c.shift === 'night') }; }
 function aTrucks() {
   const tseg = `<div class="seg wide"><button data-a="tsec" data-v="drivers" class="${A.tsec !== 'maint' ? 'on' : ''}">🚚 السائقين</button><button data-a="tsec" data-v="maint" class="${A.tsec === 'maint' ? 'on' : ''}">🛠 الصيانة${maintBadge() ? ` <b class="dot">${maintBadge()}</b>` : ''}</button></div>`;
   if (A.tsec === 'maint') return '<h2>المعدات</h2>' + tseg + aMaint();
   const D = D_(); let full = 0, half = 0, empty = 0;
-  const cards = D.equipment.map(e => {
+  const cars = D.equipment.filter(isCar);
+  const cards = D.equipment.filter(e => !isCar(e)).map(e => {
     const d = eqDrivers(e.id), n = (d.day ? 1 : 0) + (d.night ? 1 : 0); n === 2 ? full++ : n === 1 ? half++ : empty++;
     const slot = (w, l) => w ? `<div class="slot">${l}: <button class="lnk" data-w="${w.code}">${esc(w.name)}</button> <small class="mut">${esc(pName(w.project_id))}</small></div>` : `<div class="slot free">${l}: <b>شاغر</b></div>`;
     return `<div class="truck ${e.status === 'broken' ? 'broken' : n === 0 ? 'empty' : n === 2 ? 'full' : ''}" data-hl="eq-${esc(e.id)}">
@@ -347,7 +368,8 @@ function aTrucks() {
   return `<h2>المعدات</h2>${tseg}<div class="kpis"><div><small>ممتلئ (نهار + ليل)</small><b>${full}</b></div><div><small>فيها شفت شاغر</small><b class="green">${half}</b></div><div><small>شاغرة تماماً</small><b class="amber">${empty}</b></div></div>
     <p class="mut sm">كل معدة لها سائق نهار وسائق ليل كحد أقصى. التعيين من صفحة العامل ← «التعيين».</p>
     <div class="trucks">${cards || '<p class="mut">أضف المعدات</p>'}</div>
-    <form data-f="eqAdd" class="card send wrap"><input name="eid" placeholder="رقم المعدة" required><input name="pl" placeholder="رقم اللوحة"><input name="k" placeholder="النوع (قلاب…)"><button class="btn">إضافة معدة</button></form>`;
+    <form data-f="eqAdd" class="card send wrap"><input name="eid" placeholder="رقم المعدة" required><input name="pl" placeholder="رقم اللوحة"><input name="k" placeholder="النوع (قلاب…)"><button class="btn">إضافة معدة</button></form>
+    ${aCars(cars)}`;
 }
 
 /* ---------- العمال ---------- */
@@ -856,11 +878,12 @@ async function aAct(act, d, el, ev) {
     }
     case 'winAdd': return run(sb.from('ot_windows').insert({ project_id: +d.p, from_day: el.f.value, to_day: el.t.value, until_t: el.u.value || null, note: el.n.value || null }), 'أُضيف الأوفر تايم المعتمد');
     case 'winDel': if (!confirm('حذف؟')) return; return run(sb.from('ot_windows').delete().eq('id', d.id), 'حُذف');
+    case 'carAdd': { const r = await run(sb.from('equipment').insert({ id: el.elements.eid.value.trim(), plate: el.elements.pl.value.trim() || null, kind: el.elements.eid.value.trim().split(' ')[0], cat: 'car', holder: el.elements.h.value.trim() || null }), 'أُضيفت السيارة'); return r; }
     case 'eqAdd': return run(sb.from('equipment').insert({ id: el.elements.eid.value.trim(), plate: el.elements.pl.value.trim() || null, kind: el.elements.k.value.trim() || null }), 'أُضيفت المعدة');
     case 'eqBroken': { const e = eqOf(d.id); if (e.status === 'broken') return run(sb.from('equipment').update({ status: 'ok', broken_note: null }).eq('id', d.id), 'المعدة سليمة'); const n = prompt('وصف العطل:'); if (n == null) return; return run(sb.from('equipment').update({ status: 'broken', broken_note: n }).eq('id', d.id), 'تم تعليم المعدة كمعطلة'); }
     case 'eqEdit': {
       const e = eqOf(d.id);
-      const s = sheet(`<h3>المعدة ${esc(e.id)}</h3><form class="frm1" id="ef"><label>رقم اللوحة<input name="plate" value="${esc(e.plate || '')}"></label><label>النوع<input name="kind" value="${esc(e.kind || '')}"></label><label>المشروع<select name="project_id"><option value="">—</option>${D.projects.map(p => `<option value="${p.id}" ${e.project_id === p.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select></label><label>انتهاء الاستمارة<input name="istimara_exp" type="date" value="${e.istimara_exp || ''}"></label><label>انتهاء التأمين<input name="insurance_exp" type="date" value="${e.insurance_exp || ''}"></label><label>الفحص الدوري ينتهي<input name="inspection_exp" type="date" value="${e.inspection_exp || ''}"></label><label>انتهاء بطاقة التشغيل (كرت التشغيل)<input name="opcard_exp" type="date" value="${e.opcard_exp || ''}"></label><label>ملاحظة<input name="note" value="${esc(e.note || '')}"></label></form><div class="row2"><button class="ghost" id="ex">إلغاء</button><button class="btn" id="es">حفظ</button></div>`, 'rtl');
+      const s = sheet(`<h3>المعدة ${esc(e.id)}</h3><form class="frm1" id="ef"><label>رقم اللوحة<input name="plate" value="${esc(e.plate || '')}"></label><label>النوع<input name="kind" value="${esc(e.kind || '')}"></label><label>المشروع<select name="project_id"><option value="">—</option>${D.projects.map(p => `<option value="${p.id}" ${e.project_id === p.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select></label><label>انتهاء الاستمارة<input name="istimara_exp" type="date" value="${e.istimara_exp || ''}"></label><label>انتهاء التأمين<input name="insurance_exp" type="date" value="${e.insurance_exp || ''}"></label><label>الفحص الدوري ينتهي<input name="inspection_exp" type="date" value="${e.inspection_exp || ''}"></label><label>انتهاء بطاقة التشغيل (كرت التشغيل)<input name="opcard_exp" type="date" value="${e.opcard_exp || ''}"></label><label>نوعها<select name="cat"><option value="truck" ${isCar(e) ? '' : 'selected'}>قلاب / معدة</option><option value="car" ${isCar(e) ? 'selected' : ''}>سيارة ميدانية للمؤسسة</option></select></label><label>مين يستخدمها<input name="holder" value="${esc(e.holder || '')}" placeholder="مثل: المشرف الميداني"></label><label>ملاحظة<input name="note" value="${esc(e.note || '')}"></label></form><div class="row2"><button class="ghost" id="ex">إلغاء</button><button class="btn" id="es">حفظ</button></div>`, 'rtl');
       { // أرشيف المعدة: صور المخالفات وملفات الحوادث
         const vs = (D.viols || []).filter(v => v.equipment_id === e.id && v.photo_path), as = (D.accs || []).filter(x => x.equipment_id === e.id && (x.media || []).length);
         s.q('#ef').insertAdjacentHTML('afterend', `<div class="card sm"><h4 style="margin:0 0 6px">🗂 أرشيف المعدة</h4>${vs.length || as.length ? '' : '<p class="mut sm">ما فيه صور مخالفات أو ملفات حوادث على هذي المعدة.</p>'}
