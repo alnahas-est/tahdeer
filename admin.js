@@ -103,7 +103,7 @@ const pName = id => (D_().projects.find(p => p.id === id) || {}).name || '—';
 const eqOf = id => D_().equipment.find(e => e.id === id);
 const activeCodes = () => D_().codes.filter(c => c.status === 'active');
 const attOf = (code, ds) => D_().att.find(a => a.code === code && a.day === ds);
-const ctxFor = c => ({ att: D_().att.filter(a => a.code === c.code), stops: D_().stops.filter(s => s.code === c.code), excuses: D_().excuses.filter(e => e.code === c.code), leaves: D_().leaves.filter(l => l.code === c.code), items: D_().items.filter(i => i.code === c.code), advs: D_().advs.filter(a => a.code === c.code), shifts: D_().shifts, wins: D_().wins, slip: D_().slips.find(s => s.code === c.code), warns: (D_().warns || []).filter(w => w.code === c.code) });
+const ctxFor = c => ({ jobsDays: c.open_shift ? (D_().jobs || []).filter(j => j.tech_code === c.code && j.arrive_at).map(j => rDate(j.arrive_at)) : [], att: D_().att.filter(a => a.code === c.code), stops: D_().stops.filter(s => s.code === c.code), excuses: D_().excuses.filter(e => e.code === c.code), leaves: D_().leaves.filter(l => l.code === c.code), items: D_().items.filter(i => i.code === c.code), advs: D_().advs.filter(a => a.code === c.code), shifts: D_().shifts, wins: D_().wins, slip: D_().slips.find(s => s.code === c.code), warns: (D_().warns || []).filter(w => w.code === c.code) });
 const payOf = (c, ym = A.ym) => payCalc(c, ym, ctxFor(c));
 const thumb = (p, cls = 'th') => mediaTag(p, cls);
 
@@ -189,19 +189,20 @@ const shiftDayOf = (c, sh) => sh.kind === 'night' && rHour() < 12 && A.day === r
 /* ---------- اليوم ---------- */
 function aToday() {
   const D = D_(), list = activeCodes().filter(c => !A.proj || String(c.project_id) === String(A.proj));
-  const cnt = { on: 0, stop: 0, done: 0, abs: 0, leave: 0, none: 0 };
+  const cnt = { on: 0, stop: 0, done: 0, abs: 0, leave: 0, none: 0, open: 0 };
   const cards = list.map(c => {
     const sh = shiftOf(c, D.shifts), ds = shiftDayOf(c, sh), a = attOf(c.code, ds), p = D.projects.find(p => p.id === (a?.project_id || c.project_id));
     const stops = D.stops.filter(s => s.code === c.code && s.day === ds), open = stops.find(s => !s.ended_at), ex = D.excuses.find(e => e.code === c.code && e.day === ds), lv = leaveOn(D.leaves.filter(l => l.code === c.code), ds);
     let stt, k;
     if (lv) { stt = '<span class="tag blue">🌴 إجازة</span>'; k = 'leave'; }
+    else if (!a && c.open_shift) { const nj = (D.jobs || []).filter(j => j.tech_code === c.code && j.arrive_at && rDate(j.arrive_at) === ds).length; stt = `<span class="tag blue">○ دوام مفتوح${nj ? ` · ${nj} شغلة اليوم` : ''}</span>`; k = 'open'; }
     else if (!a) { if (ex) { stt = `<span class="tag red">${ex.kind === 'sick' ? '🩺 مريض' : '✕ غائب بعذر'}</span>`; k = 'abs'; } else { stt = isFri(ds) ? '<span class="tag">☆ جمعة</span>' : '<span class="tag red">لم يسجل</span>'; k = 'none'; } }
     else if (!a.out_at) { stt = open ? '<span class="tag amber">⏸ متوقف</span>' : '<span class="tag green">● على رأس العمل</span>'; k = open ? 'stop' : 'on'; }
     else { stt = `<span class="tag">أنهى · ${hT(netMs(a, sh, D.stops))}</span>`; k = 'done'; }
     cnt[k]++;
     const far = a && a.in_dist != null && p && a.in_dist > (p.radius_m || 300);
-    const lateMin = a?.in_at ? Math.round((new Date(a.in_at) - at(ds, sh.start)) / 6e4) : 0;
-    const ended = a && !a.out_at && Date.now() > +shiftEnd(ds, sh) + 2 * H;
+    const lateMin = a?.in_at && !c.open_shift ? Math.round((new Date(a.in_at) - at(ds, sh.start)) / 6e4) : 0;
+    const ended = a && !c.open_shift && !a.out_at && Date.now() > +shiftEnd(ds, sh) + 2 * H;
     const bad = a?.checklist ? Object.entries(a.checklist).filter(x => x[1] === 'bad').map(x => L.ar.ci[x[0]] || x[0]) : [];
     return `<div class="wcard k-${k}" data-hl="w-${c.code}">
       <div class="wtop"><div class="ph2">${thumb(a?.in_photo)}${a?.out_photo ? thumb(a.out_photo) : ''}</div>
@@ -221,7 +222,7 @@ function aToday() {
         
       </div></div>`;
   }).join('');
-  return `${aPushCard()}<div class="sp"><h2>الحضور</h2><div class="hr"><input type="date" data-ch="day" value="${A.day}" class="auto">${projSel()}</div></div>
+  return `${aPushCard()}${aArriveCard()}<div class="sp"><h2>الحضور</h2><div class="hr"><input type="date" data-ch="day" value="${A.day}" class="auto">${projSel()}</div></div>
     <div class="kpis k6"><div><small>على رأس العمل</small><b class="green">${cnt.on}</b></div><div><small>متوقف</small><b class="amber">${cnt.stop}</b></div><div><small>أنهى</small><b>${cnt.done}</b></div><div><small>غائب</small><b class="red">${cnt.abs}</b></div><div><small>إجازة</small><b>${cnt.leave}</b></div><div><small>لم يسجل</small><b class="red">${cnt.none}</b></div></div>
     ${cards || '<p class="mut">لا يوجد عمال. عيّن رموزاً من تبويب «العمال».</p>'}`;
 }
@@ -234,9 +235,9 @@ function alerts() {
   activeCodes().forEach(c => {
     const sh = shiftOf(c, D.shifts), sday = sh.kind === 'night' && rHour() < 12 ? addDays(ds, -1) : ds, a = attOf(c.code, sday);
     const lv = leaveOn(D.leaves.filter(l => l.code === c.code), sday);
-    if (!lv && !a && !isFri(sday) && Date.now() > +at(sday, sh.start) + s.late_grace * 6e4 && !D.excuses.some(e => e.code === c.code && e.day === sday)) out.push(['late', `${c.name} لم يسجل بداية الدوام (متأخر أكثر من ${s.late_grace} دقيقة)`, c.code, `day|${c.code}|${sday}`]);
+    if (!c.open_shift && !lv && !a && !isFri(sday) && Date.now() > +at(sday, sh.start) + s.late_grace * 6e4 && !D.excuses.some(e => e.code === c.code && e.day === sday)) out.push(['late', `${c.name} لم يسجل بداية الدوام (متأخر أكثر من ${s.late_grace} دقيقة)`, c.code, `day|${c.code}|${sday}`]);
     D.att.filter(x => x.code === c.code && x.day >= addDays(rDate(), -2) && /خارج وقت التسجيل/.test(x.note || '')).forEach(x => out.push(['late', `${c.name}: ${x.note} (${x.day})`, c.code, `day|${c.code}|${x.day}`]));
-    D.att.filter(x => x.code === c.code && x.in_at && !x.out_at && Date.now() > +shiftEnd(x.day, shiftOf(c, D.shifts)) + 2 * H).forEach(x => out.push(['forgot', `${c.name}: دوام منسي يوم ${x.day} (لم يسجل النهاية)`, c.code, `day|${c.code}|${x.day}`]));
+    D.att.filter(x => !c.open_shift && x.code === c.code && x.in_at && !x.out_at && Date.now() > +shiftEnd(x.day, shiftOf(c, D.shifts)) + 2 * H).forEach(x => out.push(['forgot', `${c.name}: دوام منسي يوم ${x.day} (لم يسجل النهاية)`, c.code, `day|${c.code}|${x.day}`]));
     const p = D.projects.find(p => p.id === a?.project_id);
     if (a && a.in_dist != null && p && a.in_dist > (p.radius_m || 300)) out.push(['far', `${c.name} سجل خارج نطاق المشروع (${a.in_dist} م)`, c.code, `day|${c.code}|${a.day}`]);
     if (!c.name_en) out.push(['doc', `${c.name}: الاسم بالإنجليزي غير مسجل (التمشيط يطلع بالعربي)`, c.code, `w|${c.code}|data`]);
@@ -403,6 +404,7 @@ function aManage(code) {
       <label>الكفالة<select name="sponsored" ${ro}><option value="true" ${c.sponsored ? 'selected' : ''}>على الكفالة</option><option value="false" ${!c.sponsored ? 'selected' : ''}>خارج الكفالة</option></select></label>
       ${canMoney() ? `<label>الراتب الشهري<input name="salary" type="number" value="${v('salary')}" dir="ltr" ${isMgr() ? '' : 'disabled'}></label>` : ''}
       <label>البنشري (يستقبل طلبات الصيانة)<select name="is_tech" ${ro}><option value="false">لا</option><option value="true" ${c.is_tech ? 'selected' : ''}>نعم — بنشري</option></select></label>
+      <label data-hl="openshift">الدوام<select name="open_shift" ${ro}><option value="false">بوقت محدد (حسب الوردية)</option><option value="true" ${c.open_shift ? 'selected' : ''}>مفتوح — يسجّل أي وقت (راتب شهري ثابت)</option></select></label>
       <label>أول يوم عمل فعلي<input name="start_date" type="date" value="${v('start_date')}" ${isMgr() ? '' : 'disabled'}></label>
       ${ro ? '' : '<button type="button" class="btn" data-a="saveData" data-c="' + code + '">حفظ البيانات</button>'}</form>
       <section class="card" data-hl="docs"><div class="sp"><h3>أرشيف الوثائق</h3>${ro ? '' : `<button class="ghost xs" data-a="docAdd" data-c="${code}">+ إضافة وثيقة</button>`}</div>
@@ -467,7 +469,7 @@ function dayTable(c, p, showMoney) {
   const D = D_();
   return `<div class="tsw"><table class="tbl"><tr><th>التاريخ</th><th>اليوم</th><th>الدوام</th><th>المعدة</th><th>الساعات</th><th>أوفر تايم</th>${showMoney ? '<th>المستحق</th>' : ''}<th>العذر</th><th></th></tr>
     ${p.days.filter(d => d.kind !== 'na' || d.a).map(d => `<tr class="k-${d.kind}"><td>${d.icon} ${d.ds.slice(5)}</td><td>${new Date(d.ds + 'T12:00:00Z').toLocaleDateString('ar-SA-u-ca-gregory', { weekday: 'short' })}</td>
-      <td>${d.a?.in_at ? fT(d.a.in_at) + '–' + (d.a.out_at ? fT(d.a.out_at) : '…') : d.lv ? 'إجازة' : ''}${d.late ? ` <small class="red">تأخر ${d.late}د</small>` : ''}</td><td>${esc(d.a?.equipment_id || '')}</td>
+      <td>${d.a?.in_at ? fT(d.a.in_at) + '–' + (d.a.out_at ? fT(d.a.out_at) : '…') : d.lv ? 'إجازة' : d.open ? '<small class="mut">دوام مفتوح</small>' : ''}${d.late ? ` <small class="red">تأخر ${d.late}د</small>` : ''}</td><td>${esc(d.a?.equipment_id || '')}</td>
       <td>${d.h ? hNum(d.h) : ''}</td><td>${d.ot ? hNum(d.ot) + (d.otOk === false ? ' ⏳' : '') : d.otUnclaimed ? `<small class="mut">${hNum(d.otUnclaimed)} غير مسجل</small>` : ''}</td>
       ${showMoney ? `<td>${d.kind === 'na' || d.kind === 'pre' || d.kind === 'today' ? '' : money(d.amt + d.otAmt)}</td>` : ''}
       <td>${d.e ? excTag(d.e) + (d.e.decision === 'reject' && !d.e.forgiven_at && isOwnerR() ? ` <button class="ghost xs green" data-a="forgive" data-id="${d.e.id}">🤝 مسامحة</button>` : '') : ''}</td><td>${role() !== 'accountant' ? `<button class="ghost xs" data-a="editDay" data-c="${c.code}" data-d="${d.ds}">تعديل</button>` : ''}</td></tr>`).join('')}</table></div>`;
@@ -726,13 +728,13 @@ async function aAct(act, d, el, ev) {
     case 'addCodes': { const r = await sb.rpc('add_codes', { n: 10 }); if (r.error) return toast(friendly(r.error), true); toast('أُنشئت ' + r.data + ' أكواد'); await aLoad(); return aRender(); }
     case 'saveData': {
       const o = {}; new FormData($('#cf2')).forEach((v, k) => o[k] = v === '' ? null : v);
-      if (o.sponsored != null) o.sponsored = o.sponsored === 'true'; if (o.is_tech != null) o.is_tech = o.is_tech === 'true'; if (o.salary != null) o.salary = +o.salary;
+      if (o.sponsored != null) o.sponsored = o.sponsored === 'true'; if (o.is_tech != null) o.is_tech = o.is_tech === 'true'; if (o.open_shift != null) o.open_shift = o.open_shift === 'true'; if (o.salary != null) o.salary = +o.salary;
       if (o.iqama_no) { o.iqama_no = toLatin(o.iqama_no); if (!/^[12]\d{9}$/.test(o.iqama_no)) return toast('رقم الهوية: 10 أرقام يبدأ بـ 1 أو 2', true); }
       if (o.phone) { o.phone = normPhone(o.phone); if (!/^05\d{8}$/.test(o.phone)) return toast('الجوال يبدأ بـ 05 (10 أرقام)', true); }
       // لو التحديث 23 ما اشتغل، الحقول الفاضية للعقد ما تخرب الحفظ
       if (o.contract_start == null && o.contract_end == null && !cOf(d.c)?.contract_start && !cOf(d.c)?.contract_end) { delete o.contract_start; delete o.contract_end; }
       if (o.contract_start && o.contract_end && o.contract_end < o.contract_start) return toast('نهاية العقد قبل بدايته', true);
-      { const r = await sb.from('codes').update(o).eq('code', d.c); if (r.error && /contract_/.test(errMsg(r.error))) return toast('شغّل التحديث رقم 23 في Supabase أولاً', true); return run(Promise.resolve(r), 'تم الحفظ'); }
+      { const r = await sb.from('codes').update(o).eq('code', d.c); if (r.error && /contract_/.test(errMsg(r.error))) return toast('شغّل التحديث رقم 23 في Supabase أولاً', true); if (r.error && /open_shift/.test(errMsg(r.error))) return toast('شغّل التحديث رقم 30 في Supabase أولاً', true); return run(Promise.resolve(r), 'تم الحفظ'); }
     }
     case 'undo': {
       const U = { ot: ['attendance', 'id', { ot_status: null }, 'يرجع الأوفر تايم بانتظار الاعتماد'], photo: ['attendance', 'id', { photo_ok: null }, 'ترجع الصورة بدون قرار'], late: ['codes', 'code', { late_ok_day: null }, 'يلغى السماح بالتأخير'],
@@ -934,7 +936,7 @@ async function aAct(act, d, el, ev) {
     }
     case 'csvDays': case 'csvDaysExc': {
       const rows = [['التاريخ', 'الرمز', 'العامل', 'الحالة', 'البداية', 'النهاية', 'المعدة', 'العداد بداية', 'العداد نهاية', 'الساعات', 'أوفر تايم', 'العذر', 'قرار العذر']];
-      activeCodes().forEach(c => payOf(c).days.filter(x => x.kind !== 'na' && x.kind !== 'pre' && (act === 'csvDays' || x.e)).forEach(x => rows.push([x.ds, c.code, c.name, { full: 'كامل', short: 'ناقص', none: 'بدون تسجيل', abs: 'غياب', sick: 'مرض', leave: 'إجازة', fri: 'جمعة', live: 'جاري', today: 'اليوم', susp: 'موقوف (جزاء)' }[x.kind] || x.kind, x.a?.in_at ? fT(x.a.in_at) : '', x.a?.out_at ? fT(x.a.out_at) : '', x.a?.equipment_id || '', x.a?.meter_in ?? '', x.a?.meter_out ?? '', hNum(x.h) || '', hNum(x.ot) || '', x.e?.text || '', x.e ? ({ pending: 'بانتظار القرار', reject: 'مرفوض', hours: 'حسب ساعاته', full: 'يوم كامل', p75: '75%', half: 'نصف يوم', custom: 'مبلغ محدد' }[x.e.decision] || x.e.decision) + (x.e.forgiven_at ? ' (سومح)' : '') : ''])));
+      activeCodes().forEach(c => payOf(c).days.filter(x => x.kind !== 'na' && x.kind !== 'pre' && (act === 'csvDays' || x.e)).forEach(x => rows.push([x.ds, c.code, c.name, { full: 'كامل', open: 'دوام مفتوح', short: 'ناقص', none: 'بدون تسجيل', abs: 'غياب', sick: 'مرض', leave: 'إجازة', fri: 'جمعة', live: 'جاري', today: 'اليوم', susp: 'موقوف (جزاء)' }[x.kind] || x.kind, x.a?.in_at ? fT(x.a.in_at) : '', x.a?.out_at ? fT(x.a.out_at) : '', x.a?.equipment_id || '', x.a?.meter_in ?? '', x.a?.meter_out ?? '', hNum(x.h) || '', hNum(x.ot) || '', x.e?.text || '', x.e ? ({ pending: 'بانتظار القرار', reject: 'مرفوض', hours: 'حسب ساعاته', full: 'يوم كامل', p75: '75%', half: 'نصف يوم', custom: 'مبلغ محدد' }[x.e.decision] || x.e.decision) + (x.e.forgiven_at ? ' (سومح)' : '') : ''])));
       return csvDownload(`أيام-${A.ym}${act === 'csvDaysExc' ? '-أعذار' : ''}.csv`, rows, act === 'csvDaysExc' ? 'الأيام التي فيها أعذار' : 'سجل أيام العمل');
     }
     default: return aActField(act, d, el, ev, run);

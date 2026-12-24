@@ -11,10 +11,12 @@ async function smLoad(force) {
   SM.busy = true;
   try {
     const from = addDays(rDate(), -30);
-    const [a, b] = await Promise.all([
+    const [a, b, k] = await Promise.all([
       sb.from('staff_seen').select('*').gte('day', from).order('day', { ascending: false }),
-      sb.rpc('staff_audit_counts')
+      sb.rpc('staff_audit_counts'),
+      sb.from('staff_checkins').select('*').gte('day', from).order('at', { ascending: false })
     ]);
+    SM.chk = k.error ? null : k.data || [];
     if (a.error) throw a.error;
     SM.seen = a.data || []; SM.counts = b.error ? [] : b.data || []; SM.err = null; SM.at = Date.now();
   } catch (e) { SM.err = /staff_seen|staff_audit|schema|function/i.test(errMsg(e)) ? 'fix17' : errMsg(e); }
@@ -53,6 +55,7 @@ function aStaffMon() {
       <div class="grid3"><div><small>آخر ظهور</small><b class="${last && Date.now() - new Date(last.last_at) < 15 * 6e4 ? 'green' : ''}">${esc(agoAr(last?.last_at))}</b></div>
         <div><small>اليوم</small><b>${td ? `${fT(td.first_at)}<br><small>إلى</small> ${fT(td.last_at)}` : '—'}</b></div>
         <div><small>تعديلات اليوم / ٧ أيام</small><b>${+c.today || 0} / ${+c.d7 || 0}</b></div></div>
+      ${(() => { const k = (SM.chk || []).filter(x => x.uid === s.id && x.day === today); return k.length ? `<small>📍 وصل الموقع: ${k.map(x => fT(x.at) + (x.project_id ? ' · ' + esc(pName(x.project_id)) : '')).join('، ')}</small>` : ''; })()}
       <small class="mut">دخل ${days7} من آخر ٧ أيام${last?.ua ? ' · ' + devAr(last.ua) : ''}</small></button>`;
   }).join('');
   return `<h2>متابعة الإدارة</h2><p class="mut sm">المدير التنفيذي والمشرفين والمحاسب: متى دخلوا، وكم تعديل سووا. اضغط على أي شخص تشوف كل شي سواه. (هذي الصفحة لك أنت بس)</p>
@@ -70,8 +73,44 @@ function aStaffOne(uid) {
   return `<div class="sp"><h2>${esc(s.name || s.email)}</h2><button class="ghost xs" data-a="smBack">رجوع</button></div>
     <p><span class="tag">${esc(ROLE_AR[s.role] || s.role)}</span> <small class="mut" dir="ltr">${esc(s.email || '')}</small></p>
     <h3>الدخول آخر ١٤ يوم</h3><div class="tsw"><table class="tbl"><tr><th>اليوم</th><th>أول دخول</th><th>آخر نشاط</th><th>مرات الفتح</th><th>تعديلات</th></tr>${days}</table></div>
+    ${(() => { const k = (SM.chk || []).filter(x => x.uid === uid); return SM.chk == null ? '' : `<h3>📍 تسجيل الوصول للمواقع</h3>${k.length ? `<section class="card">${k.map(chkLine).join('')}</section>` : '<p class="mut">ما سجّل وصول آخر ٣٠ يوم.</p>'}`; })()}
     <h3>كل تعديلاته (آخر ٣٠٠)</h3>
     ${!au ? '<p class="mut">جاري التحميل…</p>' : au.err ? `<div class="bar bad">${esc(au.err)}</div>` : au.length ? `<section class="card">${au.map(auditLine).join('')}</section>` : '<p class="mut">ما سوّى أي تعديل.</p>'}`;
+}
+
+/* ---------- تسجيل وصول المشرف الميداني للموقع (صورة + موقع) ---------- */
+const AR_ = { list: null, busy: false, err: null };
+const chkLine = x => `<div class="li"><span>${thumb(x.photo_path, 'th sm')} <b>${x.day} · ${fT(x.at)}</b><br><small class="mut">${esc(x.project_id ? pName(x.project_id) : 'بدون مشروع')}${x.dist_m != null ? ` · <span class="${x.dist_m > 500 ? 'red' : ''}">${x.dist_m} م من الموقع</span>` : x.lat == null ? ' · <span class="red">بدون موقع</span>' : ''}${x.note ? ' · ' + esc(x.note) : ''}</small></span></div>`;
+async function arLoad() {
+  if (AR_.busy) return; AR_.busy = true;
+  const r = await sb.from('staff_checkins').select('*').eq('uid', S.session.user.id).gte('day', addDays(rDate(), -6)).order('at', { ascending: false });
+  AR_.busy = false; AR_.err = r.error ? (/staff_checkins|schema/i.test(errMsg(r.error)) ? 'fix30' : errMsg(r.error)) : null; AR_.list = r.data || [];
+  if (A.tab === 'today') aRender(true);
+}
+function aArriveCard() {
+  if (role() !== 'supervisor') return '';
+  if (AR_.list == null && !AR_.err) arLoad();
+  if (AR_.err === 'fix30') return '<div class="bar warn">تسجيل الوصول: شغّل التحديث رقم 30 في Supabase.</div>';
+  const td = (AR_.list || []).filter(x => x.day === rDate());
+  return `<section class="card" data-hl="arrive"><div class="sp"><b>📍 تسجيل وصولي للموقع</b><button class="btn sm" data-a="arrive">📷 وصلت</button></div>
+    <small class="mut">كل ما توصل موقع: صوّر نفسك، ويتسجّل الوقت والمكان للرئيس.</small>
+    ${td.length ? td.map(chkLine).join('') : '<p class="mut sm">ما سجّلت وصول اليوم.</p>'}</section>`;
+}
+async function arriveNow() {
+  const D = D_(), ps = D.projects || [];
+  const el = sheet(`<h3>📍 تسجيل وصول</h3><label class="fl">الموقع / المشروع<select id="ap"><option value="">— بدون —</option>${ps.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select></label>
+    <label class="fl">ملاحظة (اختياري)<input id="an" maxlength="300"></label>
+    <div class="row2"><button class="ghost" id="ac">إلغاء</button><button class="btn" id="ao">📷 صوّر نفسك</button></div>`);
+  const r = await new Promise(res => { el.q('#ac').onclick = () => { el.close(); res(null); }; el.q('#ao').onclick = () => { const v = { p: el.q('#ap').value, n: el.q('#an').value.trim() }; el.close(); res(v); }; });
+  if (!r) return;
+  const loc = getLoc(), ph = await capture('selfie'); if (!ph) return;
+  const g = await loc;
+  try {
+    const path = await uploadAdmin(ph);
+    const x = await sb.from('staff_checkins').insert({ project_id: r.p ? +r.p : null, lat: g?.lat ?? null, lng: g?.lng ?? null, photo_path: path, note: r.n || null });
+    if (x.error) return toast(/staff_checkins|schema/i.test(errMsg(x.error)) ? 'شغّل التحديث رقم 30 في Supabase' : errMsg(x.error), true);
+    toast(g ? 'تم تسجيل وصولك ✅' : 'تم التسجيل بدون موقع (شغّل الـGPS)'); AR_.list = null; arLoad();
+  } catch (e) { toast(errMsg(e), true); }
 }
 
 /* الربط مع لوحة الإدارة */
@@ -79,5 +118,6 @@ const _aActStaff = aActField;
 aActField = async function (act, d, el, ev, run) {
   if (act === 'smOne') { A.smUid = d.id; SM.audit[d.id] = null; return aRender(); }
   if (act === 'smBack') { A.smUid = null; return aRender(); }
+  if (act === 'arrive') return arriveNow();
   return _aActStaff(act, d, el, ev, run);
 };

@@ -227,7 +227,7 @@ function wRender() {
   const expSoon = [me.iqama_exp, me.license_exp, me.driver_card_exp].some(d => d && daysTo(d) <= 30);
   app().innerHTML = `<div class="wk">
     ${brandStripe()}<header class="whead"><div><h2>${esc(T.hello)} ${esc((me.name || '').split(' ')[0])}</h2>
-      <small>${esc(sh.name)} · ${fTT(sh.start, S.lang)} – ${fTT(sh.end, S.lang)}</small>
+      <small>${me.open_shift ? '○ ' + esc(openT().short) : `${esc(sh.name)} · ${fTT(sh.start, S.lang)} – ${fTT(sh.end, S.lang)}`}</small>
       <small dir="ltr">#${esc(me.code)}${eq ? ' · ' + esc(eq.id) + (eq.plate ? ' · ' + esc(eq.plate) : '') : ''}${W.proj ? ' · ' + esc(W.proj.name) : ''}</small></div>
       <div class="hr">${langBar()}<button class="ghost sm" id="lo">${esc(T.logout)}</button></div></header>
     ${!navigator.onLine ? `<div class="bar warn">${esc(T.offl)}</div>` : ''}
@@ -272,13 +272,14 @@ function wHome(v, sh, eq) {
   if (prevOpen) html += `<div class="card warnc"><b>⏳ ${prevOpen.day} — ${fT(prevOpen.in_at, lg)}</b><button class="btn dark big" data-act="out" data-day="${prevOpen.day}">${ICON.cam}${esc(T.checkOut)}</button></div>`;
   if (lvNow) html += `<section class="card state done"><div class="pill">🌴 ${esc(T.onLeave)}</div><p class="mut">${lvNow.from_day}${lvNow.to_day ? ' → ' + lvNow.to_day : ''}</p></section>`;
   else if (!a) {
-    const okWin = inWindow(sh) || me.late_ok_day === ds;
+    const okWin = me.open_shift || inWindow(sh) || me.late_ok_day === ds;
+    if (me.open_shift) html += `<div class="bar ok" data-hl="openshift">○ ${esc(openT().note)}</div>`;
     if (eq && eq.status === 'broken' && !(me.temp_day === ds)) html += `<div class="bar bad">🔧 ${esc(T.truckBroken)}</div>`;
     else if (!eq && !me.is_tech) html += `<div class="bar warn">${esc(T.noTruck)}</div>`;
     if (exToday) html += `<section class="card state done"><div class="pill">${exToday.kind === 'sick' ? '🩺' : '✕'} ${esc(T.absT)}</div><p>${esc(exToday.text || '')}</p>${exStatus(exToday)}</section>`;
     else if (okWin) html += `<section class="hero2"><button class="ring" data-act="in">${ICON.cam}<span>${esc(T.checkIn)}</span></button><p class="mut">${esc(T.tapIn)}</p></section>`;
     else html += `<section class="card state done"><div class="pill">🔒 ${esc(T.closed)}</div><p>${esc(T.opensAt.replace('{a}', fTT(openAt(sh), lg)).replace('{b}', fTT(sh.end || sh.last_in, lg)))}</p><p class="mut sm">${esc(T.viewOnly)}</p></section>`;
-    if (!exToday) html += `<button class="ghost wide" data-act="absent">✕ ${esc(T.notWorked)}</button>`;
+    if (!exToday && !me.open_shift) html += `<button class="ghost wide" data-act="absent">✕ ${esc(T.notWorked)}</button>`;
   } else {
     const wk = netMs(a, sh, v.stops), end = shiftEnd(ds, sh), left = end - Date.now();
     const ex = Math.max(0, wk - std), F = isFri(ds);
@@ -288,21 +289,21 @@ function wHome(v, sh, eq) {
       <div class="grid3">
         <div><small>${esc(T.inAt)}</small><b>${fT(a.in_at, lg)}</b></div>
         <div><small>${esc(T.outAt)}</small><b>${a.out_at ? fT(a.out_at, lg) : '—'}</b></div>
-        <div><small>${a.out_at ? esc(T.shiftH) : left >= 0 ? esc(T.left) : esc(T.extra)}</small><b>${a.out_at ? s.std_hours + ' ' + (HU[lg] || HU.ar)[0] : hT(Math.abs(left), lg)}</b></div>
+        ${me.open_shift ? `<div><small>○</small><b class="sm">${esc(openT().short)}</b></div>` : `<div><small>${a.out_at ? esc(T.shiftH) : left >= 0 ? esc(T.left) : esc(T.extra)}</small><b>${a.out_at ? s.std_hours + ' ' + (HU[lg] || HU.ar)[0] : hT(Math.abs(left), lg)}</b></div>`}
       </div>
       ${a.meter_in != null ? `<p class="mut sm">🔢 ${a.meter_in}${a.meter_out != null ? ' → ' + a.meter_out : ''}</p>` : ''}
-      ${!a.out_at ? `<div class="prog"><i style="width:${Math.min(100, wk / std * 100)}%"></i></div>` : ''}
+      ${!a.out_at && !me.open_shift ? `<div class="prog"><i style="width:${Math.min(100, wk / std * 100)}%"></i></div>` : ''}
     </section>`;
-    if (!F && (!a.out_at || a.ot_claim)) html += `<label class="card otbox"><input type="checkbox" id="otc" data-day="${ds}" ${a.ot_claim ? 'checked' : ''} ${a.out_at ? 'disabled' : ''}> <b>🌙 ${esc(T.otToggle)}</b>
+    if (!me.open_shift && !F && (!a.out_at || a.ot_claim)) html += `<label class="card otbox"><input type="checkbox" id="otc" data-day="${ds}" ${a.ot_claim ? 'checked' : ''} ${a.out_at ? 'disabled' : ''}> <b>🌙 ${esc(T.otToggle)}</b>
       ${a.ot_claim && a.ot_reason ? `<div class="mut sm">📝 ${esc(a.ot_reason)}</div>` : ''}${a.ot_claim && ex > 0 ? `<div class="otc">${esc(T.otNow.replace('{h}', hT(ex, lg)).replace('{sar}', money(hNum(ex) * s.ot_rate)))}</div>` : ''}</label>`;
-    if (F && wk > 0) html += `<div class="card otbox"><b>☆🌙 ${esc(T.otNow.replace('{h}', hT(wk, lg)).replace('{sar}', money(hNum(wk) * s.ot_rate)))}</b></div>`;
+    if (!me.open_shift && F && wk > 0) html += `<div class="card otbox"><b>☆🌙 ${esc(T.otNow.replace('{h}', hT(wk, lg)).replace('{sar}', money(hNum(wk) * s.ot_rate)))}</b></div>`;
     if (!a.out_at) {
       if (open) html += `<div class="card warnc"><b>${esc(T.openStop)} ${fT(open.started_at, lg)}</b> — ${esc(T.r[open.reason] || open.reason)}
           <button class="btn green big" data-act="stopEnd" data-sid="${open.id || ''}" data-start="${esc(open.started_at)}">${esc(T.endStop)}</button></div>`;
       else html += `<div class="row2"><button class="btn amber" data-act="stop">${ICON.pause}${esc(T.stop)}</button><button class="btn dark" data-act="out" data-day="${ds}">${ICON.cam}${esc(T.checkOut)}</button></div>`;
     } else {
       const e = v.excuses.find(x => x.day === ds);
-      if (!F && wk < std - 5 * 6e4) html += e ? `<div class="card sm"><b>${esc(T.excuse)}</b>: ${esc(e.text || '🎤')} ${exStatus(e)}</div>` : `<button class="btn red big" data-act="short" data-day="${ds}" data-h="${wk}">⚠ ${esc(T.shortH)}</button>`;
+      if (!me.open_shift && !F && wk < std - 5 * 6e4) html += e ? `<div class="card sm"><b>${esc(T.excuse)}</b>: ${esc(e.text || '🎤')} ${exStatus(e)}</div>` : `<button class="btn red big" data-act="short" data-day="${ds}" data-h="${wk}">⚠ ${esc(T.shortH)}</button>`;
     }
   }
   const todays = v.stops.filter(x => x.day === ds);
@@ -486,7 +487,7 @@ async function wAct(act, d) {
   const T = t(), me = S.me, sh = shiftOf(me, W.shifts), ds = shiftDay(sh), s = st();
   if (act === 'in') {
     { const sp = suspOn(W.warns, ds); if (sp) return toast(wt().suspended.replace('{a}', sp.suspend_from).replace('{b}', sp.suspend_to), true); }
-    if (!inWindow(sh) && me.late_ok_day !== ds) return toast(T.closed + ' — ' + T.opensAt.replace('{a}', fTT(openAt(sh))).replace('{b}', fTT(sh.end || sh.last_in)), true);
+    if (!me.open_shift && !inWindow(sh) && me.late_ok_day !== ds) return toast(T.closed + ' — ' + T.opensAt.replace('{a}', fTT(openAt(sh))).replace('{b}', fTT(sh.end || sh.last_in)), true);
     const eq = myEq(ds), useEq = eq && !(eq.status === 'broken' && me.temp_day !== ds);
     const loc = getLoc();
     let meter = null;

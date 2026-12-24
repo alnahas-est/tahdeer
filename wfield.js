@@ -93,6 +93,14 @@ function wHomeField() {
     <div class="row2">${j.tech_phone ? `<a class="btn green" href="tel:${esc(j.tech_phone)}">${esc(T.call)}</a>` : '<span></span>'}${j.status !== 'arrived' && j.id ? `<button class="ghost" data-act="jobCancel" data-id="${j.id}">${esc(T.cancelReq)}</button>` : ''}</div></section>`).join('');
   return h;
 }
+/* الدوام المفتوح (البنشري) */
+const OPEN_T = {
+  ar: { note: 'دوامك مفتوح: سجّل أي وقت، ما فيه تأخير. وكل شغلة (بنشر، كفرات، زيت…) تصوّر نفسك عند الوصول من صفحة الطلبات.', short: 'دوام مفتوح' },
+  en: { note: 'Your hours are open: check in any time, no lateness. For every job (flat, tyres, oil…) take your photo on arrival from the Jobs page.', short: 'Open hours' },
+  ur: { note: 'آپ کا وقت کھلا ہے: کسی بھی وقت حاضری لگائیں، دیر کا مسئلہ نہیں۔ ہر کام (پنکچر، ٹائر، تیل…) پر پہنچ کر درخواستوں والے صفحے سے اپنی تصویر لیں۔', short: 'کھلا وقت' },
+  ps: { note: 'ستاسو وخت خلاص دی: هر وخت حاضري ولګوئ، ځنډ نشته. د هر کار (پنچر، ټایر، تېل…) لپاره چې ورسېدئ، د غوښتنو له پاڼې خپل عکس واخلئ.', short: 'خلاص وخت' }
+};
+const openT = () => OPEN_T[S.lang] || OPEN_T.ar;
 function wFieldBtns() {
   const T = t(), eq = myEq(rDate()); let h = '';
   const due = (W.maint || []).filter(m => eq && m.equipment_id === eq.id && m.state === 'overdue');

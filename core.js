@@ -450,12 +450,19 @@ function payCalc(c, ym, ctx) {
     days.push(d);
     if (!start || ds < start || ds > today || (stop && ds > stop)) { if (a) { d.kind = 'pre'; } continue; }
     const m = netMs(a, sh, stops); d.h = m;
-    if (a && a.in_at) {
+    if (a && a.in_at && !c.open_shift) {
       const lateMin = (new Date(a.in_at) - at(ds, sh.start)) / 6e4; if (lateMin > s.late_grace) { late++; d.late = Math.round(lateMin); }
       if (!a.out_at && ds < addDays(today, -1)) { forgot++; d.forgot = true; }
     }
     const sp = (ctx.warns || []).find(w => (w.status || 'active') === 'active' && w.suspend_from && ds >= w.suspend_from && ds <= w.suspend_to && (w.code === undefined || w.code === c.code));
     if (sp && !(a && a.in_at)) { d.kind = 'susp'; d.icon = '⛔'; d.amt = 0; susp++; continue; }
+    // الدوام المفتوح (البنشري): راتب شهري ثابت، كل يوم ينحسب، بدون تأخير ولا ساعات ناقصة
+    if (c.open_shift && !(lv && !(a && a.in_at)) && !(a && ['absent', 'leave'].includes(a.status))) {
+      const on = !!(a && a.in_at) || (ctx.jobsDays || []).includes(ds);
+      d.kind = on ? 'full' : 'open'; d.icon = on ? '✓' : '○'; d.amt = F ? fri : daily; d.open = true;
+      if (on) full++;
+      base += d.amt; ms += m; continue;
+    }
     if (lv && !(a && a.in_at)) {
       d.kind = 'leave'; d.icon = '🌴'; lvDays++;
       if (lv.kind === 'unpaid') { unpaid++; d.amt = 0; } else d.amt = daily;
@@ -498,7 +505,7 @@ function payCalc(c, ym, ctx) {
   // التقييم: المطلوب 260 ساعة بنسبة أيام العامل، بدون أيام الإجازة
   const effStart = start && start > first ? start : first, effEnd = done ? (stop && stop < last ? stop : last) : (stop && stop < today ? stop : today);
   const spanDays = start && effStart <= effEnd ? Math.round((at(effEnd, '12:00') - at(effStart, '12:00')) / 864e5) + 1 : 0;
-  const req = Math.max(0, (spanDays - lvDays) / nd * 26 * +s.std_hours);
+  const req = c.open_shift ? 0 : Math.max(0, (spanDays - lvDays) / nd * 26 * +s.std_hours);
   const pct = req ? Math.min(150, hNum(ms) / req * 100) : 0;
   const grade = !req ? '—' : pct >= 95 ? 'ممتاز' : pct >= 85 ? 'جيد جداً' : pct >= 70 ? 'جيد' : pct >= 50 ? 'مقبول' : 'ضعيف';
   return { days, daily, hourly, fri, otr, base: r2(base), otAmt: r2(otAmt), otH: hNum(otMs), ms, settle, bonus, ded, adv, system, final, done, fullMonth, full, short, none, abs, lvDays, pend, frWork, late, forgot, req, pct: Math.round(pct), grade, present: full + short + frWork, susp, sh };
