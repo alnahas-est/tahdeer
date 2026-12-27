@@ -381,6 +381,7 @@ function aWorkers() {
   return `<div class="sp"><h2>العمال والأكواد</h2>${projSel()}</div>
     <div class="seg wide">${[['active', 'مفعّل ' + n('active')], ['free', 'أكواد متاحة ' + n('free')], ['locked', 'موقوف ' + n('locked')], ['cancelled', 'ملغى ' + n('cancelled')], ['all', 'الكل']].map(([k, l]) => `<button data-a="filter" data-v="${k}" class="${f === k ? 'on' : ''}">${l}</button>`).join('')}</div>
     <div class="codes">${list.map(c => { const sh = shiftOf(c, D.shifts), lv = leaveOn(D.leaves.filter(l => l.code === c.code), rDate()); return `<button class="code s-${c.status}" data-w="${c.code}"><b>${esc(c.name || 'غير معيّن')}</b><small dir="ltr">#${c.code}${c.login && c.login !== c.code ? ' · دخول ' + c.login : ''}</small><small>${stl[c.status]}${lv ? ' · 🌴 إجازة' : ''}${c.status === 'active' ? (c.user_id ? ' · مربوط بجوال' : ' · لم يدخل بعد') : ''}</small>${c.status !== 'free' ? `<small class="mut">${esc(pName(c.project_id))} · ${esc(sh.name)} · ${esc(c.equipment_id || 'بدون معدة')}</small>` : ''}</button>`; }).join('') || '<p class="mut">لا يوجد</p>'}</div>
+    <button class="btn dark wide" data-hl="tsall" data-a="tsBlankAll">📄 تماشيط فاضية للطباعة (كل العمال بملف واحد)</button>
     ${isMgr() ? '<button class="ghost" data-a="addCodes">إنشاء 10 أكواد إضافية</button>' : ''}
     ${isMgr() ? `<section class="card"><h3>نقل مجموعة عمال لمشروع آخر</h3><form data-f="bulkMove" class="send wrap"><select name="from"><option value="">من مشروع…</option>${D.projects.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select><select name="to"><option value="">إلى مشروع…</option>${D.projects.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select><button class="btn">نقل الكل</button></form></section>` : ''}`;
 }
@@ -452,6 +453,7 @@ function aManage(code) {
     body = `<div class="sp"><h3>دوام الشهر</h3>${monthSel()}</div>
       <div class="kpis"><div><small>أيام العمل</small><b>${p.present}</b></div><div><small>الساعات</small><b>${Math.round(hNum(p.ms))}</b></div><div><small>التقييم</small><b>${p.grade}</b><i>${p.pct}%</i></div></div>
       ${money_ ? `<button class="btn" data-s="${code}">فتح التمشيط</button>` : ''}
+      <button class="ghost wide" data-hl="tsblank" data-a="tsBlank" data-c="${code}">📄 تمشيط فاضي للطباعة (نفس اللي يوصل العامل)</button>
       <section class="card">${dayTable(c, p, money_)}</section>`;
   } else if (A.sec === 'file') { body = aWorkerFile(c);
   } else if (A.sec === 'field') { body = aWorkerField(c) + (typeof dmgFor === 'function' ? dmgFor('code', c.code) : '');
@@ -510,7 +512,8 @@ function aSlips() {
     <div class="codes">${list.map(({ c, p, s }) => `<button class="code ${s?.status === 'approved' ? 's-active' : ''}" data-s="${c.code}"><b>${esc(c.name)}</b><small>${p.present} يوم · ${Math.round(hNum(p.ms))} ساعة · ${p.grade}</small><small>النظام: ${money(p.system)}</small><small><b>النهائي: ${money(p.final)}</b> ${s?.status === 'approved' ? '✅ معتمد' : '⏳ غير معتمد'}</small></button>`).join('') || '<p class="mut">لا يوجد</p>'}</div>
     ${isMgr() && A.ym < rYM() ? (() => { const ready = rows.filter(r => r.s?.status !== 'approved' && !r.p.pend).length, pend = rows.filter(r => r.s?.status !== 'approved' && r.p.pend).length;
       return ready ? `<button class="btn" data-a="slipApproveAll">✓ اعتماد كل التماشيط الجاهزة (${ready})</button>${pend ? `<p class="mut sm">${pend} تمشيط فيه عذر بانتظار القرار — قرّر العذر أول ثم يعتمد.</p>` : ''}` : ''; })() : ''}
-    <button class="btn green" data-a="csvSlips">تنزيل ملف الرواتب (Excel)</button>`;
+    <button class="btn green" data-a="csvSlips">تنزيل ملف الرواتب (Excel)</button>
+    <button class="ghost wide" data-hl="tsall2" data-a="tsBlankAll">📄 تماشيط فاضية للطباعة (كل العمال بملف واحد)</button>`;
 }
 // أنواع بنود التمشيط اللي تضيفها الإدارة من الإعدادات (التحديث 24)
 const itemTypes = () => Array.isArray(st().item_types) ? st().item_types.filter(t => t && t.n) : [];
@@ -836,6 +839,23 @@ async function aAct(act, d, el, ev) {
     }
     case 'slipUnapprove': return run(sb.from('payslips').update({ status: 'draft', approved_by: null, approved_at: null }).eq('code', d.c).eq('month', A.ym), 'أُلغي الاعتماد');
     case 'slipPrint': return printSlip(d.c);
+    case 'tsBlank': case 'tsBlankAll': {   // تمشيط فاضي (نفس اللي يوصل العامل) — الإدارة تطبعه عن العامل
+      const D = D_(), all = act === 'tsBlankAll', today = rDate(), cur = today.slice(0, 7), nxt = addDays(cur + '-28', 7).slice(0, 7);
+      const list = all ? D.codes.filter(c => c.status === 'active' && (!A.proj || String(c.project_id) === String(A.proj))).sort((x, y) => (x.name || '').localeCompare(y.name || '', 'ar')) : [cOf(d.c)];
+      if (!list.length) return toast('ما فيه عمال مفعّلين', true);
+      const def = +today.slice(8) >= 25 ? nxt : cur;
+      const el = sheet(`<h3>📄 ${all ? 'تماشيط فاضية للطباعة' : 'تمشيط ' + esc(list[0].name || list[0].code)}</h3>
+        <p class="mut sm">${all ? `${list.length} عامل${A.proj ? ' (المشروع المختار)' : ''}، كل عامل صفحة، بملف واحد تطبعه مرة وحدة.` : 'نفس التمشيط اللي يوصل العامل في جواله، تحمّله وتطبعه له.'}</p>
+        <p class="b">أي شهر؟</p><div class="chips">${[[cur, 'الشهر الحالي ' + cur], [nxt, 'الشهر الجاي ' + nxt]].map(([v, l]) => `<button data-ym="${v}" class="${v === def ? 'on' : ''}">${l}</button>`).join('')}</div>
+        <div class="row2"><button class="ghost" id="tbx">إلغاء</button><button class="btn" id="tbo">تجهيز الملف</button></div>`, 'rtl');
+      let ym = def;
+      el.querySelectorAll('[data-ym]').forEach(b => b.onclick = () => { ym = b.dataset.ym; el.querySelectorAll('[data-ym]').forEach(x => x.classList.toggle('on', x === b)); });
+      el.q('#tbx').onclick = () => el.close();
+      el.q('#tbo').onclick = async () => { el.close();
+        if (!all) { const pr = D.projects.find(x => x.id === list[0].project_id); return docShow(await tsFormDoc(list[0], ym, { eq: D.equipment, project: pr || {} })); }
+        toast('جاري التجهيز…'); return docShow(await tsFormMany(list, ym, { eq: D.equipment, projects: D.projects })); };
+      return;
+    }
     case 'slipForm': { const c = cOf(d.c), pr = D_().projects.find(x => x.id === c.project_id); return docShow(await tsFormDoc(c, A.ym, { eq: D_().equipment, project: pr || {} })); }
     case 'slipDoc': { const c = cOf(d.c), pr = D_().projects.find(x => x.id === c.project_id); return docShow(await tsDoc(c, payOf(c), A.ym, { eq: D_().equipment, proj: pr?.name, projects: D_().projects })); }
     case 'projAdd': return run(sb.from('projects').insert({ name: el.n.value.trim(), radius_m: +el.r.value || 300 }), 'أُضيف المشروع');

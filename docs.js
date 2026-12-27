@@ -283,6 +283,14 @@ async function tsFormDoc(c, ym, extra) {
   const title = `Timesheet ${c.name_en || c.name || c.code} ${ym}`;
   return { title, name: title, land: false, cat: 'timesheets', ym, html: await docWrap(title, tsFormBody(c, ym, extra), { css: TSF_CSS }) };
 }
+// تماشيط فاضية لعدة عمال في ملف واحد (كل عامل صفحة بالكليشة) — للإدارة تطبعها عن العمال
+async function tsFormMany(list, ym, extra) {
+  const logo = await logoPng(), title = `Timesheets ${ym}`, eqs = extra.eq || [], pjs = extra.projects || [];
+  const pages = list.map((c, k) => `<div class="pg${k ? ' pgb' : ''}">${docHead()}${tsFormBody(c, ym, { eq: eqs, project: pjs.find(p => p.id === c.project_id) || {} })}${docFoot()}</div>`).join('');
+  const html = `<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>${esc(title)}</title>
+<style>@page{size:A4 portrait;margin:8mm}${DOC_CSS}${TSF_CSS}</style></head><body>${pages}</body></html>`.replace(/%LOGO%/g, logo);
+  return { title, name: title, land: false, cat: 'timesheets', ym, html };
+}
 // كل يوم يتبع المشروع اللي سجّل فيه العامل؛ الأيام بدون تسجيل تتبع آخر مشروع قبلها
 function tsSplit(c, p) {
   let cur = (p.days.find(d => d.a?.project_id) || {}).a?.project_id ?? c.project_id ?? null;
