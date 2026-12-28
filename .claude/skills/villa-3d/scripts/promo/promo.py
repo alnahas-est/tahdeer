@@ -22,5 +22,6 @@ s=s.replace("s.uniforms.uOcc=occ;s.fragmentShader='uniform float uOcc;\\n'+s.fra
  if(uRaw>.5&&wP.x>8.2&&wP.x<11.88&&wP.z>3.63&&wP.z<7.88&&wP.y>.004&&wP.y<2.6)discard; float vP2=clamp(1.2-distance(wP.yz,vec2(1.6,5.4))*.18,0.,1.); if(uRaw>.5){vec2 u=abs(vNormal.y)>9.?wP.xz:vec2(wP.x+wP.z,wP.y);float n=ns(u*1.3)*.5+ns(u*6.)*.3+ns(u*40.)*.2;float g=.36+.2*n; vec2 b=vec2(u.x/.4+.5*mod(floor(u.y/.2),2.),u.y/.2);vec2 fb=abs(fract(b)-.5);float jn=smoothstep(.44,.49,max(fb.x*.98,fb.y));bool wall=wP.y>.03&&wP.y<3.17; if(wall)g*=mix(1.+.12*(hs(floor(b))-.5),.72,jn); diffuseColor.rgb=vec3(g*1.03,g,g*.95)*(wP.x>8.06?vec3(2.1,1.8,1.35):vec3(.8,.77,.74));}`).replace('#include <lights_fragment_maps>','#include <lights_fragment_maps>\\nif(uRaw>.5){irradiance=mix(vec3(1.,.9,.77)*(.75+.75*vP2),min(irradiance,vec3(2.)),.1);}')""")
 s=s.replace("const occ={value:1};","const occ={value:1};const V3=(...a)=>({value:new T.Vector3(...a)}),CUT=window.CUT={uH:{value:99},uRaw:{value:0},uJag:{value:0},c0:V3(0,0,0),c1:V3(0,0,0),d0:V3(8.1,-.1,6.12),d1:V3(8.3,2.32,7.3)};")
 a=s.index("size();setView('walk');await light('day')"); b=s.index("</script>",a)
-s=s[:a]+open(W+'/src/promo.js').read()+s[b:]
+import json,sys;sys.path.insert(0,W+'/src');import promo_time as P;mp=json.dumps([round(float(P.anim(i/30)),4) for i in range(int(P.DUR*30))])
+s=s[:a]+open(W+'/src/promo.js').read().replace('/*MAP*/[]',mp)+s[b:]
 open(W+'/site/promo.html','w').write(s)
