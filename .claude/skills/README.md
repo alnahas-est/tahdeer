@@ -13,6 +13,7 @@
 | humanizer | يخلي النص يبان مكتوب بيد إنسان (إنجليزي أساساً) | blader/humanizer (MIT) |
 | seo, seo-audit, seo-technical, seo-page, seo-schema, seo-content, seo-local, seo-geo, seo-sitemap, seo-images | فحص وتحسين SEO للمواقع | AgriciDaniel/claude-seo (MIT) |
 | impeccable | (مركبة من قبل) تدقيق التصميم | — |
+| nass-sawti | كتابة نصوص الصوت بالتشكيل عشان تطبيقات الصوت تنطقها صح، وفحص الأصوات بعد توليدها | مكتوبة لهذا المشروع |
 
 أدوات SEO البرمجية في `.claude/vendor/claude-seo/`. أول مرة في الجلسة: `.claude/vendor/claude-seo/scripts/claude-seo setup`
 (ينشئ `.venv` محلي مستثنى من git). المتصفح المدمج للصفحات المرسومة ما ينزل لأن cdn.playwright.dev محجوب؛ الفحوص الأساسية تشتغل.
