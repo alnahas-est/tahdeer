@@ -12,6 +12,7 @@
 | frontend-design, canvas-design, theme-factory, algorithmic-art, webapp-testing | تصميم واجهات، بوسترات، ثيمات، فن بالكود، فحص المواقع بالمتصفح | anthropics/skills (الرخصة في LICENSE.txt داخل كل مهارة) |
 | humanizer | يخلي النص يبان مكتوب بيد إنسان (إنجليزي أساساً) | blader/humanizer (MIT) |
 | seo, seo-audit, seo-technical, seo-page, seo-schema, seo-content, seo-local, seo-geo, seo-sitemap, seo-images | فحص وتحسين SEO للمواقع | AgriciDaniel/claude-seo (MIT) |
+| find-skills | يدوّر على المهارة المناسبة للطلب ويقترحها، والتركيب بعد موافقة المستخدم | vercel-labs/skills (MIT) |
 | impeccable | (مركبة من قبل) تدقيق التصميم | — |
 
 أدوات SEO البرمجية في `.claude/vendor/claude-seo/`. أول مرة في الجلسة: `.claude/vendor/claude-seo/scripts/claude-seo setup`
