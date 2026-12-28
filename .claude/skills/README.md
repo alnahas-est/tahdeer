@@ -13,6 +13,7 @@
 | humanizer | يخلي النص يبان مكتوب بيد إنسان (إنجليزي أساساً) | blader/humanizer (MIT) |
 | seo, seo-audit, seo-technical, seo-page, seo-schema, seo-content, seo-local, seo-geo, seo-sitemap, seo-images | فحص وتحسين SEO للمواقع | AgriciDaniel/claude-seo (MIT) |
 | find-skills | يدوّر على المهارة المناسبة للطلب ويقترحها، والتركيب بعد موافقة المستخدم. في الجلسة السحابية شغّل البحث بـ `NODE_USE_ENV_PROXY=1 npx -y skills find <كلمة>`، بدونها يفشل | vercel-labs/skills (MIT) |
+| fikra-mukhtalifa | يتجاوز أول فكرة متوقعة ويعطي أفكار مبنية على تفاصيل المستخدم | من عندنا، طلب المستخدم 2026-12-28 |
 | impeccable | (مركبة من قبل) تدقيق التصميم | — |
 
 أدوات SEO البرمجية في `.claude/vendor/claude-seo/`. أول مرة في الجلسة: `.claude/vendor/claude-seo/scripts/claude-seo setup`
