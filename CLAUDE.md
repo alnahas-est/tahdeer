@@ -94,7 +94,7 @@
 
 ## المهارات المشتركة (Skills)
 
-- مهارات مركّبة في `.claude/skills/` (القائمة والمصادر في `.claude/skills/README.md`). استخدمها تلقائياً حسب الشغل: الأفكار والخطط والتنفيذ (superpowers)، التصميم (frontend-design، impeccable، theme-factory، ui-ux-pro-max، stitch-* لو المفتاح موجود، astryx لمشاريع React الجديدة)، فحص الصفحات (webapp-testing، agent-browser)، الفيديو (hyperframes)، الموقع (seo-*)، النصوص (taste-copywriting، humanizer).
+- مهارات مركّبة في `.claude/skills/` (القائمة والمصادر في `.claude/skills/README.md`). استخدمها تلقائياً حسب الشغل: الأفكار والخطط والتنفيذ (superpowers)، التصميم (frontend-design، impeccable، theme-factory، ui-ux-pro-max، stitch-* لو المفتاح موجود، astryx لمشاريع React الجديدة)، فحص الصفحات (webapp-testing، agent-browser)، تطبيق مثل تطبيق يعجبه (replica-* وتبدأ بـ replica-recon)، كتابة برومبت لأداة ثانية (hassin-talabi)، تصميم شي حقيقي ينصنع أو ينطبع (نوع 3D Builds من أدوات claude-artifacts)، الفيديو (hyperframes)، الموقع (seo-*)، النصوص (taste-copywriting، humanizer).
 - **قاعدة ثابتة (طلب المستخدم):** أي طلب فيه فكرة مفتوحة (مقطع، قصة، تصميم، اسم، إعلان، مشروع، ميزة) طبّق عليه مهارة `fikra-mukhtalifa` تلقائياً: تجاوز أول فكرة تطري، وابنِ على تفاصيله هو.
 - أدوات SEO: أول مرة في الجلسة شغّل `.claude/vendor/claude-seo/scripts/claude-seo setup`.
 - **قاعدة ثابتة (طلب المستخدم):** أي أداة نضيفها تكون متوفرة في كلود كله مو بس هنا: بعد إضافتها لـ `.claude/skills/` ابنِ حزمة الحساب بـ `tools/skills/build-plugin.sh <مجلد فاضي> <رقم إصدار أعلى>` وفي الجلسة السحابية اضغط محتوى المجلد zip باسم `adawati.plugin` وأرسله له بـ SendUserFile يضغط Save plugin (أداة SavePlugin ما تشتغل من السحابة).
