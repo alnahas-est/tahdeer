@@ -34,7 +34,7 @@ function workerPayRow(c) {
   const D = D_(), p = payOf(c), s = D.slips.find(x => x.code === c.code) || {};
   const sal = +(c.salary || st().salary), allow = r2(+c.allow_amt || 0), basic = r2(sal - allow);
   const worked = p.days.filter(d => !['na', 'pre', 'today'].includes(d.kind)).length;
-  const days = p.fullMonth ? 30 : Math.min(30, worked);
+  const days = s.appr_days != null ? +s.appr_days : p.fullMonth ? 30 : Math.min(30, worked);
   const add = r2(p.otAmt + p.bonus), food = r2(s.food != null ? +s.food : +c.food_amt || 0);
   const due = r2(p.final + food), ded = r2(basic + allow + add + food - due);
   const rc0 = typeof rcOf === 'function' && P.rc ? rcOf(c.code) : null; // طريقة الاستلام المسجلة بعد التوقيع تغلب

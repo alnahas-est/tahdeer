@@ -391,10 +391,19 @@ async function signMedia(root) {
 }
 const isVideo = p => /\.(webm|mp4|mov|3gp)$/i.test(p || '') && !/voice/.test(p || '');
 const isPdf = p => /\.pdf$/i.test(p || '');
+// تحميل الصورة أو المقطع للجوال (الإدارة) — رابط مؤقت خاص، يحمّل الملف بدل ما يفتحه
+async function mediaDownload(p) {
+  const nm = 'tahdeer-' + p.split('/').pop();
+  const { data, error } = await sb.storage.from('media').createSignedUrl(p, 600, { download: nm });
+  if (error || !data?.signedUrl) return toast('ما قدرت أحمّل الملف', true);
+  const a = document.createElement('a'); a.href = data.signedUrl; a.download = nm; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove();
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-dl]'); if (b) { e.preventDefault(); e.stopPropagation(); mediaDownload(b.dataset.dl); } }, true);
 function mediaTag(p, cls = 'th') {
   if (!p) return `<span class="${cls} empty"></span>`;
   if (isPdf(p)) return `<a class="${cls} pdf" data-path="${esc(p)}" target="_blank">PDF</a>`;
-  if (isVideo(p)) return `<video class="${cls}" data-path="${esc(p)}" controls preload="metadata" playsinline></video>`;
+  if (isVideo(p)) { const v = `<video class="${cls}" data-path="${esc(p)}" controls preload="metadata" playsinline></video>`;
+    return S.kind === 'staff' ? `<span class="mwrap">${v}<button type="button" class="mdl" data-dl="${esc(p)}">⬇ تحميل</button></span>` : v; }
   return `<img class="${cls}" data-path="${esc(p)}" data-zoom alt="" loading="lazy">`;
 }
 

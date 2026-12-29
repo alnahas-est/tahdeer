@@ -159,7 +159,7 @@ function aRender(silent) {
   app().querySelectorAll('[data-t]').forEach(b => b.onclick = () => { A.tab = b.dataset.t; A.smUid = null; A.view = null; A.slip = null; aRender(); window.scrollTo(0, 0); });
   app().querySelectorAll('[data-w]').forEach(b => b.onclick = () => { A.view = b.dataset.w; A.slip = null; A.sec = 'data'; aRender(); window.scrollTo(0, 0); });
   app().querySelectorAll('[data-s]').forEach(b => b.onclick = () => { A.slip = b.dataset.s; A.view = null; aRender(); window.scrollTo(0, 0); });
-  app().querySelectorAll('img[data-zoom]').forEach(b => b.onclick = () => { const s = sheet(`<img class="zoom" src="${b.src}" alt=""><button class="btn" style="width:100%" data-cancel>إغلاق</button>`, 'rtl'); s.q('button').onclick = s.close; });
+  app().querySelectorAll('img[data-zoom]').forEach(b => b.onclick = () => { const s = sheet(`<img class="zoom" src="${b.src}" alt=""><div class="row2"><button class="btn dark" data-dl="${esc(b.dataset.path || '')}">⬇ تحميل</button><button class="btn" id="zx">إغلاق</button></div>`, 'rtl'); s.q('#zx').onclick = s.close; });
   const busy = async (b, f) => { if (b.classList.contains('busy')) return; b.classList.add('busy'); try { await f(); } finally { b.classList.remove('busy'); } };
   app().querySelectorAll('[data-a]').forEach(b => b.onclick = e => busy(b, () => aAct(b.dataset.a, b.dataset, b, e)));
   app().querySelectorAll('form.itemf').forEach(f => {   // إضافات التمشيط: الساعات تنحسب بسعر الساعة
@@ -499,6 +499,29 @@ function aExc() {
     <p class="mut sm">كل زر مكتوب عليه المبلغ اللي ينحسب للعامل عن هذا اليوم. «حسب ساعاته» يحسب له الساعات اللي اشتغلها بالضبط بدون ما ينكتب العذر مرفوض، و«رفض العذر» نفس المبلغ بس ينسجل إن العذر مرفوض.</p>${list.map(card).join('') || '<p class="mut">لا يوجد</p>'}`;
 }
 
+/* طريقة استلام الراتب: كاش (ما يطلع شي) أو تحويل (رقم الحساب واسم البنك — يشوفها ويعدلها الرئيس بس) */
+function payHowBox(c) {
+  const D = D_(), m = c.pay_method || (c.sponsored === false ? 'cash' : 'bank'), b = (D.bank || []).find(x => x.code === c.code) || {}, own = isOwnerR();
+  return `<div class="payhow" data-hl="payhow"><p class="b">طريقة استلام الراتب</p>
+    <div class="seg wide">${[['cash', '💵 كاش'], ['bank', '🏦 تحويل']].map(([k, l]) => `<button type="button" data-ph="${k}" class="${m === k ? 'on' : ''}">${l}</button>`).join('')}</div><input type="hidden" name="pm" value="${m}">
+    <div class="phbank" ${m === 'bank' ? '' : 'hidden'}>${own ? `<div class="row2"><label>رقم الحساب (أو الآيبان)<input name="biban" value="${esc(b.iban || '')}" dir="ltr" inputmode="text" autocomplete="off"></label><label>اسم البنك<input name="bname" value="${esc(b.bank || '')}" list="banksl" placeholder="مثل: الراجحي"></label></div>
+      <datalist id="banksl">${['الراجحي', 'الأهلي', 'الرياض', 'الإنماء', 'البلاد', 'الجزيرة', 'ساب', 'العربي الوطني', 'الفرنسي', 'stc bank'].map(x => `<option value="${x}">`).join('')}</datalist>` : '<p class="mut sm">رقم الحساب يشوفه ويعدّله الرئيس بس.</p>'}</div></div>`;
+}
+async function payHowSave(c, el) {
+  const m = el.pm.value, out = [];
+  if (m !== (c.pay_method || '')) out.push(sb.from('codes').update({ pay_method: m }).eq('code', c.code));
+  if (m === 'bank' && isOwnerR() && el.biban) {
+    const iban = toLatin(el.biban.value).replace(/\s+/g, '').toUpperCase(), bank = el.bname.value.trim();
+    const b = (D_().bank || []).find(x => x.code === c.code) || {};
+    if (iban && !/^[A-Z0-9]{6,34}$/.test(iban)) { toast('رقم الحساب: أرقام وحروف إنجليزية بس', true); return false; }
+    if (iban !== (b.iban || '') || bank !== (b.bank || '')) out.push(sb.from('worker_bank').upsert({ code: c.code, iban: iban || null, bank: bank || null }));
+  }
+  for (const r of await Promise.all(out)) if (r.error) { toast(friendly(r.error), true); return false; }
+  return true;
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-ph]'); if (!b) return; const box = b.closest('.payhow');
+  box.querySelectorAll('[data-ph]').forEach(x => x.classList.toggle('on', x === b)); box.querySelector('[name=pm]').value = b.dataset.ph; box.querySelector('.phbank').hidden = b.dataset.ph !== 'bank'; });
+
 /* ---------- التماشيط ---------- */
 function aSlips() {
   const D = D_(), f = A.slipFilter;
@@ -509,7 +532,7 @@ function aSlips() {
     ${A.ym === rYM() ? '<div class="bar warn">الشهر لم يكتمل بعد — الأرقام حتى اليوم.</div>' : ''}
     <div class="seg wide">${[['all', 'الكل'], ['draft', 'غير معتمد'], ['approved', 'معتمد']].map(([k, l]) => `<button data-a="slipF" data-v="${k}" class="${f === k ? 'on' : ''}">${l}</button>`).join('')}</div>
     <div class="kpis"><div><small>عدد العمال</small><b>${list.length}</b></div><div><small>مجموع المبالغ النهائية</small><b>${money(total)}</b></div><div><small>معتمد</small><b>${rows.filter(r => r.s?.status === 'approved').length}/${rows.length}</b></div></div>
-    <div class="codes">${list.map(({ c, p, s }) => `<button class="code ${s?.status === 'approved' ? 's-active' : ''}" data-s="${c.code}"><b>${esc(c.name)}</b><small>${p.present} يوم · ${Math.round(hNum(p.ms))} ساعة · ${p.grade}</small><small>النظام: ${money(p.system)}</small><small><b>النهائي: ${money(p.final)}</b> ${s?.status === 'approved' ? '✅ معتمد' : '⏳ غير معتمد'}</small></button>`).join('') || '<p class="mut">لا يوجد</p>'}</div>
+    <div class="codes">${list.map(({ c, p, s }) => `<button class="code ${s?.status === 'approved' ? 's-active' : ''}" data-s="${c.code}"><b>${esc(c.name)}</b><small>${s?.appr_days ?? p.present} يوم · ${s?.appr_hours ?? Math.round(hNum(p.ms))} ساعة · ${p.grade}${s?.appr_days != null || s?.appr_hours != null ? ' ✍' : ''}</small><small>النظام: ${money(p.system)}</small><small><b>النهائي: ${money(p.final)}</b> ${s?.status === 'approved' ? '✅ معتمد' : '⏳ غير معتمد'}</small></button>`).join('') || '<p class="mut">لا يوجد</p>'}</div>
     ${isMgr() && A.ym < rYM() ? (() => { const ready = rows.filter(r => r.s?.status !== 'approved' && !r.p.pend).length, pend = rows.filter(r => r.s?.status !== 'approved' && r.p.pend).length;
       return ready ? `<button class="btn" data-a="slipApproveAll">✓ اعتماد كل التماشيط الجاهزة (${ready})</button>${pend ? `<p class="mut sm">${pend} تمشيط فيه عذر بانتظار القرار — قرّر العذر أول ثم يعتمد.</p>` : ''}` : ''; })() : ''}
     <button class="btn green" data-a="csvSlips">تنزيل ملف الرواتب (Excel)</button>
@@ -564,6 +587,7 @@ function aSlip(code) {
       ${p.ded ? `<div class="li"><span>خصومات</span><b class="red">−${money(p.ded)}</b></div>` : ''}
       ${p.adv ? `<div class="li"><span>سلف</span><b class="red">−${money(p.adv)}</b></div>` : ''}
       <div class="li"><span>حساب النظام</span><b>${money(p.system)}</b></div>
+      ${s.appr_days != null || s.appr_hours != null ? `<div class="li"><span>المعتمد يدوياً</span><b>${s.appr_days ?? p.present} يوم · ${s.appr_hours ?? Math.round(hNum(p.ms))} ساعة</b></div>` : ''}
       <div class="li tot"><span>المبلغ النهائي</span><b>${money(p.final)} ريال</b></div>
       ${s.final_amount != null ? `<p class="note">مبلغ يدوي — السبب: ${esc(s.final_reason || '')}</p>` : ''}
       ${p.pend ? `<p class="red">⚠ فيه ${p.pend} عذر بانتظار القرار</p>` : ''}
@@ -573,6 +597,9 @@ function aSlip(code) {
     <section class="card"><h3>المبلغ النهائي والاعتماد</h3>
       ${appr ? `<p>✅ معتمد ${s.approved_at ? 'في ' + rDate(s.approved_at) : ''}</p>${isMgr() ? `<button class="ghost" data-a="slipUnapprove" data-c="${code}">إلغاء الاعتماد</button>` : ''}`
       : `<form data-f="slipSave" data-c="${code}" class="frm"><label>الراتب اللي نعتمده (يدوي — اتركه فاضي لحساب النظام)<input name="fa" type="number" step="0.01" value="${s.final_amount ?? ''}" dir="ltr"></label><label>تبرير المبلغ اليدوي<input name="fr" value="${esc(s.final_reason || '')}"></label>
+        <div class="row2" data-hl="apprdh"><label>أيام العمل اللي نعتمدها<input name="ad" type="number" step="0.5" min="0" max="31" value="${s.appr_days ?? ''}" placeholder="${p.present}" dir="ltr"></label><label>ساعات العمل اللي نعتمدها<input name="ah" type="number" step="0.5" min="0" value="${s.appr_hours ?? ''}" placeholder="${Math.round(hNum(p.ms))}" dir="ltr"></label></div>
+        <p class="hint">فاضي = حسب النظام (${p.present} يوم · ${Math.round(hNum(p.ms))} ساعة). اللي تكتبه يطلع في ورقة الحساب وكشف الرواتب.</p>
+        ${payHowBox(c)}
         <label>تقييم العامل للشهر<select name="rt">${['', 'ممتاز', 'جيد جداً', 'جيد', 'مقبول', 'ضعيف'].map(x => `<option ${(s.rating || p.grade) === x ? 'selected' : ''}>${x}</option>`).join('')}</select></label>
         <button class="btn" name="go" value="save">حفظ</button><button class="btn green" name="go" value="approve">حفظ واعتماد التمشيط</button></form>`}
       <div class="row2"><button class="btn" data-a="slipDoc" data-c="${code}">📄 التمشيط بالكليشة (PDF · وورد · صورة)</button><button class="ghost" data-a="slipPrint" data-c="${code}">🖨 ورقة الحساب</button></div>
@@ -825,8 +852,13 @@ async function aAct(act, d, el, ev) {
     case 'slipSave': {
       const c = cOf(d.c), p = payOf(c), fa = el.fa.value === '' ? null : +el.fa.value, fr = el.fr.value.trim(), go = ev.submitter?.value;
       if (fa != null && Math.abs(fa - p.system) > .009 && !fr) return toast('اكتب تبرير المبلغ اليدوي', true);
-      const row = { code: d.c, month: A.ym, final_amount: fa, final_reason: fa != null ? fr : null, rating: el.rt.value || p.grade };
+      const nv = x => x === '' || x == null ? null : +x;
+      const s0 = D_().slips.find(x => x.code === d.c) || {}, row = { code: d.c, month: A.ym, final_amount: fa, final_reason: fa != null ? fr : null, rating: el.rt.value || p.grade };
+      [['appr_days', el.ad.value], ['appr_hours', el.ah.value]].forEach(([k, v]) => { if (v !== '' || s0[k] != null) row[k] = nv(v); });
+      if (row.appr_days != null && (row.appr_days < 0 || row.appr_days > 31)) return toast('أيام العمل من 0 إلى 31', true);
+      if (!await payHowSave(c, el)) return;
       if (go === 'approve') { if (p.pend && !confirm(`فيه ${p.pend} عذر بانتظار القرار. تعتمد التمشيط؟`)) return; Object.assign(row, { status: 'approved', approved_by: S.session.user.id, approved_at: new Date().toISOString() }); }
+      if ('appr_days' in row || 'appr_hours' in row) { const t = await sb.from('payslips').select('appr_days').limit(1); if (t.error) return toast('شغّل التحديث رقم 32 في Supabase عشان تنحفظ الأيام والساعات المعتمدة', true); }
       return run(sb.from('payslips').upsert(row), go === 'approve' ? 'تم اعتماد التمشيط' : 'تم الحفظ');
     }
     case 'slipApproveAll': {   // اعتماد جماعي: كل تمشيط ما فيه عذر معلّق
@@ -947,10 +979,10 @@ async function aAct(act, d, el, ev) {
       return run(sb.from('worker_bank').upsert(Object.values(by)), 'تم حفظ البنوك');
     }
     case 'csvMudad': case 'csvSlips': {
-      const rows = [['الرمز', 'الاسم', 'الاسم بالإنجليزي', 'رقم الهوية/الإقامة', 'الجنسية', 'المهنة', ...(act === 'csvMudad' ? ['البنك', 'الآيبان'] : []), 'الراتب', 'أيام العمل', 'أيام ناقصة', 'غياب', 'إجازة', 'الساعات', 'الأساسي', 'أوفر تايم (ساعات)', 'أوفر تايم (مبلغ)', 'تسوية الشهر', 'مكافآت', 'خصومات', 'سلف', 'حساب النظام', 'المبلغ النهائي', 'التقييم', 'الحالة']];
+      const rows = [['الرمز', 'الاسم', 'الاسم بالإنجليزي', 'رقم الهوية/الإقامة', 'الجنسية', 'المهنة', ...(act === 'csvMudad' ? ['البنك', 'الآيبان'] : []), 'الراتب', 'أيام العمل', 'أيام ناقصة', 'غياب', 'إجازة', 'الساعات', 'أيام معتمدة', 'ساعات معتمدة', 'طريقة الاستلام', 'الأساسي', 'أوفر تايم (ساعات)', 'أوفر تايم (مبلغ)', 'تسوية الشهر', 'مكافآت', 'خصومات', 'سلف', 'حساب النظام', 'المبلغ النهائي', 'التقييم', 'الحالة']];
       D.codes.filter(c => c.status !== 'free' && c.start_date).forEach(c => {
         const p = payOf(c), b = D.bank.find(x => x.code === c.code) || {}, s = D.slips.find(x => x.code === c.code);
-        rows.push([c.code, c.name, c.name_en, c.iqama_no, c.nationality, c.profession, ...(act === 'csvMudad' ? [b.bank, b.iban] : []), c.salary, p.present, p.short, p.abs, p.lvDays, Math.round(hNum(p.ms) * 100) / 100, p.base, p.otH, p.otAmt, p.settle, p.bonus, p.ded, p.adv, p.system, p.final, s?.rating || p.grade, s?.status === 'approved' ? 'معتمد' : 'غير معتمد']);
+        rows.push([c.code, c.name, c.name_en, c.iqama_no, c.nationality, c.profession, ...(act === 'csvMudad' ? [b.bank, b.iban] : []), c.salary, p.present, p.short, p.abs, p.lvDays, Math.round(hNum(p.ms) * 100) / 100, s?.appr_days ?? '', s?.appr_hours ?? '', (c.pay_method || (c.sponsored === false ? 'cash' : 'bank')) === 'cash' ? 'كاش' : 'تحويل', p.base, p.otH, p.otAmt, p.settle, p.bonus, p.ded, p.adv, p.system, p.final, s?.rating || p.grade, s?.status === 'approved' ? 'معتمد' : 'غير معتمد']);
       });
       return csvDownload(`${act === 'csvMudad' ? 'مدد' : 'رواتب'}-${A.ym}.csv`, rows, act === 'csvMudad' ? 'كشف تجهيز مدد (البنوك والرواتب)' : 'كشف رواتب العمال', ['الراتب', 'الأساسي', 'أوفر تايم (ساعات)', 'أوفر تايم (مبلغ)', 'تسوية الشهر', 'مكافآت', 'خصومات', 'سلف', 'حساب النظام', 'المبلغ النهائي']);
     }
@@ -1009,7 +1041,7 @@ async function printSlip(code) {
   const title = `ورقة حساب ${c.name || code} — ${A.ym}`;
   docShow({ title, name: title, cat: 'timesheets', ym: A.ym, html: await docWrap(title, `<div class="ps">
   <h2>ورقة حساب التمشيط — شهر ${A.ym}</h2><p>العامل: <b>${esc(c.name)}</b> ${esc(c.name_en || '')} · الرمز ${c.code} · الهوية ${esc(c.iqama_no || '—')} · ${esc(c.nationality || '')} · ${esc(c.profession || '')} · المعدة ${esc(c.equipment_id || '—')} · بداية العمل ${c.start_date || '—'}</p>
-  <table><tr><th>البند</th><th>القيمة</th></tr><tr><td>أيام العمل / ناقصة / غياب / إجازة</td><td>${p.present} / ${p.short} / ${p.abs} / ${p.lvDays}</td></tr><tr><td>مجموع الساعات</td><td>${hT(p.ms)}</td></tr><tr><td>التقييم</td><td>${esc(s.rating || p.grade)} (${p.pct}%)</td></tr>
+  <table><tr><th>البند</th><th>القيمة</th></tr><tr><td>أيام العمل / ناقصة / غياب / إجازة</td><td>${p.present} / ${p.short} / ${p.abs} / ${p.lvDays}</td></tr><tr><td>مجموع الساعات</td><td>${hT(p.ms)}</td></tr>${s.appr_days != null || s.appr_hours != null ? `<tr><td><b>المعتمد: أيام · ساعات</b></td><td><b>${s.appr_days ?? p.present} يوم · ${s.appr_hours ?? Math.round(hNum(p.ms))} ساعة</b></td></tr>` : ''}<tr><td>التقييم</td><td>${esc(s.rating || p.grade)} (${p.pct}%)</td></tr>
   <tr><td>الأساسي</td><td>${money(p.base)}</td></tr><tr><td>الأوفر تايم (${p.otH} ساعة)</td><td>+${money(p.otAmt)}</td></tr>${p.settle ? `<tr><td>تسوية الشهر الثابت</td><td>${money(p.settle)}</td></tr>` : ''}
   ${items.map(i => `<tr><td>${itemLabel(i)}: ${esc(i.reason)}</td><td>${i.kind === 'bonus' ? '+' : '−'}${money(i.amount)}</td></tr>`).join('')}
   ${D.advs.filter(a => a.code === code && a.month === A.ym && a.status === 'approved').map(a => `<tr><td>سلفة</td><td>−${money(a.amount)}</td></tr>`).join('')}

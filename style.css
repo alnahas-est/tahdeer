@@ -305,3 +305,6 @@ img.broken{opacity:.35;background:var(--line,#ddd)}
 @media print{.qhelp{display:none!important}}
 .pushc{border:2px solid var(--acc,#F2B530);background:linear-gradient(135deg,rgba(242,181,48,.12),transparent)}
 .pushc b{display:block;margin-bottom:4px}
+/* تحميل الصور والمقاطع (الإدارة) */
+.mwrap{display:inline-flex;flex-direction:column;align-items:stretch;gap:3px;vertical-align:top}
+.mdl{border:0;border-radius:8px;background:var(--navy,#1f2a5c);color:#fff;font:700 11px/1 inherit;padding:5px 6px;cursor:pointer;white-space:nowrap}
