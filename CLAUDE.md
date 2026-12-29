@@ -36,6 +36,10 @@
 | تقني / تشويش / تحديث | `storycut/glitch/` |
 | فتح/إغلاق، بداية أو نهاية الفيديو | `gate-squeaks/` (`close_thump` للإغلاق، `swing_open_or_close` للفتح) |
 | مشاهد العمل والموقع والورشة، خلفية شغل | `reciprocating-saw/` (`battery_insert` لبداية، `sawing_into_*` كخلفية بصوت منخفض) |
+| حيوان أو حشرة أو طبيعة في المشهد (طيور، ماء، ريح، كهف…) | `sfxmint/animal/`، `sfxmint/ambience-nature/`، `sfxmint/water/` |
+| نحل (طنين، مرور، خلية) | `synth/bee-*` |
+| انتقال سحري / ظهور شعار / تأثير خيالي | `sfxmint/magic-scifi/`، `sfxmint/transition/logo-reveal-01.mp3` |
+| موسيقى خلفية | `synth/music-*` (مولّدة، مؤقتة) أو SFXMint بمفتاح مجاني |
 
 لا تستخدم `storycut/laugh/` و `storycut/meme/` و `storycut/record-scratch/` في فيديوهات المؤسسة الرسمية إلا إذا طلب المستخدم أسلوب مزح.
 
@@ -90,8 +94,9 @@
 
 ## المهارات المشتركة (Skills)
 
-- مهارات مختارة من مقطع «10 إضافات لـ Claude» مركّبة في `.claude/skills/` (القائمة والمصادر في `.claude/skills/README.md`). استخدمها تلقائياً حسب الشغل: الأفكار والخطط والتنفيذ (superpowers)، التصميم (frontend-design، impeccable، theme-factory، ui-ux-pro-max، stitch-* لو المفتاح موجود، astryx لمشاريع React الجديدة)، فحص الصفحات (webapp-testing، agent-browser)، الفيديو (hyperframes)، الموقع (seo-*)، النصوص (taste-copywriting، humanizer).
+- مهارات مركّبة في `.claude/skills/` (القائمة والمصادر في `.claude/skills/README.md`). استخدمها تلقائياً حسب الشغل: الأفكار والخطط والتنفيذ (superpowers)، التصميم (frontend-design، impeccable، theme-factory، ui-ux-pro-max، stitch-* لو المفتاح موجود، astryx لمشاريع React الجديدة)، فحص الصفحات (webapp-testing، agent-browser)، الفيديو (hyperframes)، الموقع (seo-*)، النصوص (taste-copywriting، humanizer).
 - **قاعدة ثابتة (طلب المستخدم):** أي طلب فيه فكرة مفتوحة (مقطع، قصة، تصميم، اسم، إعلان، مشروع، ميزة) طبّق عليه مهارة `fikra-mukhtalifa` تلقائياً: تجاوز أول فكرة تطري، وابنِ على تفاصيله هو.
 - أدوات SEO: أول مرة في الجلسة شغّل `.claude/vendor/claude-seo/scripts/claude-seo setup`.
+- **قاعدة ثابتة (طلب المستخدم):** أي أداة نضيفها تكون متوفرة في كلود كله مو بس هنا: بعد إضافتها لـ `.claude/skills/` ابنِ حزمة الحساب بـ `tools/skills/build-plugin.sh <مجلد فاضي> <رقم إصدار أعلى>` واحفظها في حسابه بأداة SavePlugin (تطلب موافقته).
 - لما نبدأ موقع أو مشروع جديد في مستودع ثاني: انسخ المهارات له بـ `tools/skills/copy-to.sh <مسار المستودع الثاني>`.
 - كلّم المستخدم بالعربي دائماً، وخيارات الأسئلة بالعربي.

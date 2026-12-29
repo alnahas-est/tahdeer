@@ -20,6 +20,8 @@
 | agent-browser | يفتح الصفحة ويصورها ويفحصها من سطر الأوامر. يتركب بـ npm عند الحاجة | vercel-labs/agent-browser (Apache-2.0) |
 | astryx | نظام تصميم Meta لمشاريع React الجديدة فقط، مو لتطبيق تحضير. يتركب بـ npm عند الحاجة | facebook/astryx (MIT) |
 | impeccable | (مركبة من قبل) تدقيق التصميم | — |
+| nass-sawti | كتابة نصوص الصوت بالتشكيل عشان تطبيقات الصوت تنطقها صح، وفحص الأصوات بعد توليدها | مكتوبة لهذا المشروع |
+| sculta | نماذج 3D لأغراض ومجسمات (فانوس، شعار، أدوات) بالكود، تتصدر صورة أو ملف glb نحركه في الفيديو. ما يصلح للشخصيات. يشتغل بـ `npx -y sculta-3d` | [wrong-nebula/sculta](https://github.com/wrong-nebula/sculta) (MIT) |
 
 أدوات SEO البرمجية في `.claude/vendor/claude-seo/`. أول مرة في الجلسة: `.claude/vendor/claude-seo/scripts/claude-seo setup`
 (ينشئ `.venv` محلي مستثنى من git). المتصفح المدمج للصفحات المرسومة ما ينزل لأن cdn.playwright.dev محجوب؛ الفحوص الأساسية تشتغل.
