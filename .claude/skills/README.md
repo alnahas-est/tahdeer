@@ -21,6 +21,7 @@
 | astryx | نظام تصميم Meta لمشاريع React الجديدة فقط، مو لتطبيق تحضير. يتركب بـ npm عند الحاجة | facebook/astryx (MIT) |
 | replica-recon, -architect, -design, -build, -backend, -test, -diff, -entrepreneur, -brand, -launch, -deploy | إعادة بناء فكرة تطبيق يعجب المستخدم من الصفر: تحليل ← تخطيط ← بناء ← فحص ← مقارنة ← شكاوى الناس ← اسم وهوية ← نشر. تبدأ بـ replica-recon. ما تاخذ كود الأصل ولا شعاره ولا نصوصه | Jakeschincariol/replica-skill (MIT) |
 | hassin-talabi | يحوّل كلام بسيط إلى برومبت جاهز لأي ذكاء اصطناعي ثاني. بديل إضافة كروم MetaPrompt | من عندنا، 2026-12-29 |
+| rajji-assura | يتوقع شكل صورة معفوطة أو ممزقة من فيديو لها، ويرسمها بأداة صور مربوطة (Canva) | من عندنا، 2026-12-29 |
 | impeccable | (مركبة من قبل) تدقيق التصميم | — |
 | nass-sawti | كتابة نصوص الصوت بالتشكيل عشان تطبيقات الصوت تنطقها صح، وفحص الأصوات بعد توليدها | مكتوبة لهذا المشروع |
 | sculta | نماذج 3D لأغراض ومجسمات (فانوس، شعار، أدوات) بالكود، تتصدر صورة أو ملف glb نحركه في الفيديو. ما يصلح للشخصيات. يشتغل بـ `npx -y sculta-3d` | [wrong-nebula/sculta](https://github.com/wrong-nebula/sculta) (MIT) |
