@@ -14,6 +14,7 @@
 | seo, seo-audit, seo-technical, seo-page, seo-schema, seo-content, seo-local, seo-geo, seo-sitemap, seo-images | فحص وتحسين SEO للمواقع | AgriciDaniel/claude-seo (MIT) |
 | impeccable | (مركبة من قبل) تدقيق التصميم | — |
 | nass-sawti | كتابة نصوص الصوت بالتشكيل عشان تطبيقات الصوت تنطقها صح، وفحص الأصوات بعد توليدها | مكتوبة لهذا المشروع |
+| sculta | نماذج 3D لأغراض ومجسمات (فانوس، شعار، أدوات) بالكود، تتصدر صورة أو ملف glb نحركه في الفيديو. ما يصلح للشخصيات. يشتغل بـ `npx -y sculta-3d` | [wrong-nebula/sculta](https://github.com/wrong-nebula/sculta) (MIT) |
 
 أدوات SEO البرمجية في `.claude/vendor/claude-seo/`. أول مرة في الجلسة: `.claude/vendor/claude-seo/scripts/claude-seo setup`
 (ينشئ `.venv` محلي مستثنى من git). المتصفح المدمج للصفحات المرسومة ما ينزل لأن cdn.playwright.dev محجوب؛ الفحوص الأساسية تشتغل.
