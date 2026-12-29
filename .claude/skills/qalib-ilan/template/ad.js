@@ -75,9 +75,9 @@ window.renderAt = T => {
   if (!hud) { const inn = i ? 1 : outBack(t / 0.6, 1.2); s.o.root.scale.setScalar(Math.max(0.001, inn)); b.rotation.y = -0.32 + ez(t / 3) * 0.3 + spin + (tt > 0 ? outBack(tt / 0.85, 1.1) * (Math.PI - 0.0) : 0) + Math.sin(T * 0.8) * 0.05 * k; const j = tt > 0 && tt < 0.6 ? Math.sin(tt / 0.6 * Math.PI) * 0.28 : 0; b.position.y = (b.userData.y0 ??= b.position.y) + j; }
   const last = s.object === 'coin' && cfg.end.peek != null, pk = last ? T - cfg.end.peek : 0;
   const hp = last ? s.o.root : SC.find(x => x.object === 'hudhud')?.o.body; if (hp && H.root.parent !== hp) hp.add(H.root);
-  if (s.object === 'coin') { const e = ez((T - (cfg.end.peek ?? cfg.end.at) + 0.45) / 0.5); s.o.root.scale.multiplyScalar(1 - 0.27 * e); s.o.root.position.set(last ? -0.2 * e : 0, (last ? 0.5 : 0.62) * e, 0); }
+  if (s.object === 'coin') { const e = ez((T - (cfg.end.peek ?? cfg.end.at) + 0.45) / 0.5); s.o.root.scale.multiplyScalar(1 - 0.27 * e); s.o.root.position.set(last ? -0.2 * e : 0, 0.66 * e, 0); }
   if (last) { H.root.visible = pk > 0;
-    { const u = outBack(pk / 0.5, 1.6); H.root.position.set(lerp(-0.7, 0.3, u), lerp(0.9, 1.5, u), -0.75); H.root.rotation.set(0, 0, -0.8 + Math.sin(pk * 3) * 0.05); H.root.scale.setScalar(1.0); }
+    { const u = outBack(pk / 0.5, 1.6); H.root.position.set(lerp(-0.7, 0.3, u), lerp(0.9, 1.42, u), -0.75); H.root.rotation.set(0, 0, -0.8 + Math.sin(pk * 3) * 0.05); H.root.scale.setScalar(1.0); }
     H.pose({t: T, open: outBack((pk - 0.35) / 0.4), surprise: Math.exp(-(((pk - 0.5) / 0.3) ** 2)), blink: cl(1 - Math.abs(pk - 1.0) / 0.09), wink: pk > 1.5 && pk < 2.2 ? Math.sin((pk - 1.5) / 0.7 * Math.PI) : 0, tilt: 0.45, turn: -0.15}); }
   else { H.root.rotation.z = 0; H.root.visible = true; H.root.scale.setScalar(1.12); }
   s.o.update(t, hud ? 1 : k, T, s);
