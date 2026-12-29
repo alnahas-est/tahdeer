@@ -77,7 +77,7 @@ function vClients() {
   const owing = all.filter(x => x.s.balance > 0.005).sort((a, b) => b.s.balance - a.s.balance);
   const steps = all.filter(x => stepDue(x.c));
   return shell('فلوسنا عند الغير', `
-    ${cW() ? `<div class="qa"><button class="main" onclick="invForm()"><i>＋</i>مبلغ لنا عند جهة</button><button onclick="rcvForm()"><i>💰</i>تحويل وصلنا</button><button onclick="cliForm()"><i>🏢</i>جهة جديدة</button></div>` : ''}
+    ${cW() ? `<div class="qa"><button class="main" onclick="invForm()"><i>＋</i>مبلغ لنا عند جهة</button><button onclick="rcvForm()"><i>💰</i>تحويل وصلنا</button><button onclick="cliForm()"><i>🏢</i>جهة جديدة</button><button onclick="cliXlForm()"><i>📥</i>من الإكسل</button></div>` : ''}
     <div class="card"><h3>💼 الملخص: كل اللي لنا عند الغير</h3>
       <div class="k3" style="margin:6px 0 8px"><div class="pr"><small>المجموع لنا</small><b>${nf0(tot)}</b></div><div class="red"><small>منه متأخر</small><b>${nf0(totOd)}</b></div><div><small>الجهات</small><b>${owing.length}</b></div></div>
       ${owing.length ? `<div class="tsw"><table class="tbl"><tr><th>الجهة</th><th>لنا عندهم</th><th>الحالة</th></tr>${owing.map(x => `<tr onclick="go('cli/${x.c.id}')" style="cursor:pointer"><td><b class="lnk">${esc(x.c.name)}</b>${x.c.next_step ? `<br><small class="mut">📌 ${esc(x.c.next_step)}${x.c.next_day ? ' · ' + x.c.next_day : ''}</small>` : ''}</td><td class="${x.s.overdue > 0.005 ? 'red' : ''}">${money(x.s.balance)}</td><td>${caseTag(x.c) || (x.s.overdue > 0.005 ? '<span class="stt late">متأخر</span>' : '<span class="stt ok">ضمن المدة</span>')}</td></tr>`).join('')}</table></div>` : '<p class="empty2">ما فيه شيء مسجل. اضغط «مبلغ لنا عند جهة».</p>'}</div>
