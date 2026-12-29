@@ -1,0 +1,67 @@
+{
+ "name": "حكاية",
+ "script": {
+  "01": ["5HAezIQAaoSgJypcI0NP", "هذا فنجال قهوة. عادي… صح؟"],
+  "02": ["5HAezIQAaoSgJypcI0NP", "لِفّه! يقولون وراه راعي، غنمه أكلت الحَبّ… وما نامت الليل!"],
+  "03": ["5HAezIQAaoSgJypcI0NP", "وهذا صِفر. لِفّه! أصله كلمة عربية… لفّت الدنيا كلها."],
+  "04": ["5HAezIQAaoSgJypcI0NP", "وهذي جرّة عسل. لِفّها! وراها قبر فرعون… دفنوا العسل معه!"],
+  "05": ["owhXz0MzSe5DSEzgWad4", "طيب وأنا؟! أنا وراي مملكة كاملة… ومَلِكة!"],
+  "06": ["5HAezIQAaoSgJypcI0NP", "ورا كل شي… حكاية."],
+  "07": ["5HAezIQAaoSgJypcI0NP", "وانت… وش وراك؟"]
+ },
+ "duration": 36.6,
+ "colors": {
+  "cream": "#f6ecd6",
+  "gold": "#ffc21a",
+  "teal": "#25a39c",
+  "dark": "#120c04"
+ },
+ "scenes": [
+  {"object": "cup", "from": 0, "to": 10.75, "front": "cream", "turn": 3.75, "ghost": ["فنجال", "راعي"], "voice": [["01", 0.45], ["02", 3.65]], "lines": [["01", 0, 2, "هذا", "فنجال"], ["01", 2, 5, "قهوة", "عادي… صح؟"], ["02", 0, 1, "", "لِفّه!"], ["02", 1, 4, "يقولون وراه", "راعي"], ["02", 4, 7, "غنمه أكلت", "الحَبّ"], ["02", 7, 10, "وما نامت", "الليل!"]]},
+  {"object": "zero", "from": 10.75, "to": 17.3, "front": "gold", "turn": 12.65, "ghost": ["0", "صِفر"], "voice": [["03", 10.95]], "lines": [["03", 0, 2, "وهذا", "صِفر"], ["03", 2, 3, "", "لِفّه!"], ["03", 3, 6, "أصله كلمة", "عربية"], ["03", 6, 9, "لفّت الدنيا", "كلها"]]},
+  {"object": "jar", "from": 17.3, "to": 24.75, "front": "teal", "turn": 19.25, "ghost": ["عسل", "فرعون"], "voice": [["04", 17.5]], "lines": [["04", 0, 3, "وهذي جرّة", "عسل"], ["04", 3, 4, "", "لِفّها!"], ["04", 4, 7, "وراها قبر", "فرعون"], ["04", 7, 10, "دفنوا العسل", "معه!"]]},
+  {"object": "hudhud", "from": 24.75, "to": 30.25, "front": "dark", "turn": 27.0, "ghost": ["هدهود", "سبأ"], "voice": [["05", 25.05]], "lines": [["05", 0, 2, "طيب", "وأنا؟!"], ["05", 2, 6, "أنا وراي", "مملكة كاملة"], ["05", 6, 7, "", "ومَلِكة!"]]},
+  {"object": "coin", "from": 30.25, "to": 36.6, "front": "cream", "turn": 31.75, "ghost": ["؟", "حكاية"], "voice": [["06", 30.5], ["07", 33.35]], "lines": [["06", 0, 3, "ورا كل", "شي…"], ["06", 3, 4, "", "حكاية"], ["07", 0, 3, "وانت… وش", "وراك؟"]]}
+ ],
+ "end": {
+  "at": 35.0,
+  "peek": 34.35,
+  "text": "قناة حكاية",
+  "sub": "اكتب حكايتك في التعليقات"
+ },
+ "sfx": [
+  ["storycut/pop/pop-in-824189.mp3", 0.08, 0.45],
+  ["sfxmint/glass/glass-clink-01.mp3", 0.3, 0.35],
+  ["storycut/riser/short-noise-riser-685256.mp3", 2.9, 0.25, 0.85, 0.3, 0.05],
+  ["storycut/whoosh/swing-whoosh-389590.mp3", 3.68, 0.45],
+  ["sfxmint/transition/reverse-impact.mp3", 3.95, 0.3],
+  ["sfxmint/ambience-nature/night-ambience-01.mp3", 4.0, 0.2, 6.8, 0.5, 0.3],
+  ["sfxmint/magic-scifi/crystalline-magic-sparkle.mp3", 4.45, 0.25],
+  ["sfx/goat.mp3", 6.7, 0.42],
+  ["storycut/whoosh/whip-zoom-whoosh-486234.mp3", 10.55, 0.42],
+  ["storycut/pop/bubble-pop-683587.mp3", 10.98, 0.35],
+  ["storycut/whoosh/punchy-whoosh-427823.mp3", 12.58, 0.45],
+  ["storycut/boom/deep-bass-thump-630030.mp3", 12.95, 0.32],
+  ["sfxmint/ambience-nature/cave-ambience-01.mp3", 13.0, 0.14, 4.3, 0.4, 0.3],
+  ["sfxmint/magic-scifi/magic-scifi-spell-17.mp3", 15.2, 0.32],
+  ["storycut/whoosh/quick-air-whoosh-743010.mp3", 17.12, 0.42],
+  ["sfxmint/water/water-drip-03.mp3", 17.6, 0.4],
+  ["sfxmint/door/stone-door-grind-02.mp3", 19.2, 0.38, 2.0, 0.05, 0.6],
+  ["sfxmint/fire-electric/gentle-fire-crackling-01.mp3", 19.5, 0.24, 5.2, 0.4, 0.3],
+  ["storycut/boom/dark-boom-impact-535592.mp3", 20.45, 0.22],
+  ["sfxmint/glass/glass-glass-tap-43.mp3", 22.8, 0.25],
+  ["storycut/whoosh/fast-bamboo-whoosh-719637.mp3", 24.58, 0.42],
+  ["sfx/flaps.wav", 24.78, 0.4],
+  ["sfx/hoop.wav", 26.35, 0.38],
+  ["sfx/tiles.mp3", 27.0, 0.45],
+  ["sfxmint/animal/swallow-bird-call.mp3", 28.05, 0.14],
+  ["sfxmint/impact/reveal-impact-01.mp3", 28.95, 0.3],
+  ["storycut/swoosh/cinematic-swoosh-transition-169867.mp3", 30.0, 0.38],
+  ["storycut/pop/bubble-boop-487532.mp3", 30.4, 0.35],
+  ["storycut/whoosh/classic-whoosh-60013.mp3", 31.7, 0.42],
+  ["sfxmint/impact/reveal-impact-01.mp3", 32.0, 0.36],
+  ["sfx/flaps.wav", 34.3, 0.3, 0.5, 0.01, 0.1],
+  ["sfxmint/cartoon/cartoon-boing-01.mp3", 34.45, 0.35],
+  ["storycut/pop/cartoon-pop-245645.mp3", 35.0, 0.42]
+ ]
+}
