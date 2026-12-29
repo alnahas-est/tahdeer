@@ -108,6 +108,7 @@ const payOf = (c, ym = A.ym) => payCalc(c, ym, ctxFor(c));
 const thumb = (p, cls = 'th') => mediaTag(p, cls);
 
 const AIC = {
+  roll: '<path d="M9 2h6a1 1 0 0 1 1 1v1h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2V3a1 1 0 0 1 1-1zm1 2v1h4V4h-4zm5.3 6.3-4.3 4.3-2.3-2.3-1.4 1.4 3.7 3.7 5.7-5.7-1.4-1.4z"/>',
   today: '<path d="M4 11.5 12 5l8 6.5V20a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/>',
   alerts: '<path d="M12 3a6 6 0 0 0-6 6v4l-2 3h16l-2-3V9a6 6 0 0 0-6-6m-2 15a2 2 0 0 0 4 0z"/>',
   workers: '<path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8m-7 9a7 7 0 0 1 14 0zm15-9a3 3 0 1 0 0-6 3 3 0 0 0 0 6m1 2c2.8.5 4 2.9 4 7h-4c0-3-1-5.2-2.6-6.5.8-.3 1.7-.5 2.6-.5"/>',
@@ -133,8 +134,8 @@ function aRender(silent) {
   document.documentElement.dir = 'rtl'; document.documentElement.lang = 'ar';
   const al = alerts().filter(x => !alSeen()[alKey(x)]);
   const pendExc = D_().excuses.filter(e => e.decision === 'pending').length;
-  const all = [['today', 'الرئيسية'], ['alerts', 'التنبيهات', al.length], ['workers', 'العمال'], ['field', 'الميدان', fieldBadge()], ['trucks', 'المعدات'], ['exc', 'الأعذار', pendExc], ['slips', 'التماشيط'], ['pay', 'الرواتب والسندات'], ['org', 'أرشيف المؤسسة'], ['reports', 'التقارير'], ['archive', 'الأرشيف'], ['msgs', 'الرسائل والسلف'], ['proj', 'المشاريع والشفتات'], ['set', 'الإعدادات'], ['audit', 'سجل التعديلات'], ['staffmon', 'متابعة الإدارة'], ['owner', 'مدد (خاص)']];
-  const allow = { owner: all.map(x => x[0]), exec: all.map(x => x[0]).filter(x => x !== 'owner' && x !== 'staffmon'), supervisor: ['today', 'alerts', 'trucks', 'workers', 'exc', 'field', 'archive', 'reports', 'msgs'], accountant: ['today', 'slips', 'pay', 'org', 'reports', 'exc', 'field', 'archive', 'msgs'] }[role()] || ['today'];
+  const all = [['today', 'الرئيسية'], ['alerts', 'التنبيهات', al.length], ['workers', 'العمال'], ['roll', 'تحضير اليوم'], ['field', 'الميدان', fieldBadge()], ['trucks', 'المعدات'], ['exc', 'الأعذار', pendExc], ['slips', 'التماشيط'], ['pay', 'الرواتب والسندات'], ['org', 'أرشيف المؤسسة'], ['reports', 'التقارير'], ['archive', 'الأرشيف'], ['msgs', 'الرسائل والسلف'], ['proj', 'المشاريع والشفتات'], ['set', 'الإعدادات'], ['audit', 'سجل التعديلات'], ['staffmon', 'متابعة الإدارة'], ['owner', 'مدد (خاص)']];
+  const allow = { owner: all.map(x => x[0]), exec: all.map(x => x[0]).filter(x => x !== 'owner' && x !== 'staffmon' && x !== 'roll'), supervisor: ['today', 'alerts', 'roll', 'trucks', 'workers', 'exc', 'field', 'archive', 'reports', 'msgs'], accountant: ['today', 'slips', 'pay', 'org', 'reports', 'exc', 'field', 'archive', 'msgs'] }[role()] || ['today'];
   const tabs = all.filter(x => allow.includes(x[0]));
   if (A.tab !== 'more' && !allow.includes(A.tab)) A.tab = allow[0];
   const primK = (role() === 'accountant' ? ['today', 'slips', 'exc', 'field'] : ['today', 'alerts', 'workers', 'field']).filter(k => allow.includes(k));
@@ -142,7 +143,7 @@ function aRender(silent) {
   const restBadge = rest.reduce((n, x) => n + (x[2] || 0), 0);
   const cur = tabs.find(x => x[0] === A.tab);
   const sub = A.view || A.slip;
-  const body = A.view ? aManage(A.view) : A.slip ? aSlip(A.slip) : A.tab === 'more' ? aMore(rest) : ({ today: aToday, alerts: () => aAlerts(al), trucks: aTrucks, workers: aWorkers, exc: aExc, slips: aSlips, reports: () => aReports() + aReportsField(), field: aField, archive: aArchive, pay: aPay, org: aOrg, msgs: aMsgs, proj: aProj, set: aSet, audit: aAudit, staffmon: aStaffMon, owner: aOwner }[A.tab])();
+  const body = A.view ? aManage(A.view) : A.slip ? aSlip(A.slip) : A.tab === 'more' ? aMore(rest) : ({ today: () => (typeof rollCard === 'function' ? rollCard() : '') + aToday(), roll: aRoll, alerts: () => aAlerts(al), trucks: aTrucks, workers: aWorkers, exc: aExc, slips: aSlips, reports: () => aReports() + aReportsField(), field: aField, archive: aArchive, pay: aPay, org: aOrg, msgs: aMsgs, proj: aProj, set: aSet, audit: aAudit, staffmon: aStaffMon, owner: aOwner }[A.tab])();
   const y = window.scrollY;
   const moreOn = A.tab === 'more' || !primK.includes(A.tab);
   app().innerHTML = `<div class="adm">${brandStripe()}
@@ -731,6 +732,7 @@ async function aAct(act, d, el, ev) {
   const D = D_();
   const run = async (p, ok) => { const r = await p; if (r.error) { toast(friendly(r.error), true); return false; } if (ok) toast(ok); await aLoad(); aRender(true); return true; };
   const today = rDate();
+  if (/^roll[A-Z]/.test(act)) return rollAct(act, d, el);
   switch (act) {
     case 'back': if (history.state && history.state.a && NAV.ak && history.length > 1) return history.back(); A.view = null; A.slip = null; return aRender();
     case 'sec': A.sec = d.v; if (d.v === 'file') delete FILE[A.view]; return aRender();

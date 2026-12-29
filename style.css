@@ -308,3 +308,6 @@ img.broken{opacity:.35;background:var(--line,#ddd)}
 /* تحميل الصور والمقاطع (الإدارة) */
 .mwrap{display:inline-flex;flex-direction:column;align-items:stretch;gap:3px;vertical-align:top}
 .mdl{border:0;border-radius:8px;background:var(--navy,#1f2a5c);color:#fff;font:700 11px/1 inherit;padding:5px 6px;cursor:pointer;white-space:nowrap}
+/* تحضير اليوم */
+.rollc{display:flex;flex-direction:column;gap:4px;text-align:start;width:100%;border:2px solid var(--green,#2e8b57)}.rollc.warn{border-color:#e0a100;background:#fff8e6}
+.rollr .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
