@@ -15,6 +15,10 @@
 | find-skills | يدوّر على المهارة المناسبة للطلب ويقترحها، والتركيب بعد موافقة المستخدم. في الجلسة السحابية شغّل البحث بـ `NODE_USE_ENV_PROXY=1 npx -y skills find <كلمة>`، بدونها يفشل | vercel-labs/skills (MIT) |
 | fikra-mukhtalifa | يتجاوز أول فكرة متوقعة ويعطي أفكار مبنية على تفاصيل المستخدم | من عندنا، طلب المستخدم 2026-12-28 |
 | villa-3d | يحوّل مخطط بيت إلى مجسم 3D بمقاساته تمشي داخله من الجوال | من عندنا، 2026-12-28 |
+| ui-ux-pro-max | قاعدة بحث محلية للتصميم: ستايلات، ألوان، خطوط (منها عربي)، قواعد استخدام. للعربي أضف `--rtl` | nextlevelbuilder/ui-ux-pro-max-skill (MIT) |
+| stitch-generate-design, stitch-manage-design-system, stitch-extract-design-md, stitch-react-components | Google Stitch: وصف ← شاشات ← كود React. تحتاج مفتاح Stitch من المستخدم (سيرفر MCP: `https://stitch.googleapis.com/mcp`، هيدر `X-Goog-Api-Key`)؛ لا ينحفظ المفتاح في المستودع. extract-design-md يشتغل بدون مفتاح | google-labs-code/stitch-skills (Apache-2.0) |
+| agent-browser | يفتح الصفحة ويصورها ويفحصها من سطر الأوامر. يتركب بـ npm عند الحاجة | vercel-labs/agent-browser (Apache-2.0) |
+| astryx | نظام تصميم Meta لمشاريع React الجديدة فقط، مو لتطبيق تحضير. يتركب بـ npm عند الحاجة | facebook/astryx (MIT) |
 | impeccable | (مركبة من قبل) تدقيق التصميم | — |
 
 أدوات SEO البرمجية في `.claude/vendor/claude-seo/`. أول مرة في الجلسة: `.claude/vendor/claude-seo/scripts/claude-seo setup`
