@@ -20,7 +20,7 @@ To begin, create an ALGORITHMIC PHILOSOPHY (not static images or templates) that
 - Particles, flows, fields, forces
 - Parametric variation and controlled chaos
 
-### THE CRITICAL UNDERSTANDING
+### The key understanding
 - What is received: Some subtle input or instructions by the user to take into account, but use as a foundation; it should not constrain creative freedom.
 - What is created: An algorithmic philosophy/generative aesthetic movement.
 - What happens next: The same version receives the philosophy and EXPRESSES IT IN CODE - creating p5.js sketches that are 90% algorithmic generation, 10% essential parameters.
@@ -44,9 +44,9 @@ To capture the ALGORITHMIC essence, express how this philosophy manifests throug
 - Temporal evolution and system states?
 - Parametric variation and emergent complexity?
 
-**CRITICAL GUIDELINES:**
+**Guidelines:**
 - **Avoid redundancy**: Each algorithmic aspect should be mentioned once. Avoid repeating concepts about noise theory, particle dynamics, or mathematical principles unless adding new depth.
-- **Emphasize craftsmanship REPEATEDLY**: The philosophy MUST stress multiple times that the final algorithm should appear as though it took countless hours to develop, was refined with care, and comes from someone at the absolute top of their field. This framing is essential - repeat phrases like "meticulously crafted algorithm," "the product of deep computational expertise," "painstaking optimization," "master-level implementation."
+- **Craftsmanship**: The philosophy should make clear that the final work is meticulously crafted, with care and expert-level attention to detail.
 - **Leave creative space**: Be specific about the algorithmic direction, but concise enough that the next Claude has room to make interpretive implementation choices at an extremely high level of craftsmanship.
 
 The philosophy must guide the next version to express ideas ALGORITHMICALLY, not through static images. Beauty lives in the process, not the final frame.
@@ -89,12 +89,12 @@ Algorithmic expression: Randomized circle packing or Voronoi tessellation. Start
 
 ## DEDUCING THE CONCEPTUAL SEED
 
-**CRITICAL STEP**: Before implementing the algorithm, identify the subtle conceptual thread from the original request.
+**Step**: Before implementing the algorithm, identify the subtle conceptual thread from the original request.
 
 **THE ESSENTIAL PRINCIPLE**:
 The concept is a **subtle, niche reference embedded within the algorithm itself** - not always literal, always sophisticated. Someone familiar with the subject should feel it intuitively, while others simply experience a masterful generative composition. The algorithmic philosophy provides the computational language. The deduced concept provides the soul - the quiet conceptual DNA woven invisibly into parameters, behaviors, and emergence patterns.
 
-This is **VERY IMPORTANT**: The reference must be so refined that it enhances the work's depth without announcing itself. Think like a jazz musician quoting another song through algorithmic harmony - only those who know will catch it, but everyone appreciates the generative beauty.
+The reference must be so refined that it enhances the work's depth without announcing itself. Think like a jazz musician quoting another song through algorithmic harmony - only those who know will catch it, but everyone appreciates the generative beauty.
 
 ---
 
@@ -162,7 +162,7 @@ let params = {
 
 **Core Algorithm - EXPRESS THE PHILOSOPHY**:
 
-**CRITICAL**: The algorithmic philosophy should dictate what to build.
+The algorithmic philosophy should dictate what to build.
 
 To express the philosophy through code, avoid thinking "which pattern should I use?" and instead think "how to express this philosophy through code?"
 
@@ -200,7 +200,7 @@ function draw() {
 
 ### CRAFTSMANSHIP REQUIREMENTS
 
-**CRITICAL**: To achieve mastery, create algorithms that feel like they emerged through countless iterations by a master generative artist. Tune every parameter carefully. Ensure every pattern emerges with purpose. This is NOT random noise - this is CONTROLLED CHAOS refined through deep expertise.
+To achieve mastery, create algorithms that feel like they emerged through countless iterations by a master generative artist. Tune every parameter carefully. Ensure every pattern emerges with purpose. This is NOT random noise - this is CONTROLLED CHAOS refined through deep expertise.
 
 - **Balance**: Complexity without visual noise, order without rigidity
 - **Color Harmony**: Thoughtful palettes, not random RGB values
@@ -224,7 +224,7 @@ The HTML artifact contains everything: p5.js (from CDN), the algorithm, paramete
 
 To allow exploration of the generative art, create a single, self-contained HTML artifact. Ensure this artifact works immediately in claude.ai or any browser - no setup required. Embed everything inline.
 
-### CRITICAL: WHAT'S FIXED VS VARIABLE
+### WHAT'S FIXED VS VARIABLE
 
 The `templates/viewer.html` file is the foundation. It contains the exact structure and styling needed.
 
@@ -299,7 +299,7 @@ The `templates/viewer.html` file is the foundation. It contains the exact struct
 </html>
 ```
 
-**CRITICAL**: This is a single artifact. No external files, no imports (except p5.js CDN). Everything inline.
+This is a single artifact. No external files, no imports (except p5.js CDN). Everything inline.
 
 **4. Implementation Details - BUILD THE SIDEBAR**
 

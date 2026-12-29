@@ -69,7 +69,7 @@
 
 ## المهارات المشتركة (Skills)
 
-- مهارات مختارة من مقطع «10 إضافات لـ Claude» مركّبة في `.claude/skills/` (القائمة والمصادر في `.claude/skills/README.md`). استخدمها تلقائياً حسب الشغل: الأفكار والخطط والتنفيذ (superpowers)، التصميم (frontend-design، impeccable، theme-factory)، الفيديو (hyperframes)، الموقع (seo-*)، النصوص (taste-copywriting، humanizer).
+- مهارات مركّبة في `.claude/skills/` (القائمة والمصادر في `.claude/skills/README.md`). استخدمها تلقائياً حسب الشغل: الأفكار والخطط والتنفيذ (superpowers)، التصميم (frontend-design، impeccable، theme-factory)، الفيديو (hyperframes)، الموقع (seo-*)، النصوص (taste-copywriting، humanizer).
 - أدوات SEO: أول مرة في الجلسة شغّل `.claude/vendor/claude-seo/scripts/claude-seo setup`.
 - لما نبدأ موقع أو مشروع جديد في مستودع ثاني: انسخ المهارات له بـ `tools/skills/copy-to.sh <مسار المستودع الثاني>`.
 - كلّم المستخدم بالعربي دائماً، وخيارات الأسئلة بالعربي.
