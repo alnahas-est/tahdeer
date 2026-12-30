@@ -1,5 +1,5 @@
 /* =====================================================================
-   فلوسنا عند الغير — رفع «جدول الفواتير والمستخلصات» من الإكسل
+   فلوسنا عند الغير، رفع «جدول الفواتير والمستخلصات» من الإكسل
    الملف ينقرا داخل الجوال نفسه (ما ينرسل لأي جهة).
    يفهم الجدول: كل سطر فاتورة، ومعها لين 4 دفعات (تاريخ + مبلغ).
    الدفعة المرحّلة (الزايد من فاتورة ينكتب مرة ثانية على اللي بعدها)
@@ -62,9 +62,9 @@ function cxParse(R, file, sumR) {
     const key = cxKey(name), at = `${file} · سطر ${i + 1}`;
     if (!C[key]) { C[key] = { name, key, inv: [], pay: [], warn: [], carry: 0, carryDays: [], lastYear: null }; order.push(key); }
     const c = C[key];
-    if (!name) { c.warn.push(`${at}: بدون اسم شركة — تخطيته`); continue; }
+    if (!name) { c.warn.push(`${at}: بدون اسم شركة، تخطيته`); continue; }
     if (!isFinite(total) && isFinite(net)) total = net + (isFinite(vat) ? vat : 0);
-    if (!(total > 0)) { c.warn.push(`${at}: الإجمالي فاضي — تخطيته`); continue; }
+    if (!(total > 0)) { c.warn.push(`${at}: الإجمالي فاضي، تخطيته`); continue; }
     if (!isFinite(net)) net = isFinite(vat) ? total - vat : total;
     total = r2(total); net = r2(net); vat = r2(total - net);
     const invNo = toLatin(xlStr(g('inv'))) || `XL-${i + 1}`;
@@ -77,14 +77,14 @@ function cxParse(R, file, sumR) {
         const y = c.lastYear || +today.slice(0, 4);
         day = `${y}-${cxPad(t[2])}-${cxPad(t[1])}`;
         c.warn.push(`فاتورة #${invNo}: تاريخها ناقص السنة، اعتبرته ${day}`);
-      } else { c.warn.push(`فاتورة #${invNo}: ما فيها تاريخ — تخطيتها`); continue; }
+      } else { c.warn.push(`فاتورة #${invNo}: ما فيها تاريخ، تخطيتها`); continue; }
     }
     if (day < '2000-01-01' || day > cxAdd(today, 60)) c.warn.push(`فاتورة #${invNo}: تاريخ الفاتورة غريب (${day})`);
     c.lastYear = +day.slice(0, 4);
     let month = day.slice(0, 7);
     if (mo) { const y = mo.y || (mo.m > +day.slice(5, 7) ? +day.slice(0, 4) - 1 : +day.slice(0, 4)); month = `${y}-${cxPad(mo.m)}`; }
     else c.warn.push(`فاتورة #${invNo}: ما عرفت شهر الشغل، حطيته شهر الفاتورة`);
-    if (c.inv.some(x => x.inv_no === invNo)) { c.warn.push(`فاتورة #${invNo} مكررة في الملف — أخذت الأولى بس`); continue; }
+    if (c.inv.some(x => x.inv_no === invNo)) { c.warn.push(`فاتورة #${invNo} مكررة في الملف، أخذت الأولى بس`); continue; }
     const note = xlStr(g('note')) || null;
     c.inv.push({ inv_no: invNo, inv_day: day, month, net, vat, total, note });
     // الدفعات
@@ -96,7 +96,7 @@ function cxParse(R, file, sumR) {
       const isCarry = !carried && c.carry > 0.005 && (Math.abs(a - c.carry) < 0.05 || (d && c.carryDays.includes(d)));
       if (isCarry) {
         carried = true;
-        if (Math.abs(a - c.carry) >= 0.05) c.warn.push(`فاتورة #${invNo}: المرحّل من الفاتورة اللي قبلها ${money(c.carry)}، والمكتوب ${money(a)} (فرق ${money(Math.abs(a - c.carry))}). اعتمدت مبلغ التحويل الأصلي — تأكد منه`);
+        if (Math.abs(a - c.carry) >= 0.05) c.warn.push(`فاتورة #${invNo}: المرحّل من الفاتورة اللي قبلها ${money(c.carry)}، والمكتوب ${money(a)} (فرق ${money(Math.abs(a - c.carry))}). اعتمدت مبلغ التحويل الأصلي، تأكد منه`);
         if (d) days.push(d);
         continue;
       }
@@ -208,7 +208,7 @@ function cliXlForm() {
       el.close(); toast(`انسجل ✓ ${nI} فاتورة و${nP} تحويل`); await accLoad(); render();
     } catch (e) {
       q('#cxs').disabled = false;
-      q('#cxr').insertAdjacentHTML('afterbegin', `<p class="err">${/kind/.test(errMsg(e)) ? 'شغّل تحديث قاعدة البيانات العشرين (fix20) أولاً' : esc(errMsg(e))} — اللي انسجل قبل الخطأ ما يتكرر لو رفعت الملف مرة ثانية</p>`);
+      q('#cxr').insertAdjacentHTML('afterbegin', `<p class="err">${/kind/.test(errMsg(e)) ? 'شغّل تحديث قاعدة البيانات العشرين (fix20) أولاً' : esc(errMsg(e))}، اللي انسجل قبل الخطأ ما يتكرر لو رفعت الملف مرة ثانية</p>`);
     }
   };
 }

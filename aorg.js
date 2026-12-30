@@ -22,7 +22,7 @@ async function payLoad(force, quiet) {
     const se = du.error || py.error;
     N.sdErr = se ? (/relation|does not exist|schema cache/i.test(errMsg(se)) ? 'شغّل تحديث قاعدة البيانات الحادي والعشرين (fix21) عشان يشتغل «صرف الرواتب»' : friendly(se)) : '';
     N.dues = du.data || []; N.pays = py.data || []; N.err = '';
-  } catch (e) { N.err = /relation|does not exist|schema cache/i.test(errMsg(e)) ? 'شغّل تحديث قاعدة البيانات الثاني عشر (fix12) أولاً — ' + errMsg(e) : friendly(e); }
+  } catch (e) { N.err = /relation|does not exist|schema cache/i.test(errMsg(e)) ? 'شغّل تحديث قاعدة البيانات الثاني عشر (fix12) أولاً، ' + errMsg(e) : friendly(e); }
   if (P.ym !== ym) return; // انتقلت لشهر ثاني أثناء التحميل
   if (quiet && N.err) return; // تحديث بالخلفية فشل: خلّ البيانات الحالية
   Object.assign(P, N); P.busy = false;
@@ -81,18 +81,18 @@ function spBox(rows) {
       : `<p class="mut sm">${P.dues.length ? '✅ ما فيه رواتب باقية.' : 'لسا ما سجّلت صرف أي شهر.'}</p>`}
     <div class="sp" style="margin-top:8px"><b>رواتب ${ymAr(A.ym)}</b><span>${fixed ? '' : '<small class="mut">(لسا ما تثبّت) </small>'}انصرف ${money(paid)} · باقي <b>${money(left)}</b></span></div>
     ${canPayW() ? `<div class="row2"><button class="btn" onclick="spForm()">💵 تسجيل صرف رواتب ${ymAr(A.ym)}</button><button class="ghost" onclick="spFix()">📌 ${fixed ? 'تحديث' : 'تثبيت'} المستحق</button></div>` : ''}
-    ${diff ? `<p class="bar warn">${diff} موظف تغيّر راتبه بعد التثبيت — اضغط «تحديث المستحق».</p>` : ''}
-    ${notOk ? `<p class="mut sm">${notOk} تمشيط غير معتمد — اعتمده أول عشان ينصرف له.</p>` : ''}
+    ${diff ? `<p class="bar warn">${diff} موظف تغيّر راتبه بعد التثبيت، اضغط «تحديث المستحق».</p>` : ''}
+    ${notOk ? `<p class="mut sm">${notOk} تمشيط غير معتمد، اعتمده أول عشان ينصرف له.</p>` : ''}
     ${P.dues.length ? `<button class="ghost sm" onclick="spXlsx()">⬇ كشف الرواتب الباقية (Excel)</button>` : ''}</div>`;
 }
-// يثبّت راتب الشهر كمستحق (بعد اعتماد التماشيط) — يتحدّث لو تغيّر
+// يثبّت راتب الشهر كمستحق (بعد اعتماد التماشيط)، يتحدّث لو تغيّر
 async function spFix(silent, only) {
   const rows = payRows().filter(r => r.ok && (!only || only.includes(spWho(r))));
   if (!rows.length) return silent ? true : toast('اعتمد التماشيط أول', true);
   const up_ = rows.map(r => ({ month: A.ym, who: spWho(r), name: r.name, due: r2(Math.max(0, r.due)) }));
   const q = await sb.from('salary_dues').upsert(up_);
   if (q.error) { toast(friendly(q.error), true); return false; }
-  if (!silent) { toast(`تثبّت مستحق ${up_.length} موظف لشهر ${ymAr(A.ym)} ✓`); await payLoad(true); aRender(true); }
+  if (!silent) { toast(`تثبّت مستحق ${up_.length} موظف لشهر ${ymAr(A.ym)}`); await payLoad(true); aRender(true); }
   return true;
 }
 function spForm(who) {
@@ -127,7 +127,7 @@ function spForm(who) {
       const ph = photo ? await uploadAdmin(photo) : null, day = el.q('#sD').value || rDate(), method = el.q('#sM').value, note = el.q('#sN').value.trim() || null;
       const q = await sb.from('salary_pays').insert(V.map(y => ({ month: A.ym, who: y.x.w, name: y.x.r.name, day, amount: y.v, method, note, photo_path: ph })));
       if (q.error) throw q.error;
-      el.close(); toast(`انسجل صرف ${V.length} موظف — ${money(r2(V.reduce((n, y) => n + y.v, 0)))} ✓`); await payLoad(true); aRender(true);
+      el.close(); toast(`انسجل صرف ${V.length} موظف، ${money(r2(V.reduce((n, y) => n + y.v, 0)))}`); await payLoad(true); aRender(true);
     } catch (e) { b.disabled = false; E.textContent = friendly(e); }
   };
 }
@@ -136,7 +136,7 @@ function spHist() {
   const g = {}; ps.forEach(p => (g[p.day + '|' + p.method + '|' + (p.note || '')] = g[p.day + '|' + p.method + '|' + (p.note || '')] || []).push(p));
   const MT = { bank: 'تحويل', mudad: 'مُدد', cash: 'كاش', other: 'أخرى' };
   return `<details class="card sm"><summary>دفعات صرف رواتب ${ymAr(A.ym)} (${ps.filter(p => p.status === 'active').length})</summary>
-    ${Object.values(g).map(G => `<h4>${esc(G[0].day)} · ${MT[G[0].method] || ''}${G[0].note ? ' · ' + esc(G[0].note) : ''} — ${money(r2(G.filter(p => p.status === 'active').reduce((n, p) => n + +p.amount, 0)))}${G[0].photo_path ? ` ${mediaTag(G[0].photo_path)}` : ''}</h4>
+    ${Object.values(g).map(G => `<h4>${esc(G[0].day)} · ${MT[G[0].method] || ''}${G[0].note ? ' · ' + esc(G[0].note) : ''}، ${money(r2(G.filter(p => p.status === 'active').reduce((n, p) => n + +p.amount, 0)))}${G[0].photo_path ? ` ${mediaTag(G[0].photo_path)}` : ''}</h4>
       ${G.map(p => `<div class="li ${p.status === 'void' ? 'mut' : ''}"><span>${esc(p.name)} · ${money(p.amount)}${p.status === 'void' ? ` <small>(ملغاة: ${esc(p.void_note || '')})</small>` : ''}</span>${p.status === 'active' && canPayW() ? `<button class="ghost xs" onclick="spVoid(${p.id})">إلغاء</button>` : `<small class="mut">${esc(p.by_name || '')}</small>`}</div>`).join('')}`).join('')}</details>`;
 }
 async function spVoid(id) {
@@ -169,7 +169,7 @@ function aPay() {
     if (!r.ok) return '<small class="mut">التمشيط غير معتمد</small>';
     return canPayW() ? `<button class="btn xs" onclick="rcptIssue('${r.id}')">إصدار سند</button>` : '—';
   };
-  return head + `${A.ym === rYM() ? '<div class="bar warn">الشهر لم يكتمل — الأرقام حتى اليوم.</div>' : ''}
+  return head + `${A.ym === rYM() ? '<div class="bar warn">الشهر لم يكتمل، الأرقام حتى اليوم.</div>' : ''}
     <div class="kpis"><div><small>الموظفين</small><b>${rows.length}</b></div><div><small>الرواتب المستحقة</small><b>${money(T('due'))}</b></div><div><small>تحويل / كاش</small><b>${money(T('bank'))} / ${money(T('cash'))}</b></div><div><small>سندات خارج الكفالة</small><b>${signed}/${ns.length}</b></div></div>
     ${spBox(rows)}
     <div class="row2"><button class="btn green" onclick="payXlsx()">⬇ جدول الرواتب (Excel)</button>${canPayW() ? '<button class="ghost" onclick="extraEdit()">＋ موظف إدارة (خارج التطبيق)</button>' : ''}</div>
@@ -185,7 +185,7 @@ function aPay() {
 function payEdit(code) {
   if (!canPayW()) return;
   const c = cOf(code), r = workerPayRow(c), s = r.s;
-  const el = sheet(`<h3>${esc(c.name)} — رواتب ${A.ym}</h3><form class="frm1" id="pf">
+  const el = sheet(`<h3>${esc(c.name)}، رواتب ${A.ym}</h3><form class="frm1" id="pf">
     <p class="mut sm">الراتب ${money(+(c.salary || st().salary))} (من ملف العامل). البدلات جزء منه.</p>
     <div class="row2"><label>البدلات من الراتب<input name="allow_amt" type="number" step="0.01" min="0" value="${+c.allow_amt || 0}" dir="ltr"></label><label>الإعاشة الشهرية<input name="food_amt" type="number" step="0.01" min="0" value="${+c.food_amt || 0}" dir="ltr"></label></div>
     <label>طريقة السداد<select name="pay_method"><option value="bank" ${r.method === 'bank' ? 'selected' : ''}>تحويل بنكي</option><option value="cash" ${r.method === 'cash' ? 'selected' : ''}>كاش</option></select></label>
@@ -392,7 +392,7 @@ function rcptPaid(id) {
     if (how === 'bank') { if (photo) { try { row.transfer_path = await uploadAdmin(photo); } catch (e) { el.q('#rpO').disabled = false; return toast(friendly(e), true); } } else row.transfer_path = x.transfer_path; }
     const r = await sb.from('salary_receipts').update(row).eq('id', id);
     if (r.error) { el.q('#rpO').disabled = false; return toast(/paid_how|transfer_path|column/i.test(errMsg(r.error)) ? 'شغّل التحديث رقم 28 في Supabase أولاً' : friendly(r.error), true); }
-    el.close(); toast('انسجل الاستلام ✓'); await payLoad(true); aRender(true);
+    el.close(); toast('انسجل الاستلام'); await payLoad(true); aRender(true);
   };
   ok();
 }
@@ -409,8 +409,8 @@ const rcSplit = r => { const L = r.lines || []; return { pay: L.filter(x => !x.d
 function rcptBody(r, c, sign, selfie, stamp, transfer) {
   const { pay: lines, dues, notes } = rcSplit(r), dueSum = r2(dues.reduce((n, x) => n + +x.v, 0));
   const fin = r.kind === 'final';
-  return `<div class="ttl" style="font-size:18px">${fin ? 'مخالصة نهائية — استلام آخر راتب ومستحقات' : 'سند استلام راتب'}</div><div class="sub" dir="ltr">${fin ? 'Final Settlement — last working day ' + esc(r.last_day || '') : 'Salary Receipt — ' + esc(r.month)}</div>
-  <table class="box"><tr><td>الاسم: <span>${esc(c.name || '')}${c.name_en ? ' — ' + esc(c.name_en) : ''}</span></td><td>رقم الإقامة: <span dir="ltr">${esc(c.iqama_no || '—')}</span></td><td>الشهر: <span>${esc(ymAr(r.month))}</span></td></tr>
+  return `<div class="ttl" style="font-size:18px">${fin ? 'مخالصة نهائية، استلام آخر راتب ومستحقات' : 'سند استلام راتب'}</div><div class="sub" dir="ltr">${fin ? 'Final Settlement, last working day ' + esc(r.last_day || '') : 'Salary Receipt، ' + esc(r.month)}</div>
+  <table class="box"><tr><td>الاسم: <span>${esc(c.name || '')}${c.name_en ? '، ' + esc(c.name_en) : ''}</span></td><td>رقم الإقامة: <span dir="ltr">${esc(c.iqama_no || '—')}</span></td><td>الشهر: <span>${esc(ymAr(r.month))}</span></td></tr>
   <tr><td>المهنة: <span>${esc(c.profession || '')}</span></td><td>الرقم الوظيفي: <span dir="ltr">${esc(c.code)}</span></td><td>طريقة الاستلام: <span>${(h => h === 'bank' ? 'تحويل بنكي' : h === 'cash' ? 'نقداً (كاش)' : 'تُسجّل عند الصرف')(r.kind === 'final' ? r.method : r.paid_how)}</span></td></tr></table>
   <table class="g"><tr><th style="width:70%">البيان</th><th>المبلغ (ريال)</th></tr>
   ${lines.map(x => `<tr><td class="l">${esc(x.l)}</td><td class="${x.v < 0 ? 'red' : ''}" dir="ltr">${x.v < 0 ? '−' : x.v > 0 && lines[0] !== x ? '+' : ''}${money(Math.abs(x.v))}</td></tr>`).join('')}
@@ -426,7 +426,7 @@ function rcptBody(r, c, sign, selfie, stamp, transfer) {
 }
 async function rcptDoc(r) {
   const c = cOf(r.code), [sign, selfie, stamp, transfer] = await Promise.all([pathToData(r.sign_path), pathToData(r.selfie_path), r.status === 'signed' ? stampData() : '', (r.kind === 'final' ? r.method : r.paid_how) === 'bank' ? pathToData(r.transfer_path) : '']);
-  const title = `${r.kind === 'final' ? 'مخالصة نهائية' : 'سند استلام راتب'} ${c.name || r.code} — ${r.month}`;
+  const title = `${r.kind === 'final' ? 'مخالصة نهائية' : 'سند استلام راتب'} ${c.name || r.code}، ${r.month}`;
   return { title, name: title, cat: 'receipts', ym: r.month, html: await docWrap(title, rcptBody(r, c, sign, selfie, stamp, transfer)) };
 }
 async function rcptShow(id) {
@@ -468,8 +468,8 @@ async function finalForm(code) {
   await payLoad(true);
   const base = rcptLines(cOf(code)), slip = D_().slips.find(x => x.code === code);
   const PRE = [['راتب شهر … لم يُصرف', 1], ['أوفر تايم شهر … لم يُصرف', 1], ['مكافأة نهاية الخدمة', 1], ['بدل إجازة لم تُستخدم', 1], ['تذكرة سفر', 1], ['خصم عهدة لم تُرجع', -1], ['سلفة متبقية', -1], ['باقي له: راتب شهر …', 0], ['باقي له: أوفر تايم شهر …', 0]];
-  const el = sheet(`<h3>🤝 مخالصة نهائية — ${esc(c.name || code)}</h3>
-    <p class="mut sm">آخر يوم عمل: <b>${esc(c.stop_date)}</b> — راتب شهر ${esc(ymAr(ym))} محسوب من الحضور لين آخر يوم.</p>
+  const el = sheet(`<h3>🤝 مخالصة نهائية، ${esc(c.name || code)}</h3>
+    <p class="mut sm">آخر يوم عمل: <b>${esc(c.stop_date)}</b>، راتب شهر ${esc(ymAr(ym))} محسوب من الحضور لين آخر يوم.</p>
     ${slip?.status === 'approved' ? '' : '<div class="bar warn">تمشيط هذا الشهر غير معتمد. راجع أيامه قبل الإرسال.</div>'}
     <div class="rclines">${base.lines.map(x => `<div class="li"><span>${esc(x.l)}</span><b dir="ltr" class="${x.v < 0 ? 'red' : ''}">${x.v < 0 ? '−' : ''}${money(Math.abs(x.v))}</b></div>`).join('')}</div>
     <h4>إضافات أو خصومات أخرى</h4><div class="chips">${PRE.map(([l, s], i) => `<button type="button" class="ghost xs" data-pre="${i}">${s > 0 ? '＋' : s < 0 ? '−' : '⏳'} ${esc(l)}</button>`).join('')}<button type="button" class="ghost xs" data-pre="x">＋ بند آخر</button></div>
@@ -506,10 +506,10 @@ async function finalForm(code) {
 
 /* ---------- العامل: توقيع السند ---------- */
 const RC = {
-  ar: { ft: 'مخالصة نهائية', fm: 'مستحقاتك النهائية: {a} ريال — اضغط للاطلاع والتوقيع', fack: 'أقر بأنني استلمت كامل مستحقاتي عن فترة عملي حتى آخر يوم عمل {d} بمبلغ {a} ريال حسب التفاصيل أعلاه.', endT: 'انتهت خدمتك لدى المؤسسة', endS: 'اطلع على مستحقاتك النهائية ووقّع على المخالصة.', done: 'تم التوقيع وحُفظ السند. شكراً لك وبالتوفيق 🤝', out: 'خروج', t: 'سند استلام راتب', m: 'راتب شهر {m}: {a} ريال — اضغط للاطلاع والتوقيع', ack: 'أقر بأنني استلمت راتب شهر {m} بمبلغ {a} ريال كاملاً حسب التفاصيل أعلاه.', sign: 'وقّع بإصبعك داخل المربع', clr: 'مسح', go: 'التالي: صورة سيلفي وتأكيد', need: 'وقّع أولاً داخل المربع', ok: 'تم التوقيع ✅ شكراً', net: 'لازم إنترنت للتوقيع', sar: 'ريال', tot: 'الصافي' , fackDue: 'أقر بأنني استلمت المبلغ الموضح أعلاه {a} ريال عن فترة عملي حتى آخر يوم عمل {d}، وتبقى لي المستحقات المذكورة تحت «باقي لك» بمبلغ {r} ريال.', due: 'باقي لك (يُصرف لاحقاً)', notes: 'ملاحظات' },
-  en: { ft: 'Final settlement', fm: 'Your final dues: {a} SAR — tap to review and sign', fack: 'I confirm I received all my dues for my work up to my last working day {d}, amount {a} SAR, as detailed above.', endT: 'Your service with the company has ended', endS: 'Review your final dues and sign the settlement.', done: 'Signed and saved. Thank you and good luck 🤝', out: 'Exit', t: 'Salary receipt', m: 'Salary for {m}: {a} SAR — tap to review and sign', ack: 'I confirm I received my full salary for {m}, amount {a} SAR, as detailed above.', sign: 'Sign with your finger in the box', clr: 'Clear', go: 'Next: selfie and confirm', need: 'Please sign in the box first', ok: 'Signed ✅ Thank you', net: 'Internet is needed to sign', sar: 'SAR', tot: 'Net' , fackDue: 'I confirm I received the amount shown above, {a} SAR, for my work up to my last working day {d}. The dues listed under «Still owed to you», {r} SAR, remain owed to me.', due: 'Still owed to you (paid later)', notes: 'Notes' },
-  ur: { ft: 'حتمی تصفیہ', fm: 'آپ کے حتمی واجبات: {a} ریال — دیکھنے اور دستخط کے لیے دبائیں', fack: 'میں تصدیق کرتا ہوں کہ میں نے آخری کام کے دن {d} تک اپنے کام کے تمام واجبات {a} ریال اوپر کی تفصیل کے مطابق وصول کر لیے ہیں۔', endT: 'کمپنی کے ساتھ آپ کی ملازمت ختم ہو گئی ہے', endS: 'اپنے حتمی واجبات دیکھیں اور تصفیہ پر دستخط کریں۔', done: 'دستخط ہو گئے اور رسید محفوظ ہو گئی۔ شکریہ، اللہ کامیاب کرے 🤝', out: 'باہر نکلیں', t: 'تنخواہ کی رسید', m: '{m} کی تنخواہ: {a} ریال — دیکھنے اور دستخط کے لیے دبائیں', ack: 'میں تصدیق کرتا ہوں کہ میں نے {m} کی پوری تنخواہ {a} ریال اوپر کی تفصیل کے مطابق وصول کر لی ہے۔', sign: 'خانے میں انگلی سے دستخط کریں', clr: 'مٹائیں', go: 'اگلا: سیلفی اور تصدیق', need: 'پہلے خانے میں دستخط کریں', ok: 'دستخط ہو گئے ✅ شکریہ', net: 'دستخط کے لیے انٹرنیٹ ضروری ہے', sar: 'ریال', tot: 'خالص' , fackDue: 'میں تصدیق کرتا ہوں کہ میں نے آخری کام کے دن {d} تک اپنے کام کی اوپر دکھائی گئی رقم {a} ریال وصول کر لی ہے، اور «آپ کا باقی» میں لکھی رقم {r} ریال ابھی مجھے ملنی باقی ہے۔', due: 'آپ کا باقی (بعد میں ادا ہوگا)', notes: 'نوٹس' },
-  ps: { ft: 'وروستی تصفیه', fm: 'ستاسو وروستي حقونه: {a} ریال — د کتلو او لاسلیک لپاره کېکاږئ', fack: 'زه تاییدوم چې ما د کار تر وروستۍ ورځې {d} پورې خپل ټول حقونه {a} ریال د پورته تفصیل سره سم ترلاسه کړل.', endT: 'په شرکت کې ستاسو دنده پای ته ورسېده', endS: 'خپل وروستي حقونه وګورئ او په تصفیه لاسلیک وکړئ.', done: 'لاسلیک وشو او رسید خوندي شو. مننه، بریالي اوسئ 🤝', out: 'وتل', t: 'د معاش رسید', m: 'د {m} معاش: {a} ریال — د کتلو او لاسلیک لپاره کېکاږئ', ack: 'زه تاییدوم چې ما د {m} بشپړ معاش {a} ریال د پورته تفصیل سره سم ترلاسه کړ.', sign: 'په بکس کې په ګوته لاسلیک وکړئ', clr: 'پاکول', go: 'بل: سیلفي او تایید', need: 'لومړی په بکس کې لاسلیک وکړئ', ok: 'لاسلیک وشو ✅ مننه', net: 'د لاسلیک لپاره انټرنیټ اړین دی', sar: 'ریال', tot: 'خالص', fackDue: 'زه تاییدوم چې ما د خپل کار تر وروستۍ ورځې {d} پورې پورته ښودل شوې پیسې {a} ریال ترلاسه کړې، او د «ستاسو پاتې» لاندې لیکلې پیسې {r} ریال لا ماته پاتې دي.', due: 'ستاسو پاتې (وروسته ورکول کیږي)', notes: 'یادښتونه' }
+  ar: { ft: 'مخالصة نهائية', fm: 'مستحقاتك النهائية: {a} ريال، اضغط للاطلاع والتوقيع', fack: 'أقر بأنني استلمت كامل مستحقاتي عن فترة عملي حتى آخر يوم عمل {d} بمبلغ {a} ريال حسب التفاصيل أعلاه.', endT: 'انتهت خدمتك لدى المؤسسة', endS: 'اطلع على مستحقاتك النهائية ووقّع على المخالصة.', done: 'تم التوقيع وحُفظ السند. شكراً لك وبالتوفيق 🤝', out: 'خروج', t: 'سند استلام راتب', m: 'راتب شهر {m}: {a} ريال، اضغط للاطلاع والتوقيع', ack: 'أقر بأنني استلمت راتب شهر {m} بمبلغ {a} ريال كاملاً حسب التفاصيل أعلاه.', sign: 'وقّع بإصبعك داخل المربع', clr: 'مسح', go: 'التالي: صورة سيلفي وتأكيد', need: 'وقّع أولاً داخل المربع', ok: 'تم التوقيع ✅ شكراً', net: 'لازم إنترنت للتوقيع', sar: 'ريال', tot: 'الصافي' , fackDue: 'أقر بأنني استلمت المبلغ الموضح أعلاه {a} ريال عن فترة عملي حتى آخر يوم عمل {d}، وتبقى لي المستحقات المذكورة تحت «باقي لك» بمبلغ {r} ريال.', due: 'باقي لك (يُصرف لاحقاً)', notes: 'ملاحظات' },
+  en: { ft: 'Final settlement', fm: 'Your final dues: {a} SAR, tap to review and sign', fack: 'I confirm I received all my dues for my work up to my last working day {d}, amount {a} SAR, as detailed above.', endT: 'Your service with the company has ended', endS: 'Review your final dues and sign the settlement.', done: 'Signed and saved. Thank you and good luck 🤝', out: 'Exit', t: 'Salary receipt', m: 'Salary for {m}: {a} SAR, tap to review and sign', ack: 'I confirm I received my full salary for {m}, amount {a} SAR, as detailed above.', sign: 'Sign with your finger in the box', clr: 'Clear', go: 'Next: selfie and confirm', need: 'Please sign in the box first', ok: 'Signed ✅ Thank you', net: 'Internet is needed to sign', sar: 'SAR', tot: 'Net' , fackDue: 'I confirm I received the amount shown above, {a} SAR, for my work up to my last working day {d}. The dues listed under «Still owed to you», {r} SAR, remain owed to me.', due: 'Still owed to you (paid later)', notes: 'Notes' },
+  ur: { ft: 'حتمی تصفیہ', fm: 'آپ کے حتمی واجبات: {a} ریال، دیکھنے اور دستخط کے لیے دبائیں', fack: 'میں تصدیق کرتا ہوں کہ میں نے آخری کام کے دن {d} تک اپنے کام کے تمام واجبات {a} ریال اوپر کی تفصیل کے مطابق وصول کر لیے ہیں۔', endT: 'کمپنی کے ساتھ آپ کی ملازمت ختم ہو گئی ہے', endS: 'اپنے حتمی واجبات دیکھیں اور تصفیہ پر دستخط کریں۔', done: 'دستخط ہو گئے اور رسید محفوظ ہو گئی۔ شکریہ، اللہ کامیاب کرے 🤝', out: 'باہر نکلیں', t: 'تنخواہ کی رسید', m: '{m} کی تنخواہ: {a} ریال، دیکھنے اور دستخط کے لیے دبائیں', ack: 'میں تصدیق کرتا ہوں کہ میں نے {m} کی پوری تنخواہ {a} ریال اوپر کی تفصیل کے مطابق وصول کر لی ہے۔', sign: 'خانے میں انگلی سے دستخط کریں', clr: 'مٹائیں', go: 'اگلا: سیلفی اور تصدیق', need: 'پہلے خانے میں دستخط کریں', ok: 'دستخط ہو گئے ✅ شکریہ', net: 'دستخط کے لیے انٹرنیٹ ضروری ہے', sar: 'ریال', tot: 'خالص' , fackDue: 'میں تصدیق کرتا ہوں کہ میں نے آخری کام کے دن {d} تک اپنے کام کی اوپر دکھائی گئی رقم {a} ریال وصول کر لی ہے، اور «آپ کا باقی» میں لکھی رقم {r} ریال ابھی مجھے ملنی باقی ہے۔', due: 'آپ کا باقی (بعد میں ادا ہوگا)', notes: 'نوٹس' },
+  ps: { ft: 'وروستی تصفیه', fm: 'ستاسو وروستي حقونه: {a} ریال، د کتلو او لاسلیک لپاره کېکاږئ', fack: 'زه تاییدوم چې ما د کار تر وروستۍ ورځې {d} پورې خپل ټول حقونه {a} ریال د پورته تفصیل سره سم ترلاسه کړل.', endT: 'په شرکت کې ستاسو دنده پای ته ورسېده', endS: 'خپل وروستي حقونه وګورئ او په تصفیه لاسلیک وکړئ.', done: 'لاسلیک وشو او رسید خوندي شو. مننه، بریالي اوسئ 🤝', out: 'وتل', t: 'د معاش رسید', m: 'د {m} معاش: {a} ریال، د کتلو او لاسلیک لپاره کېکاږئ', ack: 'زه تاییدوم چې ما د {m} بشپړ معاش {a} ریال د پورته تفصیل سره سم ترلاسه کړ.', sign: 'په بکس کې په ګوته لاسلیک وکړئ', clr: 'پاکول', go: 'بل: سیلفي او تایید', need: 'لومړی په بکس کې لاسلیک وکړئ', ok: 'لاسلیک وشو ✅ مننه', net: 'د لاسلیک لپاره انټرنیټ اړین دی', sar: 'ریال', tot: 'خالص', fackDue: 'زه تاییدوم چې ما د خپل کار تر وروستۍ ورځې {d} پورې پورته ښودل شوې پیسې {a} ریال ترلاسه کړې، او د «ستاسو پاتې» لاندې لیکلې پیسې {r} ریال لا ماته پاتې دي.', due: 'ستاسو پاتې (وروسته ورکول کیږي)', notes: 'یادښتونه' }
 };
 const rcT = () => RC[S.lang] || RC.ar;
 function wRcptLoad() {
@@ -527,7 +527,7 @@ function wRcptCard() {
 function wRcptSign(id) {
   const T = rcT(), r = (W.rcpt || []).find(x => x.id === id); if (!r) return;
   const fin = r.kind === 'final', RS = rcSplit(r);
-  const el = sheet(`<h3>${fin ? '🤝 ' + esc(T.ft) : '📝 ' + esc(T.t) + ' — ' + esc(r.month)}</h3>
+  const el = sheet(`<h3>${fin ? '🤝 ' + esc(T.ft) : '📝 ' + esc(T.t) + '، ' + esc(r.month)}</h3>
     <div class="rclines">${RS.pay.map(x => `<div class="li"><span dir="rtl">${esc(x.l)}</span><b dir="ltr" class="${x.v < 0 ? 'red' : ''}">${x.v < 0 ? '−' : ''}${money(Math.abs(x.v))}</b></div>`).join('')}
     <div class="li tot"><span>${esc(T.tot)}</span><b dir="ltr">${money(r.amount)} ${esc(T.sar)}</b></div></div>
     ${RS.dues.length ? `<h4>${esc(T.due)}</h4><div class="rclines">${RS.dues.map(x => `<div class="li"><span dir="rtl">${esc(x.l)}</span><b dir="ltr">${money(x.v)}</b></div>`).join('')}</div>` : ''}
@@ -586,7 +586,7 @@ function wFinalDone() {
 async function orgLoad() {
   const ym = A.ym; P.org = { ym, busy: true, files: [] };
   const r = await sb.from('org_files').select('*').eq('month', ym).eq('removed', false).order('created_at', { ascending: false });
-  P.org = { ym, files: r.data || [], err: r.error ? (/relation|does not exist|schema cache/i.test(errMsg(r.error)) ? 'شغّل تحديث قاعدة البيانات الثاني عشر (fix12) أولاً — ' + errMsg(r.error) : friendly(r.error)) : '' };
+  P.org = { ym, files: r.data || [], err: r.error ? (/relation|does not exist|schema cache/i.test(errMsg(r.error)) ? 'شغّل تحديث قاعدة البيانات الثاني عشر (fix12) أولاً، ' + errMsg(r.error) : friendly(r.error)) : '' };
   if (A.tab === 'org') aRender(true);
 }
 function aOrg() {
@@ -665,8 +665,8 @@ async function orgZip() {
       for (const v of vs) if (v.photo_path) await grab(v.photo_path, `${DIR.field}/مخالفة ${fn((v.equipment_id || '') + ' ' + String(v.at).slice(0, 10))}-${v.id}.${ex(v.photo_path)}`);
       for (const a of as) { let k = 0; for (const m of a.media || []) await grab(m, `${DIR.field}/حادث ${fn((a.equipment_id || '') + ' ' + String(a.at).slice(0, 10))}-${a.id}-${++k}.${ex(m)}`); }
       out.push({ name: `${DIR.field}/قائمة المخالفات والحوادث ${ym}.xlsx`, data: new Uint8Array(await xlsxBlob([
-        { name: 'المخالفات', title: `المخالفات — ${ymAr(ym)}`, head: ['التاريخ', 'المعدة', 'السائق', 'النوع', 'المبلغ', 'الحالة', 'صورة'], rows: vs.map(v => [String(v.at).slice(0, 10), v.equipment_id || '', v.code ? cName(v.code) : '', v.kind || '', +v.amount || 0, ({ open: 'مفتوحة', charged: 'على السائق', company: 'على المؤسسة', paid: 'مدفوعة' })[v.status] || v.status, !!v.photo_path]), sum: [4] },
-        { name: 'الحوادث', title: `الحوادث — ${ymAr(ym)}`, head: ['التاريخ', 'المعدة', 'السائق', 'المكان', 'نجم', 'إصابات', 'الوصف', 'الحالة', 'ملفات'], rows: as.map(a => [String(a.at).slice(0, 10), a.equipment_id || '', cName(a.code), a.place || '', a.najm_no || '', !!a.injuries, a.description || '', a.status === 'open' ? 'مفتوح' : 'مغلق', (a.media || []).length]) }]).arrayBuffer()) });
+        { name: 'المخالفات', title: `المخالفات، ${ymAr(ym)}`, head: ['التاريخ', 'المعدة', 'السائق', 'النوع', 'المبلغ', 'الحالة', 'صورة'], rows: vs.map(v => [String(v.at).slice(0, 10), v.equipment_id || '', v.code ? cName(v.code) : '', v.kind || '', +v.amount || 0, ({ open: 'مفتوحة', charged: 'على السائق', company: 'على المؤسسة', paid: 'مدفوعة' })[v.status] || v.status, !!v.photo_path]), sum: [4] },
+        { name: 'الحوادث', title: `الحوادث، ${ymAr(ym)}`, head: ['التاريخ', 'المعدة', 'السائق', 'المكان', 'نجم', 'إصابات', 'الوصف', 'الحالة', 'ملفات'], rows: as.map(a => [String(a.at).slice(0, 10), a.equipment_id || '', cName(a.code), a.place || '', a.najm_no || '', !!a.injuries, a.description || '', a.status === 'open' ? 'مفتوح' : 'مغلق', (a.media || []).length]) }]).arrayBuffer()) });
     }
     if (isMgr() || canMoney()) {
       const dr = await sb.from('debts').select('*').eq('status', 'active').order('day');
@@ -675,13 +675,13 @@ async function orgZip() {
         const K = { cash: ['عهدة نقدية', 1], debt: ['دين / سلفة', 1], item: ['عهدة أغراض', 1], back: ['سداد / ترجيع', -1] }, B = {};
         dr.data.forEach(x => { const b = B[x.person] = B[x.person] || [x.person, x.role || '', 0]; b[2] = r2(b[2] + K[x.kind][1] * (+x.amount || 0)); });
         out.push({ name: `${DIR.debts}/العهد والمديونيات حتى ${ym}.xlsx`, data: new Uint8Array(await xlsxBlob([
-          { name: 'الأرصدة', title: 'العهد والمديونيات — الرصيد', head: ['الشخص', 'الصفة', 'عليه'], rows: Object.values(B), sum: [2] },
+          { name: 'الأرصدة', title: 'العهد والمديونيات، الرصيد', head: ['الشخص', 'الصفة', 'عليه'], rows: Object.values(B), sum: [2] },
           { name: 'الحركات', title: 'كل الحركات', head: ['التاريخ', 'الشخص', 'الصفة', 'النوع', 'المبلغ', 'الشيء', 'السبب', 'سجّله'], rows: dr.data.map(x => [x.day, x.person, x.role || '', K[x.kind][0], +x.amount || 0, x.item || '', x.reason || '', x.by_name || '']) }]).arrayBuffer()) });
         for (const x of dr.data.filter(x => inM(x.day) && x.photo_path)) await grab(x.photo_path, `${DIR.debts}/${fn(x.person + ' ' + x.day)}-${x.id}.${ex(x.photo_path)}`);
       }
     }
     const wm = (D.warns || []).filter(w => inM(w.day));
-    if (wm.length) out.push({ name: `${DIR.warns}/الإنذارات والجزاءات ${ym}.xlsx`, data: new Uint8Array(await xlsxBlob({ name: 'الإنذارات', title: `الإنذارات والجزاءات — ${ymAr(ym)}`, head: ['التاريخ', 'العامل', 'المستوى', 'السبب', 'الحالة', 'استلم إلكترونياً'], rows: wm.map(w => [w.day, cName(w.code), w.level || '', w.reason || w.text || '', w.status || '', w.ack_at ? 'نعم' : 'لا']) }).arrayBuffer()) });
+    if (wm.length) out.push({ name: `${DIR.warns}/الإنذارات والجزاءات ${ym}.xlsx`, data: new Uint8Array(await xlsxBlob({ name: 'الإنذارات', title: `الإنذارات والجزاءات، ${ymAr(ym)}`, head: ['التاريخ', 'العامل', 'المستوى', 'السبب', 'الحالة', 'استلم إلكترونياً'], rows: wm.map(w => [w.day, cName(w.code), w.level || '', w.reason || w.text || '', w.status || '', w.ack_at ? 'نعم' : 'لا']) }).arrayBuffer()) });
     // صرف الرواتب: دفعات راتب هذا الشهر (حتى لو انصرفت بعدين)
     const sp = (P.pays || []).filter(p => p.month === ym && p.status === 'active');
     if (sp.length) out.push({ name: `${DIR.payroll}/صرف رواتب ${ym}.xlsx`, data: new Uint8Array(await xlsxBlob({ name: 'الصرف', title: `صرف رواتب ${ymAr(ym)}`, head: ['يوم الصرف', 'الاسم', 'المبلغ', 'الطريقة', 'ملاحظة', 'سجّلها'], rows: sp.map(p => [p.day, p.name, +p.amount, ({ bank: 'تحويل', mudad: 'مُدد', cash: 'كاش', other: 'أخرى' })[p.method], p.note || '', p.by_name || '']), sum: [2] }).arrayBuffer()) });
@@ -709,7 +709,7 @@ async function orgZip() {
     }
     say('تجهيز الملف');
     const idx = out.map(f => { const [dir, ...rest] = f.name.split('/'); const nm = rest.join('/'); return [dir.replace(/^\d+-/, ''), nm.startsWith('نسخ محفوظة/') ? 'نسخة محفوظة' : 'من التطبيق', nm.replace(/^نسخ محفوظة\//, ''), (nm.split('.').pop() || '').toUpperCase(), Math.round(f.data.length / 1024)]; });
-    out.unshift({ name: `00-فهرس الأرشيف ${ym}.xlsx`, data: new Uint8Array(await xlsxBlob({ name: 'فهرس الأرشيف', title: `فهرس أرشيف ${st().company || 'المؤسسة'} — ${ymAr(ym)}`, sub: `${out.length} ملف`, head: ['القسم', 'المصدر', 'اسم الملف', 'النوع', 'الحجم (كيلوبايت)'], rows: idx, sum: [4] }).arrayBuffer()) });
+    out.unshift({ name: `00-فهرس الأرشيف ${ym}.xlsx`, data: new Uint8Array(await xlsxBlob({ name: 'فهرس الأرشيف', title: `فهرس أرشيف ${st().company || 'المؤسسة'}، ${ymAr(ym)}`, sub: `${out.length} ملف`, head: ['القسم', 'المصدر', 'اسم الملف', 'النوع', 'الحجم (كيلوبايت)'], rows: idx, sum: [4] }).arrayBuffer()) });
     dlBlob(makeZip(out), `أرشيف ${st().company || 'المؤسسة'} ${ym}.zip`);
     toast(`تم ✅ ${out.length} ملف`);
   } catch (e) { toast(friendly(e), true); }

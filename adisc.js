@@ -1,6 +1,6 @@
 /* =====================================================================
    الجزاءات الرسمية: لفت نظر / إنذار كتابي / إنذار نهائي + إيقاف عن العمل + حسم
-   مع خطاب رسمي قابل للطباعة — يعمل في لوحة الإدارة وتطبيق العامل
+   مع خطاب رسمي قابل للطباعة، يعمل في لوحة الإدارة وتطبيق العامل
    ===================================================================== */
 'use strict';
 const DK = {
@@ -19,7 +19,7 @@ const DK = {
 const WL_UR = { verbal: 'زبانی تنبیہ', notice: 'توجہ دلانے کا نوٹس', first: 'پہلی تحریری وارننگ', second: 'دوسری تحریری وارننگ', final: 'آخری وارننگ' };
 const WL_EN = { verbal: 'Verbal notice', notice: 'Notice', first: 'First written warning', second: 'Second written warning', final: 'Final warning', dismiss: 'Termination of employment' };
 const LVL_AR = { verbal: 'تنبيه شفهي', notice: 'لفت نظر', first: 'إنذار كتابي أول', second: 'إنذار كتابي ثاني', final: 'إنذار كتابي نهائي', dismiss: 'فصل / إنهاء خدمة' };
-// حالات المادة (80) من نظام العمل — الفصل دون مكافأة أو إشعار أو تعويض
+// حالات المادة (80) من نظام العمل، الفصل دون مكافأة أو إشعار أو تعويض
 const ART80 = {
   1: ['الاعتداء على صاحب العمل أو المدير المسؤول أو أحد رؤسائه أثناء العمل أو بسببه', 'کام کے دوران مالک یا افسر پر حملہ'],
   2: ['عدم أداء الالتزامات الجوهرية المترتبة على عقد العمل، أو عدم إطاعة الأوامر المشروعة، أو عدم مراعاة تعليمات سلامة العمل المعلن عنها، رغم إنذاره كتابياً', 'تحریری وارننگ کے باوجود بنیادی ذمہ داریاں پوری نہ کرنا یا جائز احکام نہ ماننا یا حفاظتی ہدایات کی خلاف ورزی'],
@@ -55,7 +55,7 @@ function discLetter(w, c) {
   if (+w.deduct_days) pen.push(`<li><b>حسم أجر (${+w.deduct_days}) ${+w.deduct_days > 2 ? 'أيام' : 'يوم'}</b> من راتبه${w.amount ? ` بمبلغ (${money(w.amount)}) ريال` : ''}.</li>`);
   else if (+w.amount) pen.push(`<li><b>حسم مبلغ (${money(w.amount)}) ريال</b> من راتبه.</li>`);
   const inv = w.no_statement ? 'وقد رفض العامل الإدلاء بأقواله أو الرد على ما نُسب إليه.' : w.investigation ? `وبسؤاله أفاد بما يلي: «${esc(w.investigation)}».` : '';
-  const urSum = `${WL_UR[w.level] || ''} — ${dkName(w.kind, 1)}${sd ? ` — کام سے معطلی ${sd} دن (${w.suspend_from} سے ${w.suspend_to} تک)، ان دنوں کی تنخواہ نہیں ملے گی اور حاضری نہیں لگے گی` : ''}${+w.deduct_days ? ` — ${+w.deduct_days} دن کی تنخواہ کی کٹوتی` : ''}${w.level === 'final' ? ' — دوبارہ خلاف ورزی پر ملازمت ختم کی جا سکتی ہے' : ''}`;
+  const urSum = `${WL_UR[w.level] || ''}، ${dkName(w.kind, 1)}${sd ? `، کام سے معطلی ${sd} دن (${w.suspend_from} سے ${w.suspend_to} تک)، ان دنوں کی تنخواہ نہیں ملے گی اور حاضری نہیں لگے گی` : ''}${+w.deduct_days ? `، ${+w.deduct_days} دن کی تنخواہ کی کٹوتی` : ''}${w.level === 'final' ? '، دوبارہ خلاف ورزی پر ملازمت ختم کی جا سکتی ہے' : ''}`;
   if (w.level === 'dismiss') return dismissLetter(w, c);
   return `<div class="letter" dir="rtl">${lHead(w, day)}
     <h2 class="lt">${w.level === 'final' ? 'إنذار نهائي وإشعار بجزاء تأديبي' : sd || +w.deduct_days || +w.amount ? 'إشعار بجزاء تأديبي' : lv}</h2>
@@ -132,7 +132,7 @@ fWarns = function () {
     <button class="btn big" data-a="discNew">＋ إنذار / جزاء رسمي</button>
     ${susNow.length ? `<div class="bar warn">⛔ موقوفين اليوم: ${susNow.map(c => esc(c.name || c.code)).join('، ')}</div>` : ''}
     ${list.map(w => { const sd = suspDays(w); return `<div class="card sm dcard ${isActiveW(w) ? '' : 'off'}" data-hl="warn-${w.id}"><div class="sp"><b><span class="tag ${w.level === 'final' || w.level === 'dismiss' ? 'red' : w.level === 'notice' || w.level === 'verbal' ? '' : 'amber'}">${LVL_AR[w.level] || w.level}</span> <button class="lnk" data-w="${w.code}">${esc(cName(w.code))}</button></b><small dir="ltr">${esc(refOf(w))}</small></div>
-      <p>${esc(w.kind ? dkName(w.kind) : '')}${w.kind && (w.details || w.reason) ? ' — ' : ''}${esc(w.details || w.reason || '')}</p>
+      <p>${esc(w.kind ? dkName(w.kind) : '')}${w.kind && (w.details || w.reason) ? '، ' : ''}${esc(w.details || w.reason || '')}</p>
       <div class="chips">${w.level === 'dismiss' ? `<span class="tag red">${w.end_kind === 'art80' ? 'المادة 80 فقرة ' + w.art80_case : 'إشعار ' + (w.notice_days || '') + ' يوم'} · آخر يوم ${w.last_day}</span>` : ''}${sd ? `<span class="tag red">⛔ إيقاف ${sd} يوم: ${w.suspend_from} ← ${w.suspend_to}</span>` : ''}${+w.deduct_days ? `<span class="tag red">حسم ${+w.deduct_days} يوم</span>` : ''}${+w.amount ? `<span class="tag red">−${money(w.amount)}</span>` : ''}${!isActiveW(w) ? '<span class="tag">ملغى</span>' : ''}<span class="tag ${w.ack_at ? 'green' : ''}">${w.ack_at ? '✓ اطلع ' + fDT(w.ack_at) : '⏳ ما اطلع'}</span></div>
       <div class="chips">${w.ack_at ? `<span class="tag green">✓ استلم إلكترونياً ${esc(fDT(w.ack_at))}</span>` : '<span class="tag amber">⏳ ما استلم بعد</span>'}</div>
       ${w.obj_at ? `<div class="lobj sm"><b>✋ تظلّم العامل</b> <small>${esc(fDT(w.obj_at))}</small><p>${esc(w.obj_text || '')}</p>${w.obj_reply ? `<b>ردكم:</b> ${esc(w.obj_reply)}` : `<button class="btn xs" data-a="discReply" data-id="${w.id}">الرد على التظلم</button> <small class="mut">لقبول التظلم: ألغِ الجزاء</small>`}</div>` : ''}
@@ -150,7 +150,7 @@ function discForm() {
       <label>درجة الإنذار / القرار<select name="l">${['notice', 'first', 'second', 'final', 'verbal'].concat(isOwnerR() ? ['dismiss'] : []).map(k => `<option value="${k}">${LVL_AR[k]}</option>`).join('')}</select></label>
       <div id="dzhist" class="hint"></div>
       <fieldset class="pen dzt" hidden><legend>⛔ الفصل / إنهاء الخدمة</legend>
-        <label>نوع الإنهاء<select name="ek"><option value="art80">فصل بموجب المادة (80) — بدون مكافأة أو إشعار أو تعويض</option><option value="notice">إنهاء عقد مع إشعار (المادة 75) — مع كامل المستحقات</option></select></label>
+        <label>نوع الإنهاء<select name="ek"><option value="art80">فصل بموجب المادة (80)، بدون مكافأة أو إشعار أو تعويض</option><option value="notice">إنهاء عقد مع إشعار (المادة 75)، مع كامل المستحقات</option></select></label>
         <label class="dza">سبب الفصل حسب المادة (80)<select name="ac">${Object.entries(ART80).map(([k, v]) => `<option value="${k}" ${k === '2' ? 'selected' : ''}>${k}) ${v[0].length > 95 ? v[0].slice(0, 95) + '…' : v[0]}</option>`).join('')}</select></label>
         <label class="dzn" hidden>مدة الإشعار<select name="nd"><option value="60">60 يوماً (الأجر شهري)</option><option value="30">30 يوماً (غير ذلك)</option></select></label>
         <label>آخر يوم عمل<input type="date" name="ld" value="${today}"></label>
@@ -220,7 +220,7 @@ function discForm() {
       if (r.error) { btn.disabled = false; btn.classList.remove('busy'); return bad(friendly(r.error)); }
       await aLoad();
       const w = r.data || D_().warns.filter(x => x.code === c.code && x.reason === reason).sort((a, b) => (b.id || 0) - (a.id || 0))[0] || row;
-      if (amount && canMoney()) { await sb.from('payslip_items').insert({ code: c.code, month: row.day.slice(0, 7), kind: 'deduction', amount, reason: `جزاء ${refOf(w)}: حسم ${dn} يوم — ${dkName(row.kind)}` }); await aLoad(); }
+      if (amount && canMoney()) { await sb.from('payslip_items').insert({ code: c.code, month: row.day.slice(0, 7), kind: 'deduction', amount, reason: `جزاء ${refOf(w)}: حسم ${dn} يوم، ${dkName(row.kind)}` }); await aLoad(); }
       el.close();
       toast(isD ? 'تم إصدار قرار الإنهاء ✅' : 'تم إصدار الجزاء ✅');
       aRender(true);
@@ -260,10 +260,10 @@ const WT = {
   ur: { suspended: '⛔ آپ {a} سے {b} تک کام سے معطل ہیں۔ آپ حاضری نہیں لگا سکتے۔', letter: '📄 خط دیکھیں', susp: 'کام سے معطلی', ded: 'تنخواہ سے کٹوتی', days: 'دن' }
 };
 WT.ps = { suspended: '⛔ تاسو له {a} څخه تر {b} پورې له کار څخه ځنډول شوي یاست. حاضري نه شئ لګولای.', letter: '📄 لیک وګورئ', susp: 'له کار ځنډول', ded: 'له معاش کمول', days: 'ورځې' };
-Object.assign(WT.ar, { read: '📄 اقرأ الخطاب واستلمه', ackT: 'إقرار استلام', ackTxt: 'أقر بأنني استلمت هذا الإشعار واطلعت عليه.', ackNote: 'الاستلام لا يعني موافقتك. إذا عندك اعتراض، لك حق التظلم خلال 30 يوماً من هنا.', ackBtn: '✍ استلمت — صوّر وجهك', ackOk: 'تم تسجيل استلامك', acked: '✓ استلمت في {t}', obj: '✋ تظلّم', objT: 'التظلم من الجزاء', objPh: 'اكتب سبب اعتراضك…', objSent: 'تم إرسال تظلمك للإدارة', objMine: 'تظلمك', reply: 'رد الإدارة', objWait: 'بانتظار رد الإدارة', objLeft: 'باقي {n} يوم للتظلم', net: 'لازم إنترنت', send: 'إرسال', upd: 'حدّث التطبيق — الإدارة لم تفعّل هذه الخدمة بعد' });
-Object.assign(WT.en, { read: '📄 Read the letter & confirm receipt', ackT: 'Confirm receipt', ackTxt: 'I confirm that I have received and read this notice.', ackNote: 'Confirming receipt does not mean you agree. If you object, you can file a grievance here within 30 days.', ackBtn: '✍ Received — take a selfie', ackOk: 'Receipt recorded', acked: '✓ Received on {t}', obj: '✋ File a grievance', objT: 'Grievance', objPh: 'Write why you object…', objSent: 'Your grievance was sent to management', objMine: 'Your grievance', reply: "Management's reply", objWait: 'Waiting for management reply', objLeft: '{n} days left to file a grievance', net: 'Internet required', send: 'Send', upd: 'Not available yet — management must update the system' });
-Object.assign(WT.ur, { read: '📄 خط پڑھیں اور وصولی کی تصدیق کریں', ackT: 'وصولی کی تصدیق', ackTxt: 'میں تصدیق کرتا ہوں کہ مجھے یہ نوٹس مل گیا ہے اور میں نے اسے پڑھ لیا ہے۔', ackNote: 'وصولی کا مطلب یہ نہیں کہ آپ متفق ہیں۔ اعتراض ہو تو 30 دن کے اندر یہیں سے شکایت کر سکتے ہیں۔', ackBtn: '✍ وصول ہو گیا — سیلفی لیں', ackOk: 'آپ کی وصولی درج ہو گئی', acked: '✓ {t} کو وصول کیا', obj: '✋ شکایت کریں', objT: 'سزا پر شکایت', objPh: 'اعتراض کی وجہ لکھیں…', objSent: 'آپ کی شکایت انتظامیہ کو بھیج دی گئی', objMine: 'آپ کی شکایت', reply: 'انتظامیہ کا جواب', objWait: 'انتظامیہ کے جواب کا انتظار', objLeft: 'شکایت کے لیے {n} دن باقی', net: 'انٹرنیٹ ضروری ہے', send: 'بھیجیں', upd: 'ابھی دستیاب نہیں' });
-Object.assign(WT.ps, { read: '📄 لیک ولولئ او ترلاسه کول تایید کړئ', ackT: 'د ترلاسه کولو تایید', ackTxt: 'زه تاییدوم چې دا خبرتیا مې ترلاسه کړه او لوستلې مې ده.', ackNote: 'ترلاسه کول دا معنا نه لري چې تاسو موافق یاست. که اعتراض لرئ، تر 30 ورځو پورې له همدې ځایه شکایت کولای شئ.', ackBtn: '✍ ترلاسه شو — سیلفي واخلئ', ackOk: 'ستاسو ترلاسه کول ثبت شول', acked: '✓ په {t} ترلاسه شو', obj: '✋ شکایت وکړئ', objT: 'په سزا شکایت', objPh: 'د اعتراض لامل ولیکئ…', objSent: 'ستاسو شکایت مدیریت ته ولېږل شو', objMine: 'ستاسو شکایت', reply: 'د مدیریت ځواب', objWait: 'د مدیریت ځواب ته انتظار', objLeft: 'د شکایت لپاره {n} ورځې پاتې', net: 'انټرنیټ اړین دی', send: 'ولېږئ', upd: 'لا شتون نه لري' });
+Object.assign(WT.ar, { read: '📄 اقرأ الخطاب واستلمه', ackT: 'إقرار استلام', ackTxt: 'أقر بأنني استلمت هذا الإشعار واطلعت عليه.', ackNote: 'الاستلام لا يعني موافقتك. إذا عندك اعتراض، لك حق التظلم خلال 30 يوماً من هنا.', ackBtn: '✍ استلمت، صوّر وجهك', ackOk: 'تم تسجيل استلامك', acked: '✓ استلمت في {t}', obj: '✋ تظلّم', objT: 'التظلم من الجزاء', objPh: 'اكتب سبب اعتراضك…', objSent: 'تم إرسال تظلمك للإدارة', objMine: 'تظلمك', reply: 'رد الإدارة', objWait: 'بانتظار رد الإدارة', objLeft: 'باقي {n} يوم للتظلم', net: 'لازم إنترنت', send: 'إرسال', upd: 'حدّث التطبيق، الإدارة لم تفعّل هذه الخدمة بعد' });
+Object.assign(WT.en, { read: '📄 Read the letter & confirm receipt', ackT: 'Confirm receipt', ackTxt: 'I confirm that I have received and read this notice.', ackNote: 'Confirming receipt does not mean you agree. If you object, you can file a grievance here within 30 days.', ackBtn: '✍ Received, take a selfie', ackOk: 'Receipt recorded', acked: '✓ Received on {t}', obj: '✋ File a grievance', objT: 'Grievance', objPh: 'Write why you object…', objSent: 'Your grievance was sent to management', objMine: 'Your grievance', reply: "Management's reply", objWait: 'Waiting for management reply', objLeft: '{n} days left to file a grievance', net: 'Internet required', send: 'Send', upd: 'Not available yet, management must update the system' });
+Object.assign(WT.ur, { read: '📄 خط پڑھیں اور وصولی کی تصدیق کریں', ackT: 'وصولی کی تصدیق', ackTxt: 'میں تصدیق کرتا ہوں کہ مجھے یہ نوٹس مل گیا ہے اور میں نے اسے پڑھ لیا ہے۔', ackNote: 'وصولی کا مطلب یہ نہیں کہ آپ متفق ہیں۔ اعتراض ہو تو 30 دن کے اندر یہیں سے شکایت کر سکتے ہیں۔', ackBtn: '✍ وصول ہو گیا، سیلفی لیں', ackOk: 'آپ کی وصولی درج ہو گئی', acked: '✓ {t} کو وصول کیا', obj: '✋ شکایت کریں', objT: 'سزا پر شکایت', objPh: 'اعتراض کی وجہ لکھیں…', objSent: 'آپ کی شکایت انتظامیہ کو بھیج دی گئی', objMine: 'آپ کی شکایت', reply: 'انتظامیہ کا جواب', objWait: 'انتظامیہ کے جواب کا انتظار', objLeft: 'شکایت کے لیے {n} دن باقی', net: 'انٹرنیٹ ضروری ہے', send: 'بھیجیں', upd: 'ابھی دستیاب نہیں' });
+Object.assign(WT.ps, { read: '📄 لیک ولولئ او ترلاسه کول تایید کړئ', ackT: 'د ترلاسه کولو تایید', ackTxt: 'زه تاییدوم چې دا خبرتیا مې ترلاسه کړه او لوستلې مې ده.', ackNote: 'ترلاسه کول دا معنا نه لري چې تاسو موافق یاست. که اعتراض لرئ، تر 30 ورځو پورې له همدې ځایه شکایت کولای شئ.', ackBtn: '✍ ترلاسه شو، سیلفي واخلئ', ackOk: 'ستاسو ترلاسه کول ثبت شول', acked: '✓ په {t} ترلاسه شو', obj: '✋ شکایت وکړئ', objT: 'په سزا شکایت', objPh: 'د اعتراض لامل ولیکئ…', objSent: 'ستاسو شکایت مدیریت ته ولېږل شو', objMine: 'ستاسو شکایت', reply: 'د مدیریت ځواب', objWait: 'د مدیریت ځواب ته انتظار', objLeft: 'د شکایت لپاره {n} ورځې پاتې', net: 'انټرنیټ اړین دی', send: 'ولېږئ', upd: 'لا شتون نه لري' });
 const wt = () => WT[S.lang] || WT.ar;
 const objDaysLeft = w => w.ack_at ? Math.ceil((new Date(w.ack_at).getTime() + 30 * 864e5 - Date.now()) / 864e5) : 30;
 const wLvl = l => S.lang === 'ps' && window.WL_PS ? WL_PS[l] : S.lang === 'ur' ? WL_UR[l] : S.lang === 'en' ? WL_EN[l] : LVL_AR[l];

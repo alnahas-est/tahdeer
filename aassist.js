@@ -646,7 +646,7 @@ function axBrain(q) {
     if (met === 'warn') { const w = (D.warns || []).filter(x => x.code === c.code && x.status !== 'cancelled'); L.push(`⚠ إنذارات: ${w.length}${w[0] ? ' · آخر واحد ' + w[0].day : ''}`); }
     if (all) L.push(`📍 ${pName(c.project_id)}${c.equipment_id ? ' · 🚛 ' + c.equipment_id : ''}`);
     const ch = ['وكم أوفر؟', 'وكم غاب؟', 'وكم تأخر؟', money_ ? 'وكم مستحقه؟' : 'ونسي كم مرة؟', 'وأمس؟', 'وهالأسبوع؟'].filter(x => !(met === 'ot' && /اوفر|أوفر/.test(x)));
-    return { t: `👷 ${c.name} — ${r.lb}`, l: L, go: [['📂 ملفه', `w|${c.code}|data`], ...(money_ || isMgr() ? [['🧾 تمشيطه', 'slip|' + c.code]] : [])], ch };
+    return { t: `👷 ${c.name}، ${r.lb}`, l: L, go: [['📂 ملفه', `w|${c.code}|data`], ...(money_ || isMgr() ? [['🧾 تمشيطه', 'slip|' + c.code]] : [])], ch };
   }
   // ترتيب: «مين أكثر واحد تأخر هالشهر» / «كم حضر اليوم»
   if ((met === 'abs' || met === 'late') && r.lb === 'اليوم') return null;   // قائمة اليوم تطلع من axAsk مع «وديني»
@@ -660,7 +660,7 @@ function axBrain(q) {
     const rows = s.per.filter(o => o.c.status === 'active').sort((a, b) => low ? a[key] - b[key] : b[key] - a[key]).filter(o => low || o[key] > 0).slice(0, 5);
     const fmt = o => key === 'h' || key === 'ot' ? hm(o[key]) : o[key] + ' يوم';
     const lb = { ot: 'الأكثر أوفر تايم', late: 'الأكثر تأخير', none: 'الأكثر غياب بدون تسجيل', forgot: 'الأكثر نسيان لنهاية الدوام', h: low ? 'الأقل ساعات' : 'الأكثر ساعات', pres: low ? 'الأقل حضور' : 'الأكثر حضور' }[key];
-    return { t: `📊 ${lb} — ${r.lb}`, l: rows.length ? rows.map((o, i) => `${i + 1}. ${o.c.name}: ${fmt(o)}`) : ['ما فيه أحد ✅'], go: [], ch: rows.slice(0, 3).map(o => o.c.name) };
+    return { t: `📊 ${lb}، ${r.lb}`, l: rows.length ? rows.map((o, i) => `${i + 1}. ${o.c.name}: ${fmt(o)}`) : ['ما فيه أحد ✅'], go: [], ch: rows.slice(0, 3).map(o => o.c.name) };
   }
   return null;
 }
@@ -739,7 +739,7 @@ function axSheet() {
     const r = _aRender.apply(this, arguments);
     const adm = document.querySelector('.adm');
     if (axRole() && adm && !adm.querySelector('.asfab')) {
-      const b = document.createElement('button'); b.className = 'asfab'; b.innerHTML = '🤖 <span>المساعد</span>'; b.onclick = axSheet;
+      const b = document.createElement('button'); b.className = 'asfab'; b.innerHTML = SVG('bot') + '<span>المساعد</span>'; b.onclick = axSheet;
       adm.appendChild(b);
     }
     return r;

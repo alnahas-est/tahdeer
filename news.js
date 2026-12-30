@@ -70,7 +70,7 @@ const NEWS = [
   { id: 'n261230_look', d: '2026-12-30', to: ['owner', 'supervisor', 'exec', 'accountant'],
     t: { ar: 'شكل جديد للتطبيق' },
     b: { ar: 'التطبيق صار بشكل جديد: الشريط الأصفر فوق يقول لك وين أنت، والأزرار السوداء هي الأوامر، وكل نوع له لونه: الفلوس أصفر، والمشاكل وردي، والمنجز أخضر. وكل شي في مكانه زي قبل.' } },
-  { id: 'n261230_look_w', d: '2026-12-30', to: ['worker', 'tech'],
+  { id: 'n261230_look_w', d: '2026-12-30', to: ['worker', 'tech'], tour: 'in',
     t: { ar: 'شكل جديد للتطبيق', ur: 'ایپ کا نیا روپ', ps: 'د اپلیکیشن نوې بڼه', en: 'A new look' },
     b: { ar: 'التطبيق صار بشكل جديد وألوانه أوضح تحت الشمس. كل الأزرار في مكانها، ودائرة تسجيل الحضور صارت سوداء وكبيرة.',
       ur: 'ایپ کا نیا روپ آ گیا ہے، رنگ دھوپ میں زیادہ صاف ہیں۔ سارے بٹن اپنی جگہ پر ہیں، اور حاضری کا دائرہ اب بڑا اور کالا ہے۔',
@@ -79,10 +79,10 @@ const NEWS = [
 ];
 
 const NEWS_UI = {
-  ar: { hd: '🆕 جديد في التطبيق', list: '🆕 الجديد ومقاطع الشرح', vids: '📹 مقاطع الشرح', news: '🆕 آخر التعديلات', show: 'ورّني كيف', ok: 'فهمت ✓', next: 'التالي', listen: '🔊 اسمع', play: '▶ شاهد المقطع', none: 'ما فيه مقاطع للحين.', close: 'إغلاق', of: 'من', newv: 'مقطع جديد' },
-  ur: { hd: '🆕 ایپ میں نیا', list: '🆕 نیا اور ویڈیوز', vids: '📹 وضاحت کی ویڈیوز', news: '🆕 نئی تبدیلیاں', show: 'مجھے دکھائیں', ok: 'سمجھ گیا ✓', next: 'اگلا', listen: '🔊 سنیں', play: '▶ ویڈیو دیکھیں', none: 'ابھی کوئی ویڈیو نہیں۔', close: 'بند کریں', of: 'میں سے', newv: 'نئی ویڈیو' },
-  ps: { hd: '🆕 په ایپ کې نوي', list: '🆕 نوي او ویډیوګانې', vids: '📹 د تشریح ویډیوګانې', news: '🆕 نوي بدلونونه', show: 'راته یې وښایه', ok: 'پوه شوم ✓', next: 'بل', listen: '🔊 واورئ', play: '▶ ویډیو وګورئ', none: 'لا ویډیو نشته.', close: 'بندول', of: 'له', newv: 'نوې ویډیو' },
-  en: { hd: '🆕 New in the app', list: '🆕 New & videos', vids: '📹 Help videos', news: '🆕 Latest changes', show: 'Show me', ok: 'Got it ✓', next: 'Next', listen: '🔊 Listen', play: '▶ Watch video', none: 'No videos yet.', close: 'Close', of: 'of', newv: 'New video' }
+  ar: { hd: '🆕 جديد في التطبيق', list: '🆕 الجديد ومقاطع الشرح', vids: '📹 مقاطع الشرح', news: '🆕 آخر التعديلات', show: 'ورّني كيف', ok: 'فهمت', next: 'التالي', listen: '🔊 اسمع', play: '▶ شاهد المقطع', none: 'ما فيه مقاطع للحين.', close: 'إغلاق', of: 'من', newv: 'مقطع جديد' },
+  ur: { hd: '🆕 ایپ میں نیا', list: '🆕 نیا اور ویڈیوز', vids: '📹 وضاحت کی ویڈیوز', news: '🆕 نئی تبدیلیاں', show: 'مجھے دکھائیں', ok: 'سمجھ گیا', next: 'اگلا', listen: '🔊 سنیں', play: '▶ ویڈیو دیکھیں', none: 'ابھی کوئی ویڈیو نہیں۔', close: 'بند کریں', of: 'میں سے', newv: 'نئی ویڈیو' },
+  ps: { hd: '🆕 په ایپ کې نوي', list: '🆕 نوي او ویډیوګانې', vids: '📹 د تشریح ویډیوګانې', news: '🆕 نوي بدلونونه', show: 'راته یې وښایه', ok: 'پوه شوم', next: 'بل', listen: '🔊 واورئ', play: '▶ ویډیو وګورئ', none: 'لا ویډیو نشته.', close: 'بندول', of: 'له', newv: 'نوې ویډیو' },
+  en: { hd: '🆕 New in the app', list: '🆕 New & videos', vids: '📹 Help videos', news: '🆕 Latest changes', show: 'Show me', ok: 'Got it', next: 'Next', listen: '🔊 Listen', play: '▶ Watch video', none: 'No videos yet.', close: 'Close', of: 'of', newv: 'New video' }
 };
 const NW = { tuts: null, err: null, shown: false, busy: false };
 const nwStaff = () => S.kind === 'staff';

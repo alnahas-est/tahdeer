@@ -1,7 +1,7 @@
 /* =====================================================================
    صورة الشهر: نسخة كاملة من بيانات المؤسسة لكل شهر
    - تنحفظ تلقائياً أول أيام الشهر الجديد عن الشهر اللي خلص (أو يدوياً)
-   - تقدر تفتح التطبيق زي ما كان في ذاك الشهر — للعرض فقط
+   - تقدر تفتح التطبيق زي ما كان في ذاك الشهر، للعرض فقط
    - وهي برضو نسخة احتياطية
    ===================================================================== */
 const SN = { list: null, busy: false, auto: false };
@@ -114,7 +114,7 @@ async function snapAuto() {
 }
 
 /* ---------- منع التعديل أثناء العرض ---------- */
-const SNAP_ERR = { message: 'هذي صورة شهر قديم — للعرض فقط. ارجع للوقت الحالي عشان تعدّل.' };
+const SNAP_ERR = { message: 'هذي صورة شهر قديم، للعرض فقط. ارجع للوقت الحالي عشان تعدّل.' };
 function roChain() {
   const res = { data: null, error: SNAP_ERR };
   const p = new Proxy(function () { }, { get(t, k) { if (k === 'then') return (ok) => ok(res); return () => p; }, apply() { return p; } });
@@ -126,7 +126,7 @@ function roChain() {
   sb.rpc = (...a) => snapOn() ? roChain() : _rpc(...a);
   sb.storage.from = b => { const s = _st(b); if (snapOn()) ['upload', 'remove', 'move'].forEach(m => s[m] = () => roChain()); return s; };
 })();
-const snapBar = (ym, saved, exitFn) => `<div class="snapbar">📸 أنت تشوف المؤسسة زي ما كانت في <b>${snYm(ym)}</b>${saved ? ` <small>(الصورة انحفظت ${rDate(saved)})</small>` : ''} — للعرض فقط <button class="btn xs" onclick="${exitFn}()">رجوع للوقت الحالي</button></div>`;
+const snapBar = (ym, saved, exitFn) => `<div class="snapbar">📸 أنت تشوف المؤسسة زي ما كانت في <b>${snYm(ym)}</b>${saved ? ` <small>(الصورة انحفظت ${rDate(saved)})</small>` : ''}، للعرض فقط <button class="btn xs" onclick="${exitFn}()">رجوع للوقت الحالي</button></div>`;
 
 /* ---------- قائمة الصور (تنعرض في الأرشيف وفي الحسابات) ---------- */
 function snapSection(viewFn) {

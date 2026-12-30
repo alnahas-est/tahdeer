@@ -174,7 +174,7 @@ function cxBrain(q) {
   const toks = n.split(/\s+/).filter(w => w.length >= 3);
   // قلاب
   const m = n.match(/(\d{2,5})/), eq = m && (AC.d.eq || []).find(e => String(e.id).replace(/\D/g, '').endsWith(m[1]));
-  if (eq && typeof eqMonthCost === 'function') { const c = eqMonthCost(eq.id); return { t: `🚛 ${eq.id} — ${mlb}`, l: [`المصاريف: ${nf(c.exp)}`, `من المخزون: ${nf(c.stock)}`, `القسط بدون ضريبة: ${nf(c.inst)}`, `المجموع: ${nf(c.total)}`, ...Object.entries(c.byGrp).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([g, v]) => `· ${g}: ${nf(v)}`)], go: [['🚛 افتح القلاب', 'eq/' + encodeURIComponent(eq.id)]] }; }
+  if (eq && typeof eqMonthCost === 'function') { const c = eqMonthCost(eq.id); return { t: `🚛 ${eq.id}، ${mlb}`, l: [`المصاريف: ${nf(c.exp)}`, `من المخزون: ${nf(c.stock)}`, `القسط بدون ضريبة: ${nf(c.inst)}`, `المجموع: ${nf(c.total)}`, ...Object.entries(c.byGrp).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([g, v]) => `· ${g}: ${nf(v)}`)], go: [['🚛 افتح القلاب', 'eq/' + encodeURIComponent(eq.id)]] }; }
   // جهة لنا عندها فلوس
   const cli = typeof cliStat === 'function' && (AC.d.cli || []).find(c => cxNorm(c.name).split(/\s+/).filter(w => w.length >= 3).some(w => toks.includes(w)));
   if (cli) { const s = cliStat(cli); return { t: `💼 ${cli.name}`, l: [`فوترنا: ${nf(s.invoiced)}`, `وصلنا: ${nf(s.received)}`, `الباقي عندهم: ${nf(s.balance)}`, s.overdue > 0.005 ? `⚠ متأخر: ${nf(s.overdue)}${s.lastPay ? ' · آخر تحويل ' + s.lastPay : ''}` : '✅ ما عليهم متأخر', ...(s.credit > 0.005 ? [`رصيد لهم زيادة: ${nf(s.credit)}`] : [])], go: [['💼 افتح الجهة', 'cli/' + cli.id]] }; }
@@ -186,7 +186,7 @@ function cxBrain(q) {
   }
   // نوع مصروف: «كم صرفنا على الديزل»
   const live = expLive(AC.d.exp), cat = (AC.d.cats || []).find(c => cxNorm(c.name).split(/\s+/).filter(w => w.length >= 3).some(w => toks.some(t => t === w || (t.length >= 4 && (t.startsWith(w) || w.startsWith(t))))));
-  if (cat && /كم|صرف|مصروف|مصاريف/.test(n)) { const L = live.filter(e => e.cat_id === cat.id); return { t: `🧾 ${cat.name} — ${mlb}`, l: [`المجموع بدون ضريبة: ${nf(L.reduce((s_, e) => s_ + +e.net, 0))}`, `شامل الضريبة: ${nf(L.reduce((s_, e) => s_ + +e.total, 0))}`, `عدد القيود: ${L.length}`], go: [['🧾 المصاريف', 'exp']] }; }
+  if (cat && /كم|صرف|مصروف|مصاريف/.test(n)) { const L = live.filter(e => e.cat_id === cat.id); return { t: `🧾 ${cat.name}، ${mlb}`, l: [`المجموع بدون ضريبة: ${nf(L.reduce((s_, e) => s_ + +e.net, 0))}`, `شامل الضريبة: ${nf(L.reduce((s_, e) => s_ + +e.total, 0))}`, `عدد القيود: ${L.length}`], go: [['🧾 المصاريف', 'exp']] }; }
   if (/كم صرفنا|مصاريف الشهر|اجمالي|المجموع|كم المصاريف/.test(n)) { const E = AC.d.exp; return { t: `🧾 مصاريف ${mlb}`, l: [`شامل الضريبة: ${nf(E.reduce((s_, e) => s_ + +e.total, 0))}`, `بدون ضريبة: ${nf(E.reduce((s_, e) => s_ + +e.net, 0))}`, `عدد القيود: ${live.length}`], go: [['🏠 الرئيسية', 'home']] }; }
   return null;
 }

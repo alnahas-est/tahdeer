@@ -1,5 +1,5 @@
 /* =====================================================================
-   تطبيق الحسابات — مؤسسة مروان إبراهيم النحاس للمقاولات
+   تطبيق الحسابات، مؤسسة مروان إبراهيم النحاس للمقاولات
    الأساس: الدخول، البيانات، التنقل، الرئيسية، المصاريف
    لا حذف: الخطأ يتصحح بـ«إلغاء القيد» (قيد عكسي) ويبقى في السجل
    ===================================================================== */
@@ -254,7 +254,7 @@ function reverseAsk(tbl, id, what) {
     el.q('#ok').disabled = true;
     const { error } = await sb.rpc('acc_reverse', { p_tbl: tbl, p_id: id, p_why: why });
     if (error) { el.q('#ok').disabled = false; return toast(errMsg(error), true); }
-    el.close(); toast('تم إلغاء القيد ✓'); await accLoad(); render();
+    el.close(); toast('تم إلغاء القيد'); await accLoad(); render();
   };
 }
 function csvDown(name, rows, title, sum) { rowsXlsx(name.replace(/\.csv$/, '.xlsx'), title || name.replace(/\.csv$/, ''), rows, { sum, sub: AC.ym ? 'شهر ' + ymLabel(AC.ym) : '' }); }
@@ -352,10 +352,10 @@ function expForm() {
     $q('#fS').disabled = true; $q('#fS').textContent = 'جاري الحفظ…';
     try {
       const pf = $q('#fPf').value.trim();
-      if (pf) p.note = ['صورة الفاتورة في ملفك: ' + pf, p.note].filter(Boolean).join(' — ');
+      if (pf) p.note = ['صورة الفاتورة في ملفك: ' + pf, p.note].filter(Boolean).join('، ');
       const { error } = await sb.rpc('acc_add_exp', { p });
       if (error) throw error;
-      el.close(); toast('تم حفظ المصروف ✓');
+      el.close(); toast('تم حفظ المصروف');
       if (day.slice(0, 7) !== AC.ym) AC.ym = day.slice(0, 7);
       await accLoad(); render();
     } catch (e) { $q('#fS').disabled = false; $q('#fS').textContent = 'حفظ'; err(errMsg(e)); }

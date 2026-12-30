@@ -1,5 +1,5 @@
 /* =====================================================================
-   تطبيق الحسابات — القلابات، العقود والأقساط، المشاريع وأسعارها، المخزون
+   تطبيق الحسابات، القلابات، العقود والأقساط، المشاريع وأسعارها، المخزون
    ===================================================================== */
 'use strict';
 
@@ -60,7 +60,7 @@ function eqEdit(id) {
     const i = num(el.q('#qI').value);
     const { error } = await sb.from('equipment').update({ fleet: el.q('#qF').value || null, model: el.q('#qM').value.trim() || null, owner_name: el.q('#qO').value.trim() || null, contract_id: +el.q('#qC').value || null, inst_month: isFinite(i) ? i : null, in_general: el.q('#qG').checked, acc_active: el.q('#qA').checked }).eq('id', id);
     if (error) return toast(errMsg(error), true);
-    el.close(); toast('تم الحفظ ✓'); await accLoad(); render();
+    el.close(); toast('تم الحفظ'); await accLoad(); render();
   };
 }
 
@@ -129,10 +129,10 @@ function payForm(cid) {
     if (isClosed(day.slice(0, 7))) return el.q('#pE').textContent = 'الشهر مقفل';
     el.q('#pS').disabled = true;
     try {
-      const pf = el.q('#pPf').value.trim(), nt = [pf ? 'صورة الإيصال في ملفك: ' + pf : '', el.q('#pN').value.trim()].filter(Boolean).join(' — ');
+      const pf = el.q('#pPf').value.trim(), nt = [pf ? 'صورة الإيصال في ملفك: ' + pf : '', el.q('#pN').value.trim()].filter(Boolean).join('، ');
       const { error } = await sb.from('acc_pay').insert({ contract_id: +el.q('#pC').value, day, amount: a, ref: el.q('#pR').value.trim() || null, note: nt || null });
       if (error) throw error;
-      el.close(); toast('تم تسجيل السداد ✓'); await accLoad(); render();
+      el.close(); toast('تم تسجيل السداد'); await accLoad(); render();
     } catch (e) { el.q('#pS').disabled = false; el.q('#pE').textContent = errMsg(e); }
   };
 }
@@ -153,7 +153,7 @@ function conEdit(id) {
     if (!row.name) return toast('اكتب اسم العقد', true);
     const r = id ? await sb.from('acc_contracts').update(row).eq('id', id) : await sb.from('acc_contracts').insert(row);
     if (r.error) return toast(errMsg(r.error), true);
-    el.close(); toast('تم الحفظ ✓'); await accLoad(); render();
+    el.close(); toast('تم الحفظ'); await accLoad(); render();
   };
 }
 function instGen(id) {
@@ -171,7 +171,7 @@ function instGen(id) {
     for (let i = 0; i < n; i++) { const ym = ymAdd(y + '-' + pad(m), i * ev); rows.push({ contract_id: id, due: ym + '-' + pad(Math.min(d, daysIn(ym))), amount: a }); }
     const { error } = await sb.from('acc_inst').insert(rows);
     if (error) return toast(errMsg(error), true);
-    el.close(); toast('تمت الإضافة ✓'); await accLoad(); render();
+    el.close(); toast('تمت الإضافة'); await accLoad(); render();
   };
 }
 
@@ -244,7 +244,7 @@ function priceForm(pid) {
     else { const d = num(el.q('#xDa').value); Object.assign(row, { trip: num(el.q('#xTr').value), daily: d > 0 ? d : null }); if (!(row.trip > 0)) return toast('اكتب سعر الرد', true); }
     const { error } = await sb.from('acc_prices').insert(row);
     if (error) return toast(/duplicate|unique/i.test(errMsg(error)) ? 'فيه سعر بنفس التاريخ. اختر تاريخ ثاني' : errMsg(error), true);
-    el.close(); toast('تم حفظ السعر ✓'); await accLoad(); render();
+    el.close(); toast('تم حفظ السعر'); await accLoad(); render();
   };
 }
 
@@ -297,7 +297,7 @@ function stockForm() {
     el.q('#sS').disabled = true;
     const { error } = await sb.from('acc_stock_out').insert({ day, item, qty, unit_price: price, eq_id: el.q('#sE').value, detail: el.q('#sT').value.trim() || null });
     if (error) { el.q('#sS').disabled = false; return el.q('#sX').textContent = errMsg(error); }
-    el.close(); toast('تم الصرف ✓'); await accLoad(); render();
+    el.close(); toast('تم الصرف'); await accLoad(); render();
   };
 }
 
@@ -322,7 +322,7 @@ function catEdit(id) {
     if (!row.name || !row.grp) return toast('اكتب الاسم والبند', true);
     const r = id ? await sb.from('acc_cats').update(row).eq('id', id) : await sb.from('acc_cats').insert(row);
     if (r.error) return toast(errMsg(r.error), true);
-    el.close(); toast('تم الحفظ ✓'); await accLoad(); render();
+    el.close(); toast('تم الحفظ'); await accLoad(); render();
   };
 }
 

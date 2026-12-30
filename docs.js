@@ -85,7 +85,7 @@ function docPrint(html) {
   const w = window.open('', '_blank'); if (!w) return toast('اسمح بالنوافذ المنبثقة للطباعة', true);
   w.document.open(); w.document.write(html.replace('</body>', '<script>window.onload=function(){setTimeout(function(){print()},300)}<\/script></body>')); w.document.close();
 }
-// وورد: ملف MHTML بامتداد .doc — يفتح في وورد بالصور والجداول
+// وورد: ملف MHTML بامتداد .doc، يفتح في وورد بالصور والجداول
 function docWord(html, name) {
   const parts = [], b64 = s => btoa(unescape(encodeURIComponent(s)));
   let i = 0;
@@ -153,11 +153,11 @@ async function docPdfBlob(html, land) {
 }
 async function docPdf(html, name, land) {
   try { dlBlob(await docPdfBlob(html, land), safeName(name) + '.pdf'); }
-  catch (e) { toast('ما قدرنا نطلع PDF على هذا الجهاز — جرّب الطباعة', true); }
+  catch (e) { toast('ما قدرنا نطلع PDF على هذا الجهاز، جرّب الطباعة', true); }
 }
 async function docPng(html, name, land) {
   try { const b = await docPngBlob(html, land); if (!b) throw new Error('png'); dlBlob(b, safeName(name) + '.png'); }
-  catch (e) { toast('ما قدرنا نطلع الصورة على هذا الجهاز — استخدم PDF', true); }
+  catch (e) { toast('ما قدرنا نطلع الصورة على هذا الجهاز، استخدم PDF', true); }
 }
 // حفظ نسخة في أرشيف المؤسسة: org/<الشهر>/<التصنيف>/...
 async function orgSave(blob, { cat, title, ym, ext, note }) {
@@ -230,19 +230,19 @@ function tsBody(c, p, ym, extra = {}) {
   }).join('');
   const first = `${ym}-01`, last = `${ym}-${String(nd).padStart(2, '0')}`;
   return `<div class="ttl" dir="auto">((${esc(extra.client || 'Modern Building Leaders')}))</div>
-  ${extra.cr ? `<div class="sub" dir="ltr">C.R: <b>${esc(extra.cr)}</b> — السجل التجاري</div>` : ''}
+  ${extra.cr ? `<div class="sub" dir="ltr">C.R: <b>${esc(extra.cr)}</b>، السجل التجاري</div>` : ''}
   <div class="ttl" dir="ltr">TIMESHEET : From the date ${enDate(first)} To date ${enDate(last)}</div>
   ${extra.proj ? `<div class="sub">المشروع: <b>${esc(extra.proj)}</b></div>` : ''}
-  <table class="box"><tr><td>الاسم / Name: <span>${esc(c.name_en || '')}${c.name_en && c.name ? ' — ' : ''}${esc(c.name || '')}</span></td>
+  <table class="box"><tr><td>الاسم / Name: <span>${esc(c.name_en || '')}${c.name_en && c.name ? '، ' : ''}${esc(c.name || '')}</span></td>
     <td>رقم الإقامة / Iqama: <span dir="ltr">${esc(c.iqama_no || '—')}</span></td>
-    <td>القلاب / Truck: <span dir="ltr">${esc(c.equipment_id || '—')}${eq?.plate ? ' — ' + esc(eq.plate) : ''}</span></td></tr></table>
+    <td>القلاب / Truck: <span dir="ltr">${esc(c.equipment_id || '—')}${eq?.plate ? '، ' + esc(eq.plate) : ''}</span></td></tr></table>
   <table class="g" dir="ltr"><tr><th>Date / Truck</th><th>Time Start</th><th>Time End</th><th>Duty Break Hrs</th><th>Regular Working Hrs</th><th>Over Time Hrs</th><th>Total Using Hrs</th><th>ملاحظات</th><th>Driver Signature<br>توقيع السائق</th><th>Client Foreman Signature<br>توقيع فورمين الشركة</th></tr>
   ${rows}<tr class="tot"><td colspan="3">TOTAL</td><td>${h2(tot.br)}</td><td>${h2(tot.reg)}</td><td>${h2(tot.ot)}</td><td>${h2(tot.net)}</td><td colspan="3" dir="rtl">أيام العمل: ${p.present} · غياب: ${p.abs} · إجازة: ${p.lvDays}</td></tr></table>
   <div class="note"><p dir="ltr">Note: The Client Foreman signature confirms the hours and the Truck No. stated for that day. If the driver worked on a different truck, write its number in the date box.</p>
   <p>ملاحظة: توقيع فورمين الشركة يؤكد ساعات العمل ورقم القلاب المدوّن لذلك اليوم. إذا عمل السائق على قلاب آخر يُكتب رقمه في خانة التاريخ.</p></div>
   <table class="sig" dir="ltr"><tr><td><b>Field Supervisor<br>مشرف الميدان</b><i></i></td><td><b>Institution Supervisor<br>مشرف المؤسسة</b><i></i></td><td><b>General Manager<br>المدير العام</b><i></i></td></tr></table>`;
 }
-/* ---------- تمشيط المؤسسة الفاضي (نفس نموذج المؤسسة) — العامل يطبعه ويعبّيه بخط يده ---------- */
+/* ---------- تمشيط المؤسسة الفاضي (نفس نموذج المؤسسة)، العامل يطبعه ويعبّيه بخط يده ---------- */
 const PLATE_EN = { 'ا': 'A', 'أ': 'A', 'إ': 'A', 'آ': 'A', 'ب': 'B', 'ح': 'J', 'د': 'D', 'ر': 'R', 'س': 'S', 'ص': 'X', 'ط': 'T', 'ع': 'E', 'ق': 'G', 'ك': 'K', 'ل': 'L', 'م': 'Z', 'ن': 'N', 'ه': 'H', 'ة': 'H', 'و': 'U', 'ى': 'V', 'ي': 'V' };
 function plateEn(pl) {
   const s = toLatin(pl || ''); if (!/[؀-ۿ]/.test(s)) return s.trim();
@@ -283,7 +283,7 @@ async function tsFormDoc(c, ym, extra) {
   const title = `Timesheet ${c.name_en || c.name || c.code} ${ym}`;
   return { title, name: title, land: false, cat: 'timesheets', ym, html: await docWrap(title, tsFormBody(c, ym, extra), { css: TSF_CSS }) };
 }
-// تماشيط فاضية لعدة عمال في ملف واحد (كل عامل صفحة بالكليشة) — للإدارة تطبعها عن العمال
+// تماشيط فاضية لعدة عمال في ملف واحد (كل عامل صفحة بالكليشة)، للإدارة تطبعها عن العمال
 async function tsFormMany(list, ym, extra) {
   const logo = await logoPng(), title = `Timesheets ${ym}`, eqs = extra.eq || [], pjs = extra.projects || [];
   const pages = list.map((c, k) => `<div class="pg${k ? ' pgb' : ''}">${docHead()}${tsFormBody(c, ym, { eq: eqs, project: pjs.find(p => p.id === c.project_id) || {} })}${docFoot()}</div>`).join('');
@@ -311,7 +311,7 @@ function tsPages(c, p, ym, extra = {}) {
   }).join('');
 }
 async function tsDoc(c, p, ym, extra) {
-  const title = `تمشيط ${c.name || c.code} — ${ym}`;
+  const title = `تمشيط ${c.name || c.code}، ${ym}`;
   return { title, name: `Timesheet ${c.name_en || c.code} ${ym}`, land: true, cat: 'timesheets', ym, html: await docWrap(title, tsPages(c, p, ym, extra), { land: true }) };
 }
 
@@ -339,7 +339,7 @@ function letterForm(pre = {}) {
   el.q('#lg').onclick = async () => {
     const o = {}; new FormData(el.q('#lf')).forEach((v, k) => o[k] = v); o.salam = !!o.salam;
     if (!o.body.trim()) return toast('اكتب نص الخطاب', true);
-    const title = 'خطاب' + (o.subject ? ': ' + o.subject : '') + (o.to ? ' — ' + o.to : '');
+    const title = 'خطاب' + (o.subject ? ': ' + o.subject : '') + (o.to ? '، ' + o.to : '');
     el.close();
     docShow({ title, name: title, cat: 'letters', ym: (o.date || today).slice(0, 7), html: await docWrap(title, letterBody(o)) });
   };

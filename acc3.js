@@ -1,7 +1,7 @@
 /* =====================================================================
-   تطبيق الحسابات — رفع ملف الإكسل (ورقة «المصاريف»)
+   تطبيق الحسابات، رفع ملف الإكسل (ورقة «المصاريف»)
    الفواتير تتسجل في الإكسل، وهنا ينقرا الملف داخل الجوال نفسه
-   (ما ينرسل لأي جهة) وتنضاف الفواتير الجديدة بس — ما يتكرر شيء
+   (ما ينرسل لأي جهة) وتنضاف الفواتير الجديدة بس، ما يتكرر شيء
    ===================================================================== */
 'use strict';
 
@@ -118,7 +118,7 @@ function xlRow(r, ix, file) {
     else { const t = toLatin(String(fm)).trim(); let m = t.match(/^(\d{4})[-/](\d{1,2})/); if (m) fms = m[1] + '-' + pad(m[2]); else if ((m = t.match(/^(\d{1,2})[-/](\d{4})/))) fms = m[2] + '-' + pad(m[1]); }
     if (!fms) return { err: at + ': «عن شهر» مو واضح (اكتبه مثل 2026-10)' };
   }
-  const p = { day, inv_no: xlStr(g('inv')), vendor: xlStr(g('vendor')), vat_no: xlStr(g('vatno')), descr, net, vat, total, pay: xlStr(g('pay')), cat_id: cat?.id, person: emp, note: notes.join(' — '), src: 'إكسل ' + file + ' · ' + at };
+  const p = { day, inv_no: xlStr(g('inv')), vendor: xlStr(g('vendor')), vat_no: xlStr(g('vatno')), descr, net, vat, total, pay: xlStr(g('pay')), cat_id: cat?.id, person: emp, note: notes.join('، '), src: 'إكسل ' + file + ' · ' + at };
   if (fms) p.for_month = fms;
   if (vatOnly) { p.target = 'general'; p.net = 0; p.vat = total; }
   else if (['رواتب', 'سحبيات'].includes(typ)) p.target = 'worker';
@@ -150,7 +150,7 @@ function xlRow(r, ix, file) {
   if (/شراء كفرات/.test(typ)) { const m = toLatin(descr).match(/(\d+)\s*كفر/); p.item = 'كفر'; p.qty = m ? +m[1] : 0; }
   // بالسالب مسموح بس لتسوية سحبيات أو رواتب (تنقص اللي على الموظف)
   const negOk = p.target === 'worker' && total < 0 && net < 0;
-  return { p, neg: !negOk && (total < 0 || (net <= 0 && !vatOnly)) ? at + ': مبلغ بالسالب أو صفر — ما ينضاف من الملف' : null, key: day + '|' + total.toFixed(2) + '|' + descr };
+  return { p, neg: !negOk && (total < 0 || (net <= 0 && !vatOnly)) ? at + ': مبلغ بالسالب أو صفر، ما ينضاف من الملف' : null, key: day + '|' + total.toFixed(2) + '|' + descr };
 }
 
 /* ---------- الشاشة ---------- */
@@ -224,7 +224,7 @@ function xlForm() {
 }
 
 /* =====================================================================
-   صور الفواتير دفعة وحدة — نفس طريقة المحاسب: اسم الصورة = رقم «م» للصف
+   صور الفواتير دفعة وحدة، نفس طريقة المحاسب: اسم الصورة = رقم «م» للصف
    167.jpg للصف 167، والصورة الثانية لنفس الصف 167.2.jpg
    تختار الصور كلها (أو ملف ZIP فيه الصور) وكل صورة تنحفظ مع مصروفها
    ===================================================================== */
@@ -329,7 +329,7 @@ async function phBulk() {
     }
     el.q('[data-cancel]').disabled = false;
     if (fail.length) { el.q('#pR').innerHTML = `<p class="bar ${saved ? '' : 'warn'}">انحفظ ${saved} صورة</p><div class="card sm"><b>ما انحفظ:</b>${fail.map(f => `<div class="li"><small>${esc(f)}</small></div>`).join('')}</div>`; b.hidden = true; }
-    else { el.close(); toast(`انحفظت ${saved} صورة ✓`); }
+    else { el.close(); toast(`انحفظت ${saved} صورة`); }
     await accLoad(); render();
   };
 }
@@ -341,12 +341,12 @@ async function expPhAdd(id) {
   try {
     await up(path, d);
     const q = await sb.rpc('acc_exp_photos', { p_id: id, p_add: [path] }); if (q.error) throw q.error;
-    toast('انحفظت الصورة ✓'); await accLoad(); render(); expShow(id);
+    toast('انحفظت الصورة'); await accLoad(); render(); expShow(id);
   } catch (er) { toast(/acc_exp_photos|function/.test(errMsg(er)) ? 'شغّل تحديث قاعدة البيانات الحادي والعشرين (fix21) أولاً' : errMsg(er), true); }
 }
 async function expPhDel(id, path) {
   if (!confirm('تشيل هذي الصورة من المصروف؟')) return;
   const q = await sb.rpc('acc_exp_photos', { p_id: id, p_add: [], p_del: path });
   if (q.error) return toast(errMsg(q.error), true);
-  toast('انشالت ✓'); await accLoad(); render(); expShow(id);
+  toast('انشالت'); await accLoad(); render(); expShow(id);
 }

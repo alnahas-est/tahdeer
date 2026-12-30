@@ -1,5 +1,5 @@
 /* =====================================================================
-   «📋 تحضير اليوم» — الرئيس أو المشرف يحضّر العمال اللي ما يعرفون التطبيق
+   «📋 تحضير اليوم»، الرئيس أو المشرف يحضّر العمال اللي ما يعرفون التطبيق
    - كل عامل سطر: حاضر / غائب / إجازة بضغطة، والوقت من دوامه تلقائي
    - اللي سجّل من جواله يطلع جاهز ✓
    - «📎 بلاغ»: يرفق صورة أو مقطع (بنشر، كفر، عطل، غسيل، زيت) وينسجل تلقائي
@@ -22,7 +22,7 @@ const rollDone = r => !!(r.a && (r.a.in_at || ['absent', 'leave', 'manual'].incl
 function rollCard() {
   if (!canRoll() || (A.day && A.day !== rDate())) return '';
   const L = rollRows(), left = L.filter(r => !rollDone(r)).length;
-  return `<button class="card rollc ${left ? 'warn' : ''}" data-hl="rollcard" data-t="roll"><b>📋 تحضير اليوم</b><span>${left ? `باقي ${left} من ${L.length} عامل ما انحضّروا — اضغط وحضّرهم` : `كل العمال انحضّروا ✓ (${L.length})`}</span></button>`;
+  return `<button class="card rollc ${left ? 'warn' : ''}" data-hl="rollcard" data-t="roll"><b>📋 تحضير اليوم</b><span>${left ? `باقي ${left} من ${L.length} عامل ما انحضّروا، اضغط وحضّرهم` : `كل العمال انحضّروا ✓ (${L.length})`}</span></button>`;
 }
 
 function aRoll() {
@@ -72,7 +72,7 @@ async function rollAct(act, d) {
     const L = rollRows().filter(r => !rollDone(r));
     if (!await confirmSheet(`تحضير ${L.length} عامل «حاضر» بوقت دوامهم؟ اللي غاب منهم عدّله بعدين.`)) return;
     let bad = 0; for (const r of L) { const x = await rollSave(r.c, ds, 'manual'); if (x.error) bad++; }
-    toast(bad ? `انحضّر ${L.length - bad}، وما زبط ${bad}` : `انحضّر ${L.length} ✓`, !!bad); await aLoad(); return aRender(true);
+    toast(bad ? `انحضّر ${L.length - bad}، وما زبط ${bad}` : `انحضّر ${L.length}`, !!bad); await aLoad(); return aRender(true);
   }
   if (act === 'rollEdit') return editDay(c.code, ds);
   if (act === 'rollRep') return rollReport(c);
@@ -81,7 +81,7 @@ async function rollAct(act, d) {
 // بلاغ من الإدارة بصورة أو مقطع: ينسجل في مكانه (طلب بنشري أو سجل غسيل/زيت)
 function rollReport(c) {
   const D = D_();
-  const el = sheet(`<h3>📎 بلاغ — ${esc(c.name || c.code)}</h3>
+  const el = sheet(`<h3>📎 بلاغ، ${esc(c.name || c.code)}</h3>
     <p class="b">وش الموضوع؟</p><div class="chips">${Object.entries(ROLL_RK).map(([k, [i, l]]) => `<button type="button" data-rk="${k}">${i} ${l}</button>`).join('')}</div>
     <label class="fl">القلاب<select id="rpe">${D.equipment.map(e => `<option ${c.equipment_id === e.id ? 'selected' : ''}>${esc(e.id)}</option>`).join('')}</select></label>
     <p class="mut sm" id="rph">صوّر أو اختر صورة أو مقطع من جوالك.</p>${mediaBox('rpM')}
@@ -101,6 +101,6 @@ function rollReport(c) {
       : await sb.from('jobs').insert({ code: c.code, kind: k, equipment_id: eq || null, note: note || ROLL_RK[k][1], photo_path: paths[0] || null });
     if (r.error) { b.disabled = false; b.textContent = 'حفظ وإرسال'; return toast(care ? lazyErr(r.error, 26) : friendly(r.error), true); }
     if (care && typeof CARE !== 'undefined') CARE = null;
-    el.close(); toast(care ? 'انسجل في سجل القلاب ✓' : 'انرسل طلب للبنشري ✓ وتلقاه في «الميدان»'); await aLoad(); aRender(true);
+    el.close(); toast(care ? 'انسجل في سجل القلاب' : 'انرسل طلب للبنشري ✓ وتلقاه في «الميدان»'); await aLoad(); aRender(true);
   };
 }

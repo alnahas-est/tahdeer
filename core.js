@@ -1,4 +1,4 @@
-/* تحضير v2 — الأساسيات: الأدوات، اللغات، الدخول، قائمة الانتظار، الكاميرا، الحساب */
+/* تحضير v2، الأساسيات: الأدوات، اللغات، الدخول، قائمة الانتظار، الكاميرا، الحساب */
 'use strict';
 const SB_URL = 'https://plahvnzvsqthbqbabtdq.supabase.co';
 const SB_KEY = 'sb_publishable_f0TXpNjtUB9uCSh0GPUGaQ_9JYxCli5';
@@ -77,7 +77,7 @@ const st = () => Object.assign({}, DEF_ST, S.st || {});
 const X = {
   ar: {
     r: { brk: 'عطل في المعدة', flat: 'بنشر / كفر', wait: 'انتظار تعليمات', rest: 'استراحة', owner: 'توقف من مالك المشروع', fuel: 'ديزل', sick: 'مرض / مستشفى', oth: 'أخرى' },
-    gps: 'جاري تحديد موقعك…', noGps: 'ما قدرنا نحدد موقعك. شغّل الموقع (GPS) واسمح للتطبيق', outside: 'أنت بعيد عن الموقع ({d} متر). بيتم التسجيل وتنبيه الإدارة', snap: 'التقط', excuse: 'العذر', rec: 'ابدأ التسجيل', stopRec: 'إيقاف', voiceOk: 'تم التسجيل ✓', sending: 'جاري الإرسال…', netErr: 'تعذر الاتصال، حاول مرة ثانية', bad2: 'الكود غير صحيح أو موقوف', bound: 'هذا الكود مربوط بجوال آخر. اطلب من الإدارة كود جديد', send: 'إرسال', none: 'لا يوجد', openStop: 'متوقف منذ', endStop: 'رجعت للعمل', q: 'بانتظار الإرسال: {n}', admin: 'دخول الإدارة',
+    gps: 'جاري تحديد موقعك…', noGps: 'ما قدرنا نحدد موقعك. شغّل الموقع (GPS) واسمح للتطبيق', outside: 'أنت بعيد عن الموقع ({d} متر). بيتم التسجيل وتنبيه الإدارة', snap: 'التقط', excuse: 'العذر', rec: 'ابدأ التسجيل', stopRec: 'إيقاف', voiceOk: 'تم التسجيل', sending: 'جاري الإرسال…', netErr: 'تعذر الاتصال، حاول مرة ثانية', bad2: 'الكود غير صحيح أو موقوف', bound: 'هذا الكود مربوط بجوال آخر. اطلب من الإدارة كود جديد', send: 'إرسال', none: 'لا يوجد', openStop: 'متوقف منذ', endStop: 'رجعت للعمل', q: 'بانتظار الإرسال: {n}', admin: 'دخول الإدارة',
     termsT: 'الشروط والأحكام', termsAgree: 'قرأت الشروط وأوافق عليها', next: 'التالي', save: 'حفظ',
     termsNS: 'للعامل خارج الكفالة: يبدأ راتبك من أول يوم عمل مسجّل لك في التمشيط (أول تسجيل بداية دوام في التطبيق)، وتستلم راتبك بسند استلام توقّعه من التطبيق.', exF: 'سومح',
     terms: ['الراتب الشهري {sal} ريال. اليومية {day} ريال، والساعة {hr} ريال. الدوام {std} ساعات يومياً بعد خصم الاستراحة.', 'الأوفر تايم: كل ساعة بعد {std} ساعات بـ {ot} ريال، بشرط تسجيلها في التطبيق واعتماد الإدارة.', 'الجمعة: يوميتها محسوبة لك حتى لو ما اشتغلت. وإذا اشتغلت، كل ساعة بـ {ot} ريال إضافية.', 'بداية حساب الراتب من أول يوم عمل فعلي تسجّل فيه بداية الدوام في المشروع، وليس من يوم الوصول.', 'الراتب الشهري ثابت {sal} ريال إذا اشتغلت الشهر كاملاً، سواء كان الشهر 28 أو 29 أو 30 أو 31 يوماً.', 'إذا كانت ساعاتك أقل من {std} أو لم تداوم، لازم تكتب عذرك أو تسجله بصوتك، والإدارة تقرر احتسابه. اليوم بدون تسجيل وبدون عذر بدون أجر.', 'المرض: سجّله من التطبيق، وأرفق التقرير الطبي.', 'يلتقط التطبيق صورتك وموقعك عند بداية ونهاية الدوام فقط لإثبات الحضور، وتبقى بياناتك عند المؤسسة.', 'الكود شخصي ومربوط بجوالك. لا تعطيه لأحد.'],
@@ -88,7 +88,7 @@ const X = {
     shortT: 'ساعاتك اليوم {h}، أقل من {std} ساعات', shortH: 'اكتب عذرك أو سجّله بصوتك (إلزامي)', excPh: 'اكتب هنا…', excOr: 'أو', excDone: 'تم إرسال العذر',
     absT: 'لم أداوم اليوم', absR: { sick: 'مرض', personal: 'ظرف شخصي', other: 'أخرى' }, report: 'التقرير الطبي', attachRep: 'أرفق التقرير الطبي', repNeed: 'التقرير الطبي مطلوب', repLater: 'أرفقه لاحقاً',
     annualBtn: 'اليوم آخر يوم عمل لي (إجازة سنوية)', annualQ: 'متأكد إن اليوم آخر يوم عمل لك قبل الإجازة السنوية؟', annualSent: 'تم إرسال طلب الإجازة للإدارة', onLeave: 'أنت في إجازة', leaveReq: 'طلب الإجازة قيد المراجعة',
-    mediaReq: 'صوّر العطل (صورة أو فيديو) — إلزامي', photo2: 'صورة', video: 'فيديو', recV: 'جاري تصوير الفيديو…', noteOrVoice: 'اكتب السبب أو سجّل صوتك', sickEnds: 'المرض ينهي دوامك الآن',
+    mediaReq: 'صوّر العطل (صورة أو فيديو)، إلزامي', photo2: 'صورة', video: 'فيديو', recV: 'جاري تصوير الفيديو…', noteOrVoice: 'اكتب السبب أو سجّل صوتك', sickEnds: 'المرض ينهي دوامك الآن',
     month: 'دوامي هذا الشهر', mDays: 'الأيام', mHours: 'الساعات', mOt: 'أوفر تايم', wage: 'أجرتي', daily: 'اليومية', hourly: 'الساعة', otRate: 'ساعة الأوفر تايم', due: 'مستحقك حتى اليوم',
     exP: 'قيد المراجعة', exA: 'احتُسب', exR: 'لم يُحتسب', legend: '✓ كامل · ⚠ ناقص · 🌙 أوفر تايم · ✕ لم يسجل · ☆ جمعة · 🩺 مرضي · 🌴 إجازة',
     docs: 'وثائقي', docUpd: 'تحديث', expIn: 'تنتهي خلال {n} يوم', expd: 'منتهية!', docSaved: 'تم الحفظ', helpBtn: 'إذا ما تعرف اضغط هنا', listen: '🔊 استمع للشرح',
@@ -97,7 +97,7 @@ const X = {
   },
   en: {
     r: { brk: 'Equipment breakdown', flat: 'Flat tyre', wait: 'Waiting for instructions', rest: 'Break', owner: 'Stopped by project owner', fuel: 'Fuel', sick: 'Sick / hospital', oth: 'Other' },
-    gps: 'Getting your location…', noGps: 'Could not get your location. Turn on GPS and allow the app', outside: 'You are far from the site ({d} m). It will be recorded and management alerted', snap: 'Capture', excuse: 'Excuse', rec: 'Start recording', stopRec: 'Stop', voiceOk: 'Recorded ✓', sending: 'Sending…', netErr: 'Connection failed, try again', bad2: 'Wrong or locked code', bound: 'This code is linked to another phone. Ask management for a new code', send: 'Send', none: 'Nothing yet', openStop: 'Stopped since', endStop: 'Back to work', q: 'Waiting to send: {n}', admin: 'Management login',
+    gps: 'Getting your location…', noGps: 'Could not get your location. Turn on GPS and allow the app', outside: 'You are far from the site ({d} m). It will be recorded and management alerted', snap: 'Capture', excuse: 'Excuse', rec: 'Start recording', stopRec: 'Stop', voiceOk: 'Recorded', sending: 'Sending…', netErr: 'Connection failed, try again', bad2: 'Wrong or locked code', bound: 'This code is linked to another phone. Ask management for a new code', send: 'Send', none: 'Nothing yet', openStop: 'Stopped since', endStop: 'Back to work', q: 'Waiting to send: {n}', admin: 'Management login',
     termsT: 'Terms and conditions', termsAgree: 'I have read and agree', next: 'Next', save: 'Save',
     termsNS: 'For workers outside company sponsorship: your pay starts from your first work day recorded in the timesheet (your first check-in in the app), and you receive your salary with a receipt you sign in the app.', exF: 'Forgiven',
     terms: ['Monthly salary {sal} SAR. Daily rate {day} SAR, hourly {hr} SAR. Work day is {std} hours after the break.', 'Overtime: each hour after {std} hours is {ot} SAR, if you record it in the app and management approves.', 'Friday: you are paid the daily rate even if you do not work. If you work, each hour is +{ot} SAR.', 'Pay starts from your first actual work day in the project (first check-in), not your arrival day.', 'Monthly salary is fixed at {sal} SAR for a full month, whether the month has 28, 29, 30 or 31 days.', 'If you work less than {std} hours or do not work, you must write or record an excuse. Management decides. A day with no record and no excuse is unpaid.', 'Sickness: record it in the app and attach the medical report.', 'The app takes your photo and location only at start and end of work, as proof of attendance. Your data stays with the company.', 'Your code is personal and linked to your phone. Do not share it.'],
@@ -117,7 +117,7 @@ const X = {
   },
   ur: {
     r: { brk: 'مشین خراب', flat: 'ٹائر پنکچر', wait: 'ہدایات کا انتظار', rest: 'آرام', owner: 'پروجیکٹ مالک نے روکا', fuel: 'ڈیزل', sick: 'بیماری / ہسپتال', oth: 'دیگر' },
-    gps: 'آپ کا مقام معلوم کیا جا رہا ہے…', noGps: 'مقام معلوم نہیں ہو سکا۔ GPS آن کریں اور اجازت دیں', outside: 'آپ سائٹ سے دور ہیں ({d} میٹر)۔ درج ہو جائے گا اور انتظامیہ کو اطلاع ملے گی', snap: 'تصویر لیں', excuse: 'عذر', rec: 'ریکارڈنگ شروع', stopRec: 'روکیں', voiceOk: 'ریکارڈ ہو گیا ✓', sending: 'بھیجا جا رہا ہے…', netErr: 'رابطہ نہیں ہو سکا، دوبارہ کوشش کریں', bad2: 'کوڈ غلط یا بند ہے', bound: 'یہ کوڈ دوسرے فون سے جڑا ہے۔ انتظامیہ سے نیا کوڈ لیں', send: 'بھیجیں', none: 'ابھی کچھ نہیں', openStop: 'کام رکا ہوا ہے از', endStop: 'کام دوبارہ شروع', q: 'بھیجنے کے انتظار میں: {n}', admin: 'انتظامیہ',
+    gps: 'آپ کا مقام معلوم کیا جا رہا ہے…', noGps: 'مقام معلوم نہیں ہو سکا۔ GPS آن کریں اور اجازت دیں', outside: 'آپ سائٹ سے دور ہیں ({d} میٹر)۔ درج ہو جائے گا اور انتظامیہ کو اطلاع ملے گی', snap: 'تصویر لیں', excuse: 'عذر', rec: 'ریکارڈنگ شروع', stopRec: 'روکیں', voiceOk: 'ریکارڈ ہو گیا', sending: 'بھیجا جا رہا ہے…', netErr: 'رابطہ نہیں ہو سکا، دوبارہ کوشش کریں', bad2: 'کوڈ غلط یا بند ہے', bound: 'یہ کوڈ دوسرے فون سے جڑا ہے۔ انتظامیہ سے نیا کوڈ لیں', send: 'بھیجیں', none: 'ابھی کچھ نہیں', openStop: 'کام رکا ہوا ہے از', endStop: 'کام دوبارہ شروع', q: 'بھیجنے کے انتظار میں: {n}', admin: 'انتظامیہ',
     termsT: 'شرائط و ضوابط', termsAgree: 'میں نے شرائط پڑھ لیں اور متفق ہوں', next: 'اگلا', save: 'محفوظ کریں',
     termsNS: 'کفالت سے باہر کارکن کے لیے: آپ کی تنخواہ ٹائم شیٹ میں درج پہلے کام کے دن (ایپ میں پہلی حاضری) سے شروع ہوگی، اور تنخواہ رسید پر ایپ میں دستخط کر کے وصول کریں گے۔', exF: 'معاف کر دیا گیا',
     terms: ['ماہانہ تنخواہ {sal} ریال۔ یومیہ {day} ریال، فی گھنٹہ {hr} ریال۔ ڈیوٹی وقفے کے بعد روزانہ {std} گھنٹے۔', 'اوور ٹائم: {std} گھنٹے کے بعد ہر گھنٹہ {ot} ریال، اگر ایپ میں درج کریں اور انتظامیہ منظور کرے۔', 'جمعہ: کام نہ کریں تب بھی یومیہ ملے گی۔ کام کریں تو ہر گھنٹہ {ot} ریال اضافی۔', 'تنخواہ پروجیکٹ میں پہلے حقیقی کام کے دن (پہلی حاضری) سے شروع ہوگی، پہنچنے کے دن سے نہیں۔', 'پورا مہینہ کام کرنے پر تنخواہ {sal} ریال مقرر ہے، مہینہ 28، 29، 30 یا 31 دن کا ہو۔', 'اگر {std} گھنٹے سے کم کام کریں یا غیر حاضر ہوں تو عذر لکھنا یا آواز میں ریکارڈ کرنا لازمی ہے۔ فیصلہ انتظامیہ کرے گی۔ بغیر حاضری اور بغیر عذر کے دن کی اجرت نہیں۔', 'بیماری: ایپ میں درج کریں اور میڈیکل رپورٹ لگائیں۔', 'ایپ صرف ڈیوٹی کے شروع اور آخر میں آپ کی تصویر اور مقام لیتی ہے، حاضری کے ثبوت کے لیے۔ آپ کا ڈیٹا کمپنی کے پاس رہتا ہے۔', 'کوڈ ذاتی ہے اور آپ کے فون سے جڑا ہے۔ کسی کو نہ دیں۔'],
@@ -142,7 +142,7 @@ function speak(text, lg) {
   try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = { ar: 'ar-SA', en: 'en-US', ur: 'ur-PK', ps: 'ps-AF' }[lg || S.lang]; u.rate = .9; speechSynthesis.speak(u); } catch (e) { }
 }
 
-/* ---------- قائمة الانتظار (IndexedDB) — تتحمل الصور والفيديو بدون نت ---------- */
+/* ---------- قائمة الانتظار (IndexedDB)، تتحمل الصور والفيديو بدون نت ---------- */
 const IDB = {
   db: null,
   open() { return this.db || (this.db = new Promise((res, rej) => { const r = indexedDB.open('tahdeer', 1); r.onupgradeneeded = () => r.result.createObjectStore('q', { keyPath: 'id' }); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); })); },
@@ -263,8 +263,8 @@ function confirmSheet(msg, okLabel, cancelLabel) {
   });
 }
 
-/* الكاميرا: selfie (أمامية) | photo (خلفية) | video (خلفية) — تصوير مباشر فقط */
-// mode: selfie | photo | video (حتى 20 ثانية) | vlong (فيديو طويل حتى 5 دقائق بجودة أخف — لتغيير الكفرات). hint: تعليمات فوق الكاميرا
+/* الكاميرا: selfie (أمامية) | photo (خلفية) | video (خلفية)، تصوير مباشر فقط */
+// mode: selfie | photo | video (حتى 20 ثانية) | vlong (فيديو طويل حتى 5 دقائق بجودة أخف، لتغيير الكفرات). hint: تعليمات فوق الكاميرا
 const VLONG_SEC = 300;
 function capture(mode = 'selfie', hint) {
   return new Promise(async res => {
@@ -312,7 +312,7 @@ function capture(mode = 'selfie', hint) {
     } catch (e) { fallback(); }
   });
 }
-/* اختيار صورة من الكاميرا أو المعرض (للوثائق والتقارير) — المسموح فقط: PDF أو صورة (PNG/JPG). وورد وغيره ممنوع */
+/* اختيار صورة من الكاميرا أو المعرض (للوثائق والتقارير)، المسموح فقط: PDF أو صورة (PNG/JPG). وورد وغيره ممنوع */
 const PICK_T = {
   ar: { bad: 'الملف غير مسموح. أرسل PDF أو صورة فقط (ممنوع وورد)', big: 'الملف كبير، أقصى حجم 8 ميقا' },
   en: { bad: 'File not allowed. Send a PDF or a photo only (no Word files)', big: 'File too large, max 8 MB' },
@@ -391,7 +391,7 @@ async function signMedia(root) {
 }
 const isVideo = p => /\.(webm|mp4|mov|3gp)$/i.test(p || '') && !/voice/.test(p || '');
 const isPdf = p => /\.pdf$/i.test(p || '');
-// تحميل الصورة أو المقطع للجوال (الإدارة) — رابط مؤقت خاص، يحمّل الملف بدل ما يفتحه
+// تحميل الصورة أو المقطع للجوال (الإدارة)، رابط مؤقت خاص، يحمّل الملف بدل ما يفتحه
 async function mediaDownload(p) {
   const nm = 'tahdeer-' + p.split('/').pop();
   const { data, error } = await sb.storage.from('media').createSignedUrl(p, 600, { download: nm });
@@ -408,11 +408,11 @@ function mediaTag(p, cls = 'th') {
 }
 
 /* =====================================================================
-   محرك الحساب — مشترك بين العامل والإدارة
+   محرك الحساب، مشترك بين العامل والإدارة
    ===================================================================== */
 // شفت العامل: من شفت المشروع أو الافتراضي
 function shiftOf(c, shifts) {
-  // الشفت المحدد للعامل، وإذا ما له شفت: شفت مشروعه (نفس النوع) — وإلا الافتراضي من الإعدادات
+  // الشفت المحدد للعامل، وإذا ما له شفت: شفت مشروعه (نفس النوع)، وإلا الافتراضي من الإعدادات
   const s = st(), kd = c.shift === 'night' ? 'night' : 'day', L = shifts || [];
   const sh = L.find(x => x.id === c.shift_id) || (c.project_id ? L.filter(x => x.project_id === c.project_id && x.active && x.kind === kd).sort((a, b) => a.id - b.id)[0] : null);
   if (sh) return { kind: sh.kind, name: sh.name, start: t5(sh.start_t), end: t5(sh.end_t), last_in: t5(sh.last_in), bf: t5(sh.break_from), bt: t5(sh.break_to) };
@@ -420,7 +420,7 @@ function shiftOf(c, shifts) {
   return { kind: n ? 'night' : 'day', name: n ? 'ليلي' : 'نهاري', start: t5(n ? s.night_start : s.day_start), end: t5(n ? s.night_end : s.day_end), last_in: t5(n ? s.last_in_night : s.last_in_day), bf: n ? '' : t5(s.break_from), bt: n ? '' : t5(s.break_to) };
 }
 function shiftEnd(ds, sh) { const s = at(ds, sh.start); let e = at(ds, sh.end); if (e <= s) e = at(addDays(ds, 1), sh.end); return e; }
-// نافذة التسجيل: من قبل البداية بساعتين إلى نهاية الدوام — المتأخر يسجل عادي وتنحسب ساعاته من وقت دخوله
+// نافذة التسجيل: من قبل البداية بساعتين إلى نهاية الدوام، المتأخر يسجل عادي وتنحسب ساعاته من وقت دخوله
 function inWindow(sh, now = new Date()) {
   const lt = new Intl.DateTimeFormat('en-GB', { timeZone: TZ, hour: '2-digit', minute: '2-digit', hour12: false }).format(now);
   const mins = x => { const [h, m] = x.split(':').map(Number); return h * 60 + m; };
@@ -619,7 +619,7 @@ async function pushDiag() {
     if (q.error) { stop = true; const m = errMsg(q.error); return add(false, 'الحفظ في قاعدة البيانات', (/push_sub|function|schema/i.test(m) ? 'شغّل <b>التحديث 22</b> (الخطوة 1) في SQL Editor.' : /مسموح/.test(m) ? 'سجّل خروج وادخل مرة ثانية، وبعدها جرّب.' : '') + `<br><small class="mut">${esc(m)}</small>`); }
     localStorage.setItem('tz-push', sub.endpoint);
   } catch (e) { stop = true; return add(false, 'تسجيل الجوال في خدمة الإشعارات', 'تأكد من الإنترنت، وسكّر التطبيق وافتحه. في الجوالات اللي ما فيها خدمات Google ما تشتغل الإشعارات.' + `<br><small dir="ltr" class="mut">${esc(errMsg(e))}</small>`); }
-  stop = true; add(true, 'تم ✅ الإشعارات شغالة — بيوصلك إشعار تجربة');
+  stop = true; add(true, 'تم ✅ الإشعارات شغالة، بيوصلك إشعار تجربة');
   setTimeout(() => sb.rpc('push_test'), 600);
   setTimeout(() => { if (S.kind === 'staff') aRender(true); else if (S.kind === 'worker') wRender(); }, 1500);
 }

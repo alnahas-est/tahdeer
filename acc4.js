@@ -13,7 +13,7 @@ async function cliLoad() {
     sb.from('acc_invoices').select('*').order('inv_day').order('id'),
     sb.from('acc_receipts').select('*').order('day').order('id')]);
   const bad = q.find(r => r.error);
-  CL.err = bad ? (/relation|does not exist|schema cache/i.test(errMsg(bad.error)) ? 'شغّل تحديث قاعدة البيانات الرابع عشر (fix14) أولاً — ' + errMsg(bad.error) : errMsg(bad.error)) : '';
+  CL.err = bad ? (/relation|does not exist|schema cache/i.test(errMsg(bad.error)) ? 'شغّل تحديث قاعدة البيانات الرابع عشر (fix14) أولاً، ' + errMsg(bad.error) : errMsg(bad.error)) : '';
   AC.d.cli = q[0].data || []; AC.d.inv = q[1].data || []; AC.d.rcv = q[2].data || [];
 }
 const cliOf = id => (AC.d.cli || []).find(c => c.id === id) || {};
@@ -144,7 +144,7 @@ function cliForm(id) {
     el.q('#cS').disabled = true;
     const r = id ? await sb.from('acc_clients').update(row).eq('id', id) : await sb.from('acc_clients').insert(row);
     if (r.error) { el.q('#cS').disabled = false; return el.q('#cE').textContent = /case_st|case_note|next_step|next_day/.test(errMsg(r.error)) ? 'شغّل تحديث قاعدة البيانات العشرين (fix20) أولاً' : errMsg(r.error); }
-    el.close(); toast('تم الحفظ ✓'); await accLoad(); render();
+    el.close(); toast('تم الحفظ'); await accLoad(); render();
   };
 }
 async function cliUpload(file, ym, title) {
@@ -164,7 +164,7 @@ function invForm(cid, pid) {
   if (!pid && cid) { const ps = cliOf(cid).project_ids || []; if (ps.length === 1) pid = ps[0]; }
   const el = accSheet(`<h3>＋ مبلغ لنا عند جهة</h3><p class="hint">فاتورة، مستخلص، رصيد قديم، حكم محكمة… أي فلوس لنا عند أحد. ينحفظ ويصير مستحق عندهم لين يحوّلون.</p>
     <div class="fg"><label>وش نوعه؟</label><select id="iK">${Object.keys(KIND).map(k => `<option value="${k}">${KIND[k]}</option>`).join('')}</select></div>
-    <div class="fg"><label>المشروع</label><select id="iP">${AC.d.proj.map(p => `<option value="${p.id}" ${p.id === pid ? 'selected' : ''}>${esc(p.name)}${p.active === false ? ' (موقوف)' : ''}</option>`).join('')}<option value="" ${!pid && AC.d.proj.length && cid ? 'selected' : ''}>بدون مشروع — شغل قديم أو مشروع مو في التطبيق</option></select></div>
+    <div class="fg"><label>المشروع</label><select id="iP">${AC.d.proj.map(p => `<option value="${p.id}" ${p.id === pid ? 'selected' : ''}>${esc(p.name)}${p.active === false ? ' (موقوف)' : ''}</option>`).join('')}<option value="" ${!pid && AC.d.proj.length && cid ? 'selected' : ''}>بدون مشروع، شغل قديم أو مشروع مو في التطبيق</option></select></div>
     <div class="fg"><label>الجهة</label><select id="iC">${cl.map(c => `<option value="${c.id}" ${c.id === cid ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}<option value="new">＋ جهة جديدة</option></select></div>
     <div class="fg" id="iNewW" hidden><label>اسم الجهة الجديدة</label><input id="iNew"></div>
     <div class="f2"><div class="fg"><label>شهر الشغل</label><input id="iM" type="month" value="${AC.ym}" max="${rYM()}"></div><div class="fg"><label id="iNL">رقم الفاتورة</label><input id="iN" dir="ltr"></div></div>
@@ -225,10 +225,10 @@ function invForm(cid, pid) {
         if (r.error) throw r.error;
       }
       const pn = pid ? (AC.d.proj.find(p => p.id === pid) || {}).name : '';
-      const path = f ? await cliUpload(f, m, `${KIND[K()]}${no ? ' ' + no : ''} — ${c.name}${pn ? ' — ' + pn : ''} — شغل ${ymLabel(m)}`) : null;
+      const path = f ? await cliUpload(f, m, `${KIND[K()]}${no ? ' ' + no : ''}، ${c.name}${pn ? '، ' + pn : ''}، شغل ${ymLabel(m)}`) : null;
       const r = await sb.from('acc_invoices').insert({ client_id: c.id, project_id: pid, month: m, inv_no: ref, kind: K(), inv_day: q('#iD').value, due_day: q('#iDue').value || q('#iD').value, net: r2(net), vat: r2(vat), total: r2(net + vat), file_path: path, note: q('#iO').value.trim() || null });
       if (r.error) throw r.error;
-      el.close(); toast('انحفظ ✓'); await accLoad(); render();
+      el.close(); toast('انحفظ'); await accLoad(); render();
     } catch (e) { q('#iS').disabled = false; q('#iE').textContent = /acc_invoices_no|duplicate/.test(errMsg(e)) ? 'رقم الفاتورة مسجل من قبل لهذي الجهة' : /kind/.test(errMsg(e)) ? 'شغّل تحديث قاعدة البيانات العشرين (fix20) أولاً' : errMsg(e); }
   };
 }
@@ -267,14 +267,14 @@ function rcvForm(cid) {
     q('#rS').disabled = true;
     const r = await sb.from('acc_receipts').insert({ client_id: +q('#rC').value, invoice_id: +q('#rI').value || null, day: q('#rD').value, amount: r2(a), method: q('#rM').value.trim() || null, ref: q('#rR').value.trim() || null, note: q('#rO').value.trim() || null });
     if (r.error) { q('#rS').disabled = false; return q('#rE').textContent = errMsg(r.error); }
-    el.close(); toast('انسجل التحويل ✓'); await accLoad(); render();
+    el.close(); toast('انسجل التحويل'); await accLoad(); render();
   };
 }
 async function cliVoid(tbl, id) {
   const n = prompt(tbl === 'acc_invoices' ? 'سبب إلغاء الفاتورة (مثل: انسجلت غلط / إشعار دائن):' : 'سبب إلغاء التحويل:'); if (!n || !n.trim()) return;
   const r = await sb.from(tbl).update({ status: 'void', void_note: n.trim() }).eq('id', id);
   if (r.error) return toast(errMsg(r.error), true);
-  toast('أُلغي ✓'); await accLoad(); render();
+  toast('أُلغي'); await accLoad(); render();
 }
 async function cliFile(path) {
   const { data, error } = await sb.storage.from('media').createSignedUrl(path, 600);

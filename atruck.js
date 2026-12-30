@@ -12,9 +12,9 @@ function truckNow(e) {
   const att = D.att.filter(a => a.equipment_id === e.id && a.day >= addDays(today, -1) && a.in_at && !a.out_at);
   for (const a of att) {
     const s = D.stops.filter(x => x.code === a.code && x.day === a.day && !x.ended_at).pop();
-    if (s) return { k: 'stop', t: `⛔ واقف من ${fT(s.started_at)} (${minTxt(mins(s.started_at, new Date()))}) — ${RS_AR(s.reason)}${s.note ? ' · ' + s.note : ''} — ${cName(a.code)}`, s };
+    if (s) return { k: 'stop', t: `⛔ واقف من ${fT(s.started_at)} (${minTxt(mins(s.started_at, new Date()))})، ${RS_AR(s.reason)}${s.note ? ' · ' + s.note : ''}، ${cName(a.code)}`, s };
   }
-  if (att.length) return { k: 'run', t: `🟢 شغّال الحين — ${att.map(a => cName(a.code)).join(' و')} من ${fT(att[0].in_at)}` };
+  if (att.length) return { k: 'run', t: `🟢 شغّال الحين، ${att.map(a => cName(a.code)).join(' و')} من ${fT(att[0].in_at)}` };
   const done = D.att.filter(a => a.equipment_id === e.id && a.day === today && a.out_at);
   return done.length ? { k: 'done', t: `✓ اشتغل اليوم وخلص (${done.map(a => cName(a.code)).join('، ')})` } : { k: 'idle', t: '⚪ ما اشتغل اليوم' };
 }
@@ -55,14 +55,14 @@ const h1 = ms => Math.round(hNum(ms) * 10) / 10;
 function truckReport(ro) {
   const D = D_(), ym = A.ym, rows = D.equipment.map(e => truckMonth(e, ym)), sum = k => rows.reduce((n, r) => n + (+r[k] || 0), 0);
   const allR = {}; rows.forEach(r => Object.entries(r.byR).forEach(([k, v]) => { const b = allR[k] = allR[k] || { n: 0, ms: 0 }; b.n += v.n; b.ms += v.ms; }));
-  const det = r => `<details class="card tdet"><summary><b dir="ltr">🚚 ${esc(r.e.id)}</b> <small class="mut">${esc(r.e.plate || '')}</small> — ${r.days} يوم · ${h1(r.ms)} ساعة${r.stops.length ? ` · <span class="red">${r.stops.length} توقف (${minTxt(Math.round(r.stopMs / 6e4))})</span>` : ''}</summary>
+  const det = r => `<details class="card tdet"><summary><b dir="ltr">🚚 ${esc(r.e.id)}</b> <small class="mut">${esc(r.e.plate || '')}</small>، ${r.days} يوم · ${h1(r.ms)} ساعة${r.stops.length ? ` · <span class="red">${r.stops.length} توقف (${minTxt(Math.round(r.stopMs / 6e4))})</span>` : ''}</summary>
     <div class="kpis"><div><small>أيام شغل</small><b>${r.days}</b></div><div><small>ساعات تشغيل</small><b>${h1(r.ms)}</b></div><div><small>أيام بدون شغل</small><b class="${r.idle ? 'amber' : ''}">${r.idle}</b></div><div><small>العداد المقطوع</small><b>${r.dist ?? '—'}</b></div><div><small>ديزل (لتر)</small><b>${Math.round(r.lit)}</b></div><div><small>المصاريف</small><b>${money(r.cost)}</b></div></div>
     <p class="sm">العداد: ${r.m0 ?? '—'} ← ${r.m1 ?? '—'} · الشفتات: ${r.shifts}${r.lph ? ` · استهلاك ${r.lph} لتر/ساعة` : ''} · ديزل ${money(r.fuelAmt)} ريال (${r.fuelN} تعبئة) · صيانة ${money(r.maintAmt)} ريال · مخالفات ${r.viol}${r.violAmt ? ' بـ ' + money(r.violAmt) + ' ريال' : ''} · حوادث ${r.acc}</p>
     <p class="sm"><b>السائقين:</b> ${Object.entries(r.drivers).map(([c, x]) => `${esc(cName(c))} (${x.n} شفت، ${h1(x.ms)} ساعة)`).join('، ') || '—'}</p>
     ${Object.keys(r.byR).length ? `<p class="sm"><b>أسباب التوقف:</b> ${Object.entries(r.byR).sort((a, b) => b[1].ms - a[1].ms).map(([k, v]) => `<span class="tag ${BRK_R.includes(k) ? 'red' : ''}">${esc(RS_AR(k))}: ${v.n} مرة · ${minTxt(Math.round(v.ms / 6e4))}</span>`).join(' ')}</p>
     <div class="tsw"><table class="tbl"><tr><th>اليوم</th><th>من–إلى</th><th>المدة</th><th>السبب</th><th>السائق</th><th>ملاحظة</th></tr>${r.stops.sort((a, b) => a.started_at < b.started_at ? -1 : 1).map(s => `<tr><td>${s.day}</td><td>${fT(s.started_at)}–${s.ended_at ? fT(s.ended_at) : '…'}</td><td>${minTxt(Math.round(s.ms / 6e4))}</td><td>${esc(RS_AR(s.reason))}</td><td>${esc(cName(s.drv))}</td><td>${esc(s.note || '')}${!ro && s.media_path ? ' ' + thumb(s.media_path, 'th sm') : ''}</td></tr>`).join('')}</table></div>` : '<p class="sm green">ما فيه توقفات هذا الشهر 👍</p>'}
     ${r.maint.length ? `<p class="sm"><b>الصيانة:</b> ${r.maint.map(esc).join(' · ')}</p>` : ''}</details>`;
-  return `<div class="sp"><h2>تقرير القلابات — شهر ${ym}</h2><div class="hr">${monthSel()}<button class="ghost sm" onclick="print()">🖨 طباعة</button></div></div>
+  return `<div class="sp"><h2>تقرير القلابات، شهر ${ym}</h2><div class="hr">${monthSel()}<button class="ghost sm" onclick="print()">🖨 طباعة</button></div></div>
     <section class="card"><p class="big2">${rows.length} قلاب · ${sum('days')} يوم شغل · ${Math.round(hNum(sum('ms')))} ساعة تشغيل · ${rows.reduce((n, r) => n + r.stops.length, 0)} توقف (${minTxt(Math.round(sum('stopMs') / 6e4))}) · ديزل ${Math.round(sum('lit'))} لتر بـ ${money(sum('fuelAmt'))} ريال · صيانة ${money(sum('maintAmt'))} ريال · مجموع المصاريف ${money(sum('cost'))} ريال</p>
     ${Object.keys(allR).length ? `<p class="sm"><b>ليش توقفت القلابات هذا الشهر:</b> ${Object.entries(allR).sort((a, b) => b[1].ms - a[1].ms).map(([k, v]) => `<span class="tag ${BRK_R.includes(k) ? 'red' : ''}">${esc(RS_AR(k))}: ${v.n} · ${minTxt(Math.round(v.ms / 6e4))}</span>`).join(' ')}</p>` : ''}
     <p class="mut sm">«أيام بدون شغل» = أيام الشهر لين اليوم ناقص الجمع وناقص أيام الشغل. ساعات التشغيل من حضور السائقين بعد خصم الاستراحة. الاستراحة ما تنحسب توقف.</p></section>

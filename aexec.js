@@ -1,6 +1,6 @@
 /* =====================================================================
    واجهة المدير التنفيذي: تقارير وملخصات فقط (يومي / أسبوعي / شهري)
-   اطلاع فقط — قاعدة البيانات تمنع أي تعديل من هذا الحساب
+   اطلاع فقط، قاعدة البيانات تمنع أي تعديل من هذا الحساب
    ===================================================================== */
 'use strict';
 const isExec = () => role() === 'exec';
@@ -144,8 +144,8 @@ function aExec() {
 
     <section class="card"><h3>📨 الطلبات</h3><div class="xg"><div><small>أعذار في الفترة</small><b>${exc.length}</b></div><div><small>أعذار بانتظار القرار</small><b class="${excP ? 'amber' : ''}">${excP}</b></div><div><small>طلبات إجازة</small><b>${lvReq}</b></div>${canMoney() ? `<div><small>طلبات سلف معلقة</small><b>${advR.length}</b><span>${advR.length ? money(advR.reduce((n, a) => n + +a.amount, 0)) + ' ريال' : ''}</span></div>` : ''}</div></section>
 
-    ${canMoney() ? `<section class="card"><h3>💰 التماشيط — ${esc(monthAr(A.ym))}</h3><div class="xg"><div><small>إجمالي الرواتب المستحقة</small><b>${money(payT)}</b></div><div><small>تماشيط معتمدة</small><b>${payApproved} <small>من ${pays.length}</small></b></div><div><small>أوفر تايم</small><b>${money(otT)}</b></div><div><small>حسومات</small><b>${money(dedT)}</b></div><div><small>سلف معتمدة</small><b>${money(advM.reduce((n, a) => n + +a.amount, 0))}</b></div></div>
-      ${A.ym === rYM() ? '<p class="mut sm">الشهر لم يكتمل — المبالغ تقديرية حتى اليوم.</p>' : ''}</section>` : ''}
+    ${canMoney() ? `<section class="card"><h3>💰 التماشيط، ${esc(monthAr(A.ym))}</h3><div class="xg"><div><small>إجمالي الرواتب المستحقة</small><b>${money(payT)}</b></div><div><small>تماشيط معتمدة</small><b>${payApproved} <small>من ${pays.length}</small></b></div><div><small>أوفر تايم</small><b>${money(otT)}</b></div><div><small>حسومات</small><b>${money(dedT)}</b></div><div><small>سلف معتمدة</small><b>${money(advM.reduce((n, a) => n + +a.amount, 0))}</b></div></div>
+      ${A.ym === rYM() ? '<p class="mut sm">الشهر لم يكتمل، المبالغ تقديرية حتى اليوم.</p>' : ''}</section>` : ''}
     <p class="mut sm xfoot">تقرير للاطلاع فقط · أُنشئ ${rDate()} ${fT(new Date().toISOString())}</p>`;
 }
 

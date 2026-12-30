@@ -37,10 +37,10 @@ document.addEventListener('touchend', function unlock() { if (!VAUDIO) { VAUDIO 
 
 /* ---------- نصوص الدليل ---------- */
 const GUIDE_UI = {
-  ar: { show: '👆 ورّني كيف', end: 'إنهاء', ok: 'تمام', miss: 'هذا الزر ما يطلع لك الحين. اسمع الشرح:', done: 'ممتاز، خلصت ✓', wait: 'سوّ الخطوة اللي فوق…' },
-  en: { show: '👆 Show me how', end: 'End', ok: 'OK', miss: 'This button is not showing for you right now. Here is the explanation:', done: 'Great, you are done ✓', wait: 'Do the step above…' },
-  ur: { show: '👆 مجھے دکھائیں', end: 'ختم', ok: 'ٹھیک ہے', miss: 'یہ بٹن ابھی آپ کو نظر نہیں آ رہا۔ وضاحت سنیں:', done: 'بہت خوب، مکمل ہو گیا ✓', wait: 'اوپر والا قدم کریں…' },
-  ps: { show: '👆 راته وښایاست', end: 'پای', ok: 'سمه ده', miss: 'دا تڼۍ اوس تاسو ته نه ښکاري. وضاحت واورئ:', done: 'ډېر ښه، بشپړ شو ✓', wait: 'پورتنی ګام ترسره کړئ…' }
+  ar: { show: '👆 ورّني كيف', end: 'إنهاء', ok: 'تمام', miss: 'هذا الزر ما يطلع لك الحين. اسمع الشرح:', done: 'ممتاز، خلصت', wait: 'سوّ الخطوة اللي فوق…' },
+  en: { show: '👆 Show me how', end: 'End', ok: 'OK', miss: 'This button is not showing for you right now. Here is the explanation:', done: 'Great, you are done', wait: 'Do the step above…' },
+  ur: { show: '👆 مجھے دکھائیں', end: 'ختم', ok: 'ٹھیک ہے', miss: 'یہ بٹن ابھی آپ کو نظر نہیں آ رہا۔ وضاحت سنیں:', done: 'بہت خوب، مکمل ہو گیا', wait: 'اوپر والا قدم کریں…' },
+  ps: { show: '👆 راته وښایاست', end: 'پای', ok: 'سمه ده', miss: 'دا تڼۍ اوس تاسو ته نه ښکاري. وضاحت واورئ:', done: 'ډېر ښه، بشپړ شو', wait: 'پورتنی ګام ترسره کړئ…' }
 };
 // خطوات مشتركة
 const GS = {

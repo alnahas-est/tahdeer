@@ -9,7 +9,7 @@ const BRAND = {
   cr: '4650265651', email: 'office@alnahaasco.com',
   gold: '#F2B530', green: '#3F8F63', navy: '#2B3A80', ink: '#141A33'
 };
-// الشعار (ALNAHAS) — الحروف بالأسود وضربات ملونة بألوان المؤسسة
+// الشعار (ALNAHAS)، الحروف بالأسود وضربات ملونة بألوان المؤسسة
 function logoWord(h = 40, dark = false) {
   const k = dark ? '#fff' : BRAND.ink, w = 8;
   const L = (x1, y1, x2, y2, c = k, sw = w) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${sw}"/>`;

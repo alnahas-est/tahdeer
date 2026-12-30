@@ -1,4 +1,4 @@
-/* تحضير v2 — التشغيل والخروج */
+/* تحضير v2، التشغيل والخروج */
 'use strict';
 async function boot() {
   const { data } = await sb.auth.getSession();

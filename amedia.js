@@ -1,6 +1,6 @@
 /* =====================================================================
    أرشفة الصور القديمة: تنزيلها ملف ZIP على الجوال ثم مسحها من التخزين
-   للرئيس فقط — أوراق العمال (الإقامة والرخصة) لا تُمسح أبداً
+   للرئيس فقط، أوراق العمال (الإقامة والرخصة) لا تُمسح أبداً
    ===================================================================== */
 const FREE_BYTES = 1024 * 1024 * 1024; // الخطة المجانية: 1 جيجا للملفات
 const MED = { usage: null, loading: false, months: null, saved: {}, busy: null, before: 6 };
@@ -89,7 +89,7 @@ aActField = async function (act, d, el, ev, run) {
         rows.push([m.who, m.code, m.kind, dt, tm, nm, Math.round((+f.size || 0) / 1024), f.name]);
       }
       rows.sort((a, b) => (a[1] + a[3] + a[4]).localeCompare(b[1] + b[3] + b[4]));
-      files.push({ name: `فهرس الملفات ${d.m}.xlsx`, data: new Uint8Array(await xlsxBlob({ name: 'فهرس الملفات', title: `فهرس ملفات الأرشيف — ${ymAr(d.m)}`, sub: `${rows.length} ملف`, head: ['العامل', 'الرمز', 'النوع', 'التاريخ', 'الوقت', 'اسم الملف في الأرشيف', 'الحجم (كيلوبايت)', 'المسار الأصلي'], rows, sum: [6] }).arrayBuffer()), date: new Date() });
+      files.push({ name: `فهرس الملفات ${d.m}.xlsx`, data: new Uint8Array(await xlsxBlob({ name: 'فهرس الملفات', title: `فهرس ملفات الأرشيف، ${ymAr(d.m)}`, sub: `${rows.length} ملف`, head: ['العامل', 'الرمز', 'النوع', 'التاريخ', 'الوقت', 'اسم الملف في الأرشيف', 'الحجم (كيلوبايت)', 'المسار الأصلي'], rows, sum: [6] }).arrayBuffer()), date: new Date() });
       MED.busy = 'جاري تجهيز الملف…'; aRender(true);
       const blob = makeZip(files);
       const fname = `tahdeer-media-${d.m}.zip`;

@@ -1,4 +1,4 @@
-/* تحضير v3 — العامل: طلب البنشري، شغل البنشري، الديزل، الحوادث، العهدة، الإنذارات */
+/* تحضير v3، العامل: طلب البنشري، شغل البنشري، الديزل، الحوادث، العهدة، الإنذارات */
 'use strict';
 const Y = {
   ar: {
@@ -6,11 +6,11 @@ const Y = {
     jk: { flat: 'بنشر كفر', tyre: 'تغيير كفر', oil: 'تغيير زيت', filter: 'تغيير فلاتر', grease: 'تشحيم', other: 'أخرى' },
     reqTech: '🔧 طلب بنشري', reqWhy: 'وش تحتاج؟', reqPhoto: '📷 صورة (اختياري)', reqSentT: 'تم إرسال طلبك للبناشر', askTech: 'تبي تطلب بنشري الحين؟',
     jobOpen: 'طلبك بانتظار بنشري', jobTaken: '{n} استلم طلبك وهو في الطريق', jobArrived: '{n} وصل ويشتغل الحين', jobDoneT: 'تم الشغل', cancelReq: 'إلغاء الطلب', call: '📞 اتصال',
-    fuelBtn: '⛽ تعبئة ديزل', liters: 'عدد اللترات (اختياري)', amountSar: 'المبلغ (ريال) — اختياري', station: 'اسم المحطة', receipt: '📷 صورة الفاتورة (إلزامي)', fuelSaved: 'تم تسجيل التعبئة',
+    fuelBtn: '⛽ تعبئة ديزل', liters: 'عدد اللترات (اختياري)', amountSar: 'المبلغ (ريال)، اختياري', station: 'اسم المحطة', receipt: '📷 صورة الفاتورة (إلزامي)', fuelSaved: 'تم تسجيل التعبئة',
     accBtn: '🚨 بلاغ حادث', accT: 'بلاغ حادث', accHint: 'صوّر الحادث والأضرار (صورة أو فيديو). على الأقل وحدة', injuries: 'فيه إصابات؟', yes: 'نعم', no: 'لا', place: 'المكان', accSent: 'تم إرسال البلاغ للإدارة', addPhoto: '+ صورة', addVideo: '+ فيديو', whatHappened: 'وش صار؟',
     custody: 'عهدتي', warnT: 'الإنذارات', ack: 'اطلعت عليه', wl: { verbal: 'تنبيه شفهي', first: 'إنذار أول', second: 'إنذار ثاني', final: 'إنذار نهائي' },
     cs: { held: 'عندي', returned: 'سلّمتها', lost: 'مفقودة', damaged: 'تالفة' },
-    newReqs: 'طلبات جديدة', myJobs: 'شغلي الحالي', take: 'استلام الطلب', release: 'ترك الطلب', arrive: '📍 وصلت — صوّر نفسك', docCase: '📸 توثيق الحالة', finish: '✅ انتهيت — صوّر نفسك',
+    newReqs: 'طلبات جديدة', myJobs: 'شغلي الحالي', take: 'استلام الطلب', release: 'ترك الطلب', arrive: '📍 وصلت، صوّر نفسك', docCase: '📸 توثيق الحالة', finish: '✅ انتهيت، صوّر نفسك',
     workNote: 'وش سويت؟', meterOpt: 'قراءة عداد المعدة (اختياري)', dur: 'المدة', resp: 'وقت الوصول', doneMonth: 'شغلي هذا الشهر', notifOn: '🔔 تفعيل التنبيهات', newJobAlert: 'طلب بنشري جديد',
     selfJob: '+ تسجيل شغل بدون طلب', truckSel: 'المعدة', docsN: 'صور التوثيق: {n}', needDoc: 'صوّر الحالة أولاً (صورة أو فيديو)', taken2: 'تم استلام الطلب', noJobs: 'ما فيه طلبات الحين', jobsCnt: 'عدد الشغلات', avgDur: 'متوسط المدة', from: 'من',
     keepOpen: 'خلّ التطبيق مفتوح عشان توصلك الطلبات أول بأول'
@@ -20,11 +20,11 @@ const Y = {
     jk: { flat: 'Flat tyre', tyre: 'Tyre change', oil: 'Oil change', filter: 'Filters change', grease: 'Greasing', other: 'Other' },
     reqTech: '🔧 Call tyre-man', reqWhy: 'What do you need?', reqPhoto: '📷 Photo (optional)', reqSentT: 'Your request was sent to the tyre-men', askTech: 'Do you want to call a tyre-man now?',
     jobOpen: 'Waiting for a tyre-man', jobTaken: '{n} accepted and is on the way', jobArrived: '{n} arrived and is working', jobDoneT: 'Work done', cancelReq: 'Cancel request', call: '📞 Call',
-    fuelBtn: '⛽ Diesel fill', liters: 'Litres (optional)', amountSar: 'Amount (SAR) — optional', station: 'Station name', receipt: '📷 Receipt photo (required)', fuelSaved: 'Fill recorded',
+    fuelBtn: '⛽ Diesel fill', liters: 'Litres (optional)', amountSar: 'Amount (SAR), optional', station: 'Station name', receipt: '📷 Receipt photo (required)', fuelSaved: 'Fill recorded',
     accBtn: '🚨 Report accident', accT: 'Accident report', accHint: 'Take photos or video of the accident and damage (at least one)', injuries: 'Any injuries?', yes: 'Yes', no: 'No', place: 'Place', accSent: 'Report sent to management', addPhoto: '+ Photo', addVideo: '+ Video', whatHappened: 'What happened?',
     custody: 'My custody items', warnT: 'Warnings', ack: 'I have read it', wl: { verbal: 'Verbal notice', first: 'First warning', second: 'Second warning', final: 'Final warning' },
     cs: { held: 'With me', returned: 'Returned', lost: 'Lost', damaged: 'Damaged' },
-    newReqs: 'New requests', myJobs: 'My current jobs', take: 'Accept', release: 'Leave it', arrive: '📍 Arrived — take a selfie', docCase: '📸 Document the job', finish: '✅ Finished — take a selfie',
+    newReqs: 'New requests', myJobs: 'My current jobs', take: 'Accept', release: 'Leave it', arrive: '📍 Arrived, take a selfie', docCase: '📸 Document the job', finish: '✅ Finished, take a selfie',
     workNote: 'What did you do?', meterOpt: 'Equipment meter (optional)', dur: 'Duration', resp: 'Arrival time', doneMonth: 'My work this month', notifOn: '🔔 Turn on alerts', newJobAlert: 'New tyre-man request',
     selfJob: '+ Record a job without a request', truckSel: 'Equipment', docsN: 'Job photos: {n}', needDoc: 'Document the job first (photo or video)', taken2: 'Request accepted', noJobs: 'No requests now', jobsCnt: 'Jobs', avgDur: 'Average time', from: 'from',
     keepOpen: 'Keep the app open to receive requests'
@@ -34,11 +34,11 @@ const Y = {
     jk: { flat: 'ٹائر پنکچر', tyre: 'ٹائر بدلنا', oil: 'تیل بدلنا', filter: 'فلٹر بدلنا', grease: 'گریس', other: 'دیگر' },
     reqTech: '🔧 پنکچر والا بلائیں', reqWhy: 'کیا چاہیے؟', reqPhoto: '📷 تصویر (اختیاری)', reqSentT: 'آپ کی درخواست بھیج دی گئی', askTech: 'کیا ابھی پنکچر والا بلانا ہے؟',
     jobOpen: 'پنکچر والے کا انتظار', jobTaken: '{n} نے قبول کیا، راستے میں ہے', jobArrived: '{n} پہنچ گیا اور کام کر رہا ہے', jobDoneT: 'کام ہو گیا', cancelReq: 'درخواست منسوخ', call: '📞 کال',
-    fuelBtn: '⛽ ڈیزل بھروایا', liters: 'لیٹر (اختیاری)', amountSar: 'رقم (ریال) — اختیاری', station: 'اسٹیشن کا نام', receipt: '📷 رسید کی تصویر (لازمی)', fuelSaved: 'درج ہو گیا',
+    fuelBtn: '⛽ ڈیزل بھروایا', liters: 'لیٹر (اختیاری)', amountSar: 'رقم (ریال)، اختیاری', station: 'اسٹیشن کا نام', receipt: '📷 رسید کی تصویر (لازمی)', fuelSaved: 'درج ہو گیا',
     accBtn: '🚨 حادثے کی اطلاع', accT: 'حادثے کی اطلاع', accHint: 'حادثے اور نقصان کی تصویر یا ویڈیو لیں (کم از کم ایک)', injuries: 'کوئی زخمی؟', yes: 'ہاں', no: 'نہیں', place: 'جگہ', accSent: 'اطلاع انتظامیہ کو بھیج دی گئی', addPhoto: '+ تصویر', addVideo: '+ ویڈیو', whatHappened: 'کیا ہوا؟',
     custody: 'میری امانت', warnT: 'وارننگ', ack: 'میں نے پڑھ لیا', wl: { verbal: 'زبانی تنبیہ', first: 'پہلی وارننگ', second: 'دوسری وارننگ', final: 'آخری وارننگ' },
     cs: { held: 'میرے پاس', returned: 'واپس کر دیا', lost: 'گم', damaged: 'خراب' },
-    newReqs: 'نئی درخواستیں', myJobs: 'میرا موجودہ کام', take: 'قبول کریں', release: 'چھوڑ دیں', arrive: '📍 پہنچ گیا — اپنی تصویر لیں', docCase: '📸 کام کی تصویر', finish: '✅ کام ختم — اپنی تصویر لیں',
+    newReqs: 'نئی درخواستیں', myJobs: 'میرا موجودہ کام', take: 'قبول کریں', release: 'چھوڑ دیں', arrive: '📍 پہنچ گیا، اپنی تصویر لیں', docCase: '📸 کام کی تصویر', finish: '✅ کام ختم، اپنی تصویر لیں',
     workNote: 'کیا کام کیا؟', meterOpt: 'مشین کا میٹر (اختیاری)', dur: 'وقت', resp: 'پہنچنے کا وقت', doneMonth: 'اس مہینے کا کام', notifOn: '🔔 اطلاع آن کریں', newJobAlert: 'نئی درخواست',
     selfJob: '+ بغیر درخواست کام درج کریں', truckSel: 'مشین', docsN: 'تصاویر: {n}', needDoc: 'پہلے کام کی تصویر یا ویڈیو لیں', taken2: 'درخواست قبول', noJobs: 'ابھی کوئی درخواست نہیں', jobsCnt: 'کام', avgDur: 'اوسط وقت', from: 'سے',
     keepOpen: 'درخواستیں ملنے کے لیے ایپ کھلی رکھیں'
@@ -295,7 +295,7 @@ setInterval(pollJobs, 20000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) pollJobs(); });
 // شرح الديزل والحادث (زر «إذا ما تعرف اضغط هنا» داخل النافذة)
 Object.assign(L.ar.help, { fuel: 'صوّر فاتورة الديزل، هذا الأهم. عدد اللترات والمبلغ والعداد اختيارية: اكتبها إذا تعرفها. بعدين اضغط حفظ.', acc: 'إذا صار حادث: صوّر المكان والسيارة، وسجّل صوتك تشرح وش صار، واكتب إذا فيه إصابات. الموقع ينرسل لحاله للإدارة.' });
-Object.assign(L.en.help, { fuel: 'Take a photo of the diesel receipt — that is the important part. Litres, amount and meter are optional. Then tap Save.', acc: 'If there is an accident: photograph the place and the vehicle, record your voice explaining what happened, and say if anyone is injured. Your location is sent to the office automatically.' });
+Object.assign(L.en.help, { fuel: 'Take a photo of the diesel receipt, that is the important part. Litres, amount and meter are optional. Then tap Save.', acc: 'If there is an accident: photograph the place and the vehicle, record your voice explaining what happened, and say if anyone is injured. Your location is sent to the office automatically.' });
 Object.assign(L.ur.help, { fuel: 'ڈیزل کی رسید کی تصویر لیں، یہ سب سے اہم ہے۔ لیٹر، رقم اور میٹر اختیاری ہیں۔ پھر محفوظ کریں دبائیں۔', acc: 'حادثہ ہو تو جگہ اور گاڑی کی تصویر لیں، آواز ریکارڈ کر کے بتائیں کیا ہوا، اور بتائیں کوئی زخمی ہے یا نہیں۔ آپ کی جگہ خود دفتر کو چلی جاتی ہے۔' });
 if (L.ps && L.ps.help) Object.assign(L.ps.help, { fuel: 'د ډیزلو د رسید عکس واخلئ، دا تر ټولو مهم دی. لیټر، پیسې او میټر اختیاري دي. بیا «ثبت» کېکاږئ.', acc: 'که حادثه وشوه: د ځای او موټر عکس واخلئ، په غږ ووایاست چې څه وشول، او ووایاست چې څوک ټپي دي که نه. ستاسو ځای پخپله دفتر ته ځي.' });
 
@@ -347,9 +347,9 @@ function tyreSheet() {
     toast(T.tyreDone); wRender();
   };
 }
-Object.assign(L.ar, { chkMedia: 'صوّر المشكلة (صورة أو فيديو) — إلزامي', tyreBtn: '🛞 تغيير كفرات', tyreT: 'تسجيل تغيير كفرات', tyreQty: 'كم كفر غيّرت؟', tyrePosL: 'مكان الكفرات (اختياري)', tyrePos: { fl: 'أمامي يسار', fr: 'أمامي يمين', rl: 'خلفي يسار', rr: 'خلفي يمين', mid: 'وسط', spare: 'استبنة' }, tyreStL: 'الكفر الجديد (اختياري)', tyreSt: { new: 'جديد', used: 'مستعمل', patch: 'ترقيع / إصلاح' }, tyreHint: 'ابدأ الفيديو بتصوير لوحة القلاب، بعدين امشِ للكفرات وصوّر كل كفر غيّرته. الفيديو لين 5 دقائق.', tyreVid: 'صوّر الفيديو (إلزامي)', tyreDone: 'انحفظ تغيير الكفرات ✅', tyrePend: '{n} فيديو تغيير كفرات بانتظار الإرسال' });
-Object.assign(L.en, { chkMedia: 'Document the problem (photo or video) — required', tyreBtn: '🛞 Tyre change', tyreT: 'Record a tyre change', tyreQty: 'How many tyres?', tyrePosL: 'Tyre position (optional)', tyrePos: { fl: 'Front left', fr: 'Front right', rl: 'Rear left', rr: 'Rear right', mid: 'Middle', spare: 'Spare' }, tyreStL: 'New tyre (optional)', tyreSt: { new: 'New', used: 'Used', patch: 'Patched / repaired' }, tyreHint: 'Start the video on the truck number plate, then walk to the tyres and film every tyre you changed. Up to 5 minutes.', tyreVid: 'Record the video (required)', tyreDone: 'Tyre change saved ✅', tyrePend: '{n} tyre-change video(s) waiting to send' });
-Object.assign(L.ur, { chkMedia: 'مسئلے کی تصویر یا ویڈیو لیں — لازمی', tyreBtn: '🛞 ٹائر تبدیل کیے', tyreT: 'ٹائر تبدیلی درج کریں', tyreQty: 'کتنے ٹائر بدلے؟', tyrePosL: 'ٹائر کی جگہ (اختیاری)', tyrePos: { fl: 'آگے بائیں', fr: 'آگے دائیں', rl: 'پیچھے بائیں', rr: 'پیچھے دائیں', mid: 'درمیان', spare: 'اسٹپنی' }, tyreStL: 'نیا ٹائر (اختیاری)', tyreSt: { new: 'نیا', used: 'پرانا', patch: 'پنکچر / مرمت' }, tyreHint: 'ویڈیو گاڑی کی نمبر پلیٹ سے شروع کریں، پھر ٹائروں کی طرف جائیں اور ہر بدلا ہوا ٹائر دکھائیں۔ ویڈیو 5 منٹ تک۔', tyreVid: 'ویڈیو بنائیں (لازمی)', tyreDone: 'ٹائر تبدیلی محفوظ ہو گئی ✅', tyrePend: '{n} ٹائر ویڈیو بھیجنے کے انتظار میں' });
+Object.assign(L.ar, { chkMedia: 'صوّر المشكلة (صورة أو فيديو)، إلزامي', tyreBtn: '🛞 تغيير كفرات', tyreT: 'تسجيل تغيير كفرات', tyreQty: 'كم كفر غيّرت؟', tyrePosL: 'مكان الكفرات (اختياري)', tyrePos: { fl: 'أمامي يسار', fr: 'أمامي يمين', rl: 'خلفي يسار', rr: 'خلفي يمين', mid: 'وسط', spare: 'استبنة' }, tyreStL: 'الكفر الجديد (اختياري)', tyreSt: { new: 'جديد', used: 'مستعمل', patch: 'ترقيع / إصلاح' }, tyreHint: 'ابدأ الفيديو بتصوير لوحة القلاب، بعدين امشِ للكفرات وصوّر كل كفر غيّرته. الفيديو لين 5 دقائق.', tyreVid: 'صوّر الفيديو (إلزامي)', tyreDone: 'انحفظ تغيير الكفرات ✅', tyrePend: '{n} فيديو تغيير كفرات بانتظار الإرسال' });
+Object.assign(L.en, { chkMedia: 'Document the problem (photo or video), required', tyreBtn: '🛞 Tyre change', tyreT: 'Record a tyre change', tyreQty: 'How many tyres?', tyrePosL: 'Tyre position (optional)', tyrePos: { fl: 'Front left', fr: 'Front right', rl: 'Rear left', rr: 'Rear right', mid: 'Middle', spare: 'Spare' }, tyreStL: 'New tyre (optional)', tyreSt: { new: 'New', used: 'Used', patch: 'Patched / repaired' }, tyreHint: 'Start the video on the truck number plate, then walk to the tyres and film every tyre you changed. Up to 5 minutes.', tyreVid: 'Record the video (required)', tyreDone: 'Tyre change saved ✅', tyrePend: '{n} tyre-change video(s) waiting to send' });
+Object.assign(L.ur, { chkMedia: 'مسئلے کی تصویر یا ویڈیو لیں، لازمی', tyreBtn: '🛞 ٹائر تبدیل کیے', tyreT: 'ٹائر تبدیلی درج کریں', tyreQty: 'کتنے ٹائر بدلے؟', tyrePosL: 'ٹائر کی جگہ (اختیاری)', tyrePos: { fl: 'آگے بائیں', fr: 'آگے دائیں', rl: 'پیچھے بائیں', rr: 'پیچھے دائیں', mid: 'درمیان', spare: 'اسٹپنی' }, tyreStL: 'نیا ٹائر (اختیاری)', tyreSt: { new: 'نیا', used: 'پرانا', patch: 'پنکچر / مرمت' }, tyreHint: 'ویڈیو گاڑی کی نمبر پلیٹ سے شروع کریں، پھر ٹائروں کی طرف جائیں اور ہر بدلا ہوا ٹائر دکھائیں۔ ویڈیو 5 منٹ تک۔', tyreVid: 'ویڈیو بنائیں (لازمی)', tyreDone: 'ٹائر تبدیلی محفوظ ہو گئی ✅', tyrePend: '{n} ٹائر ویڈیو بھیجنے کے انتظار میں' });
 
 /* ---------- غسيل القلاب وتغيير الزيت (السواق والبنشري): فيديو إلزامي يبدأ بلوحة القلاب ---------- */
 const CARE_DAYS = 14;

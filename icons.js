@@ -85,7 +85,17 @@ const SI = {
   tyre: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/><path d="M12 3v5.5M12 15.5V21M3 12h5.5M15.5 12H21"/>',
   bank: '<path d="M3 21h18M5 21V10M9.5 21V10M14.5 21V10M19 21V10"/><path d="M2 10h20L12 3z"/>',
   folder: '<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>',
-  bot: '<rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4M9 13v1M15 13v1M2 14h2M20 14h2"/><circle cx="12" cy="3.2" r="1"/>',
+  bot: '<path d="M3 14v-2a9 9 0 0 1 18 0v2"/><path d="M21 15a2 2 0 0 1-2 2h-1v-5h1a2 2 0 0 1 2 2zM3 15a2 2 0 0 0 2 2h1v-5H5a2 2 0 0 0-2 2z"/><path d="M19 17v1a3 3 0 0 1-3 3h-3"/>',
+  x: '<path d="M18 6 6 18M6 6l12 12"/>',
+  play: '<path d="M7 4.5v15a.6.6 0 0 0 .9.5l12-7.5a.6.6 0 0 0 0-1l-12-7.5a.6.6 0 0 0-.9.5z"/>',
+  eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-5M12 8h.01"/>',
+  hand: '<path d="M18 11V6a2 2 0 0 0-4 0v5M14 10V4a2 2 0 0 0-4 0v6M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-6-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>',
+  tap: '<path d="M9 11V4.5a1.5 1.5 0 0 1 3 0V10"/><path d="M12 9.5a1.5 1.5 0 0 1 3 0V11M15 10.5a1.5 1.5 0 0 1 3 0V12M18 11.5a1.5 1.5 0 0 1 3 0V15a7 7 0 0 1-7 7h-1.5a6 6 0 0 1-4.6-2.2L4.3 16a1.5 1.5 0 0 1 2.3-1.9L9 16.5"/>',
+  mega: '<path d="M3 11v2a1 1 0 0 0 1 1h3l6 4V6L7 10H4a1 1 0 0 0-1 1z"/><path d="M17 8.5a5 5 0 0 1 0 7M19.5 6a8.5 8.5 0 0 1 0 12"/>',
+  dotf: '<circle cx="12" cy="12" r="4.5" fill="currentColor" stroke="none"/>',
+  doto: '<circle cx="12" cy="12" r="4.5"/>',
+  zip: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M10 6h1M10 10h1M10 14h1M12 8h1M12 12h1"/>',
   bulb: '<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6M10 22h4"/>',
   hands: '<path d="m11 17 2 2a1 1 0 1 0 3-3"/><path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4"/><path d="m21 3 1 11h-2M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3M3 4h8"/>',
   bag: '<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2M2 13h20"/>',
@@ -124,7 +134,10 @@ const EMO = {
   '☀': 'sun', '⭐': 'star', '☆': 'star', '👑': 'crown', '🎤': 'mic', '🗑': 'trash', '🎥': 'video', '🏢': 'build', '🔁': 'refresh', '🔄': 'refresh',
   '🏠': 'home', '🚙': 'car', '🚗': 'car', '🏷': 'tag', '💾': 'save', '📋': 'clipb', '📊': 'chart', '🔎': 'search', '🔑': 'key', '🕘': 'clock',
   '📨': 'send', '📱': 'mobile', '🛢': 'drum', '⚖': 'scale', '↩': 'undo', '📈': 'chart', '🗓': 'cal', '📅': 'cal', '⛺': 'home', '⎋': 'logout',
-  '🧽': 'wash', '🛞': 'tyre', '🏦': 'bank', '🗂': 'folder', '📁': 'folder', '📂': 'folder', '🤖': 'bot', '💡': 'bulb', '🤝': 'hands', '💼': 'bag', '🧮': 'calc', '✉': 'mail', '📌': 'pin', '⏱': 'clock', '🕐': 'clock', '🔍': 'search', '➕': 'plus', '➖': 'minus', '🏪': 'store', '⚙': 'gear', '🔨': 'hammer', '🎁': 'gift', '🖼': 'image', '📕': 'book', '📘': 'book', '🔏': 'lock'
+  '🧽': 'wash', '🛞': 'tyre', '🏦': 'bank', '🗂': 'folder', '📁': 'folder', '📂': 'folder', '🤖': 'bot', '💡': 'bulb', '🤝': 'hands', '💼': 'bag', '🧮': 'calc', '✉': 'mail', '📌': 'pin', '⏱': 'clock', '🕐': 'clock', '🔍': 'search', '➕': 'plus', '➖': 'minus', '🏪': 'store', '⚙': 'gear', '🔨': 'hammer', '🎁': 'gift', '🖼': 'image', '📕': 'book', '📘': 'book', '🔏': 'lock',
+  '✓': 'check', '✔': 'check', '✕': 'x', '❌': 'x', '✗': 'x', '👆': 'tap', '🆕': 'mega', '📹': 'video', '🎬': 'video', '▶': 'play', '✋': 'hand',
+  '↺': 'refresh', '↻': 'refresh', '➿': 'refresh', '↪': 'undo', '⬆': 'up', '👁': 'eye', '🟢': 'dotf', '●': 'dotf', '🔘': 'dotf', '⚪': 'doto', '⬜': 'doto', '○': 'doto',
+  'ⓘ': 'info', '🤔': 'help', '■': 'stop', '🗜': 'zip', '◀': 'play'
 };
 const EMO_RE = new RegExp('(' + Object.keys(EMO).map(e => e.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')\\uFE0F?', 'gu');
 const EMO_SKIP = new Set(['INPUT', 'TEXTAREA', 'SELECT', 'OPTION', 'SCRIPT', 'STYLE', 'TITLE', 'svg', 'SVG']);

@@ -69,7 +69,7 @@ function fDmg() {
       <label>القلاب / المعدة${eSel('e', '')}</label>
       <label>التاريخ<input name="d" type="date" value="${rDate()}"></label>
       <label>وش صار<input name="w" list="dmgw" required placeholder="مثال: ضرب الكلتش"><datalist id="dmgw">${DMG_WHAT.map(x => `<option value="${x}">`).join('')}</datalist></label>
-      <label>تكلفة الإصلاح (ريال)<input name="a" type="number" step="0.01" min="0" dir="ltr" placeholder="اختياري — تقدر تضيفها بعدين"></label>
+      <label>تكلفة الإصلاح (ريال)<input name="a" type="number" step="0.01" min="0" dir="ltr" placeholder="اختياري، تقدر تضيفها بعدين"></label>
       <label>على مين<select name="o">${Object.entries(DMG_ON).map(([k, [l]]) => `<option value="${k}">${l}</option>`).join('')}</select></label>
       <label>اللي على العامل (للمناصفة)<input name="wp" type="number" step="0.01" min="0" dir="ltr"></label>
       <label>تفاصيل<input name="n" placeholder="مثال: نزّل القير وهو ماشي"></label>
@@ -196,7 +196,7 @@ function extJobSheet(id) {
     let ph = null; try { const m = mediaOf('xjM'); if (m.length) ph = (await uploadAll(m))[0]; } catch (e) { el.q('#xs').disabled = false; return toast(friendly(e), true); }
     const r = await sb.rpc('job_external', { p_id: id, p_name: f.n.value.trim(), p_cost: f.c.value ? +f.c.value : null, p_note: f.w.value.trim() || null, p_photo: ph });
     if (r.error) { el.q('#xs').disabled = false; return toast(/job_external|function/.test(errMsg(r.error)) ? 'شغّل التحديث رقم 23 في Supabase أولاً' : friendly(r.error), true); }
-    el.close(); toast('انسجل البنشري الخارجي وانقفل الطلب ✓'); await aLoad(); aRender(true);
+    el.close(); toast('انسجل البنشري الخارجي وانقفل الطلب'); await aLoad(); aRender(true);
   };
 }
 
@@ -223,12 +223,12 @@ async function debtPay(person, role, amount, method, month, note) {
   let r = await sb.from('debts').insert(row).select().single();
   if (r.error && /method|for_month/.test(errMsg(r.error))) return toast('شغّل التحديث رقم 23 في Supabase أولاً', true);
   if (r.error) return toast(friendly(r.error), true);
-  let msg = 'انسجل السداد ✓';
+  let msg = 'انسجل السداد';
   if (method === 'salary' && c && canMoney()) {
-    const q = await sb.from('payslip_items').insert({ code: c.code, month, kind: 'deduction', amount, reason: `سداد مديونية${note ? ' — ' + note : ''}` }).select().single();
+    const q = await sb.from('payslip_items').insert({ code: c.code, month, kind: 'deduction', amount, reason: `سداد مديونية${note ? '، ' + note : ''}` }).select().single();
     if (q.error) msg = 'انسجل السداد، لكن ما انضاف الخصم في التمشيط: ' + friendly(q.error);
     else { await sb.from('debts').update({ slip_item_id: q.data.id }).eq('id', r.data.id); msg = `انسجل السداد ✓ وانضاف خصم ${money(amount)} في تمشيط ${month}`; }
-  } else if (method === 'salary' && !c) msg = 'انسجل السداد ✓ — تذكّر تخصمه من راتبه في جدول الرواتب';
+  } else if (method === 'salary' && !c) msg = 'انسجل السداد ✓، تذكّر تخصمه من راتبه في جدول الرواتب';
   toast(msg); DEBTS = null; return aRender(true);
 }
 function debtPaySheet(person, role, amount) {
@@ -264,7 +264,7 @@ aActField = async function (act, d, el, ev, run) {
       const r = await sb.from('damages').insert({ code: code || null, equipment_id: e, day: el.d.value || rDate(), what, cost, on_whom: on, worker_part: on === 'shared' ? wp : null, note: el.n.value.trim() || null, media }).select().single();
       if (r.error) return toast(lazyErr(r.error, 23), true);
       await dmgDebt(r.data);
-      DMG = null; DEBTS = null; toast('انسجل الضرر ✓'); return aRender(true);
+      DMG = null; DEBTS = null; toast('انسجل الضرر'); return aRender(true);
     }
     case 'dmgOn': {
       const x = DMG.find(y => y.id === id); if (!x) return;
@@ -272,7 +272,7 @@ aActField = async function (act, d, el, ev, run) {
       if (d.v === 'worker' && cost == null) { const a = prompt('كم تكلفة الإصلاح اللي على العامل؟'); if (!a || !(+toLatin(a) > 0)) return; cost = +toLatin(a); }
       const r = await sb.from('damages').update({ on_whom: d.v, cost }).eq('id', id).select().single();
       if (r.error) return toast(friendly(r.error), true);
-      await dmgDebt(r.data); DMG = null; DEBTS = null; toast('تم ✓'); return aRender(true);
+      await dmgDebt(r.data); DMG = null; DEBTS = null; toast('تم'); return aRender(true);
     }
     case 'dmgCost': {
       const a = prompt('تكلفة الإصلاح (ريال):'); if (!a || !(+toLatin(a) >= 0)) return;
@@ -284,14 +284,14 @@ aActField = async function (act, d, el, ev, run) {
       const v = await pickMediaFile(true); if (!v) return;
       const x = DMG.find(y => y.id === id); toast('جاري الرفع…');
       try { const p = await uploadAdmin(v); const r = await sb.from('damages').update({ media: [...(x.media || []), p] }).eq('id', id); if (r.error) throw r.error; } catch (e) { return toast(friendly(e), true); }
-      DMG = null; toast('انحفظ ✓'); return aRender(true);
+      DMG = null; toast('انحفظ'); return aRender(true);
     }
     case 'dmgVoid': {
       const x = DMG.find(y => y.id === id); const n = prompt('سبب الإلغاء:'); if (!n || !n.trim()) return;
       const r = await sb.from('damages').update({ status: 'void', void_note: n.trim() }).eq('id', id);
       if (r.error) return toast(friendly(r.error), true);
       if (x?.debt_id) await sb.from('debts').update({ status: 'void', void_note: 'انلغى الضرر: ' + n.trim() }).eq('id', x.debt_id);
-      DMG = null; DEBTS = null; toast('أُلغي ✓'); return aRender(true);
+      DMG = null; DEBTS = null; toast('أُلغي'); return aRender(true);
     }
     case 'careK': A.careK = d.v; A.careF = ''; return aRender(true);
     case 'careF': A.careF = d.v || ''; return aRender(true);
@@ -303,7 +303,7 @@ aActField = async function (act, d, el, ev, run) {
       const mv = parseFloat(el.m.value);
       const r = await sb.from('truck_care').insert({ kind: el.k.value, equipment_id: el.e.value, meter: isNaN(mv) ? null : mv, note: el.n.value.trim() || null, video_path: p });
       if (r.error) return toast(lazyErr(r.error, 26), true);
-      CARE = null; toast('انحفظ ✓'); return aRender(true);
+      CARE = null; toast('انحفظ'); return aRender(true);
     }
     case 'careVoid': {
       const n = prompt('سبب الإلغاء:'); if (!n || !n.trim()) return;
@@ -319,7 +319,7 @@ aActField = async function (act, d, el, ev, run) {
       let p; try { p = (await uploadAll(m.slice(0, 1)))[0]; } catch (x) { return toast(friendly(x), true); }
       const r = await sb.from('tyre_changes').insert({ equipment_id: el.e.value, qty: +el.q.value || 1, positions: el.p.value.trim() || null, tyre_state: el.s.value || null, note: el.n.value.trim() || null, video_path: p });
       if (r.error) return toast(lazyErr(r.error, 23), true);
-      TYRES = null; toast('انحفظ تغيير الكفرات ✓'); return aRender(true);
+      TYRES = null; toast('انحفظ تغيير الكفرات'); return aRender(true);
     }
     case 'tyreVoid': {
       const n = prompt('سبب الإلغاء:'); if (!n || !n.trim()) return;
@@ -333,7 +333,7 @@ aActField = async function (act, d, el, ev, run) {
       if (a == null) return; const v = +toLatin(a); if (isNaN(v) || v < 0) return toast('رقم غير صحيح', true);
       const r = v > 0 ? await sb.from('debt_plans').upsert({ person: d.v, monthly: v, updated_at: new Date().toISOString() }) : await sb.from('debt_plans').delete().eq('person', d.v);
       if (r.error) return toast(lazyErr(r.error, 23), true);
-      DPLANS = null; toast('تم ✓'); return aRender(true);
+      DPLANS = null; toast('تم'); return aRender(true);
     }
     case 'planDeduct': {
       const pl = planOf(d.v); if (!pl) return;
@@ -354,7 +354,7 @@ aActField = async function (act, d, el, ev, run) {
       const r = await sb.from('debts').update({ status: 'void', void_note: n.trim() }).eq('id', id);
       if (r.error) return toast(friendly(r.error), true);
       if (x?.slip_item_id) { const q = await sb.from('payslip_items').delete().eq('id', x.slip_item_id); if (q.error) toast('انلغى القيد، لكن خصم التمشيط ما انحذف (التمشيط معتمد؟) احذفه يدوياً', true); }
-      toast('أُلغي ✓'); DEBTS = null; return aRender(true);
+      toast('أُلغي'); DEBTS = null; return aRender(true);
     }
   }
   return _aActField2(act, d, el, ev, run);

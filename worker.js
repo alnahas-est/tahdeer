@@ -1,4 +1,4 @@
-/* تحضير v2 — تطبيق العامل */
+/* تحضير v2، تطبيق العامل */
 'use strict';
 const W = { tab: 'home', att: [], stops: [], excuses: [], leaves: [], msgs: [], advs: [], docs: [], shifts: [], wins: [], eqs: [], proj: null, jobs: [], custody: [], warns: [], maint: [] };
 
@@ -119,7 +119,7 @@ function wTerms() {
   const T = t(), s = st(), sal = +(S.me.salary || s.salary), day = r2(sal / 30), hr = r2(day / s.std_hours);
   setDir();
   const fill = x => x.replace(/{sal}/g, money(sal)).replace(/{day}/g, money(day)).replace(/{hr}/g, money(hr)).replace(/{std}/g, s.std_hours).replace(/{ot}/g, s.ot_rate);
-  app().innerHTML = `<div class="login fade wide"><div class="hero"><div class="logo">${ICON.logo}</div><h1>${esc(T.hello)} 👋</h1>${langBar()}</div>
+  app().innerHTML = `<div class="login fade wide"><div class="hero"><div class="logo">${ICON.logo}</div><h1>${esc(T.hello)}</h1>${langBar()}</div>
     <section class="card"><h2>${esc(T.termsT)}</h2><ol class="terms">${T.terms.concat(S.me.sponsored === false && T.termsNS ? [T.termsNS] : []).map(x => `<li>${esc(fill(x))}</li>`).join('')}</ol>
     <button class="ghost sm" id="tl">${esc(T.listen)}</button>
     <label class="agree"><input type="checkbox" id="ta"> <b>${esc(T.termsAgree)}</b></label>
@@ -228,7 +228,7 @@ function wRender() {
   app().innerHTML = `<div class="wk">
     ${brandStripe()}<header class="whead"><div><h2>${esc(T.hello)} ${esc((me.name || '').split(' ')[0])}</h2>
       <small>${me.open_shift ? '○ ' + esc(openT().short) : `${esc(sh.name)} · ${fTT(sh.start, S.lang)} – ${fTT(sh.end, S.lang)}`}</small>
-      <small dir="ltr">#${esc(me.code)}${eq ? ' · ' + esc(eq.id) + (eq.plate ? ' · ' + esc(eq.plate) : '') : ''}${W.proj ? ' · ' + esc(W.proj.name) : ''}</small></div>
+      <div class="wser"><span dir="ltr">#${esc(me.code)}</span>${eq ? `<span dir="ltr">${esc(eq.id)}</span>${eq.plate ? `<span>${esc(eq.plate)}</span>` : ''}` : ''}${W.proj ? `<span>${esc(W.proj.name)}</span>` : ''}</div></div>
       <div class="hr">${langBar()}<button class="ghost sm" id="lo">${esc(T.logout)}</button></div></header>
     ${!navigator.onLine ? `<div class="bar warn">${esc(T.offl)}</div>` : ''}
     ${QCACHE.length ? `<div class="bar">⏳ ${esc(T.q.replace('{n}', QCACHE.length))}</div>` : ''}
@@ -269,7 +269,7 @@ function wHome(v, sh, eq) {
   // تقارير طبية ناقصة
   v.excuses.filter(e => e.kind === 'sick' && !e.report_path).forEach(e => html += `<div class="card warnc"><b>🩺 ${esc(T.repNeed)}</b> <small class="mut">${e.day}</small><button class="btn big" data-act="report" data-eid="${e.id || ''}" data-day="${e.day}">📎 ${esc(T.attachRep)}</button></div>`);
   // دوام مفتوح من أمس
-  if (prevOpen) html += `<div class="card warnc"><b>⏳ ${prevOpen.day} — ${fT(prevOpen.in_at, lg)}</b><button class="btn dark big" data-act="out" data-day="${prevOpen.day}">${ICON.cam}${esc(T.checkOut)}</button></div>`;
+  if (prevOpen) html += `<div class="card warnc"><b>⏳ ${prevOpen.day}، ${fT(prevOpen.in_at, lg)}</b><button class="btn dark big" data-act="out" data-day="${prevOpen.day}">${ICON.cam}${esc(T.checkOut)}</button></div>`;
   if (lvNow) html += `<section class="card state done"><div class="pill">🌴 ${esc(T.onLeave)}</div><p class="mut">${lvNow.from_day}${lvNow.to_day ? ' → ' + lvNow.to_day : ''}</p></section>`;
   else if (!a) {
     const okWin = me.open_shift || inWindow(sh) || me.late_ok_day === ds;
@@ -298,7 +298,7 @@ function wHome(v, sh, eq) {
       ${a.ot_claim && a.ot_reason ? `<div class="mut sm">📝 ${esc(a.ot_reason)}</div>` : ''}${a.ot_claim && ex > 0 ? `<div class="otc">${esc(T.otNow.replace('{h}', hT(ex, lg)).replace('{sar}', money(hNum(ex) * s.ot_rate)))}</div>` : ''}</label>`;
     if (!me.open_shift && F && wk > 0) html += `<div class="card otbox"><b>☆🌙 ${esc(T.otNow.replace('{h}', hT(wk, lg)).replace('{sar}', money(hNum(wk) * s.ot_rate)))}</b></div>`;
     if (!a.out_at) {
-      if (open) html += `<div class="card warnc"><b>${esc(T.openStop)} ${fT(open.started_at, lg)}</b> — ${esc(T.r[open.reason] || open.reason)}
+      if (open) html += `<div class="card warnc"><b>${esc(T.openStop)} ${fT(open.started_at, lg)}</b>، ${esc(T.r[open.reason] || open.reason)}
           <button class="btn green big" data-act="stopEnd" data-sid="${open.id || ''}" data-start="${esc(open.started_at)}">${esc(T.endStop)}</button></div>`;
       else html += `<div class="row2"><button class="btn amber" data-act="stop">${ICON.pause}${esc(T.stop)}</button><button class="btn dark" data-act="out" data-day="${ds}">${ICON.cam}${esc(T.checkOut)}</button></div>`;
     } else {
@@ -451,7 +451,7 @@ function absentSheet() {
     const ok = () => el.q('#xo').disabled = !(kind && (voice || el.q('#tx').value.trim()));
     el.q('#tx').oninput = ok;
     el.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { kind = b.dataset.a; el.querySelectorAll('[data-a]').forEach(x => x.classList.toggle('on', x === b)); el.q('#rb').hidden = kind !== 'sick'; ok(); });
-    el.q('#rp').onclick = async () => { const v = await pickImage(); if (!v) return; report = v; el.q('#rprev').innerHTML = v.startsWith('data:image') ? `<img src="${v}" class="docimg" alt="">` : '📄 PDF ✓'; };
+    el.q('#rp').onclick = async () => { const v = await pickImage(); if (!v) return; report = v; el.q('#rprev').innerHTML = v.startsWith('data:image') ? `<img src="${v}" class="docimg" alt="">` : '📄 PDF'; };
     el.q('#xc').onclick = () => { el.close(); res(null); };
     el.q('#xo').onclick = () => { el.close(); res({ kind, voice, report, text: (T.absR[kind] + ': ' + el.q('#tx').value.trim()).replace(/: $/, '') }); };
   });
@@ -487,7 +487,7 @@ async function wAct(act, d) {
   const T = t(), me = S.me, sh = shiftOf(me, W.shifts), ds = shiftDay(sh), s = st();
   if (act === 'in') {
     { const sp = suspOn(W.warns, ds); if (sp) return toast(wt().suspended.replace('{a}', sp.suspend_from).replace('{b}', sp.suspend_to), true); }
-    if (!me.open_shift && !inWindow(sh) && me.late_ok_day !== ds) return toast(T.closed + ' — ' + T.opensAt.replace('{a}', fTT(openAt(sh))).replace('{b}', fTT(sh.end || sh.last_in)), true);
+    if (!me.open_shift && !inWindow(sh) && me.late_ok_day !== ds) return toast(T.closed + '، ' + T.opensAt.replace('{a}', fTT(openAt(sh))).replace('{b}', fTT(sh.end || sh.last_in)), true);
     const eq = myEq(ds), useEq = eq && !(eq.status === 'broken' && me.temp_day !== ds);
     const loc = getLoc();
     let meter = null;
@@ -549,7 +549,7 @@ async function wAct(act, d) {
     const el = sheet(`<h3>${esc({ iqama: T.fIqExp, license: T.fLicExp, driver_card: T.fDcExp }[d.kind] || '')}</h3><input type="date" id="de" value="${esc(me[d.k] || '')}"><button class="ghost wide" id="dp">📷 ${esc(T.pick)}</button><div id="dprev"></div><p class="err" hidden></p>
       <div class="row2"><button class="ghost" id="dc">${esc(T.cancel)}</button><button class="btn" id="ds">${esc(T.save)}</button></div>`, T.dir);
     let ph = null;
-    el.q('#dp').onclick = async () => { ph = await pickImage(); if (ph) el.q('#dprev').innerHTML = ph.startsWith('data:image') ? `<img src="${ph}" class="docimg" alt="">` : '📄 ✓'; };
+    el.q('#dp').onclick = async () => { ph = await pickImage(); if (ph) el.q('#dprev').innerHTML = ph.startsWith('data:image') ? `<img src="${ph}" class="docimg" alt="">` : '📄'; };
     el.q('#dc').onclick = el.close;
     el.q('#ds').onclick = async () => {
       const exp = el.q('#de').value; if (!exp) return;
@@ -597,7 +597,7 @@ async function wTsOpen(ym) {
   docShow(await tsFormDoc(S.me, ym, { eq: W.eqs, project: W.proj || {} }));
 }
 
-/* سبب الأوفر تايم: يختار سبب (ويكتب تفاصيل إذا "سبب آخر") — يُحفظ بالعربي للإدارة */
+/* سبب الأوفر تايم: يختار سبب (ويكتب تفاصيل إذا "سبب آخر")، يُحفظ بالعربي للإدارة */
 const OTR = {
   ar: { t: 'سبب الأوفر تايم', ph: 'اكتب السبب', k: { client: 'طلب المشرف / العميل', finish: 'إكمال شغل اليوم', extra: 'نقلات إضافية', other: 'سبب آخر' } },
   en: { t: 'Overtime reason', ph: 'Write the reason', k: { client: 'Supervisor / client request', finish: "Finish today's work", extra: 'Extra trips', other: 'Other reason' } },
@@ -616,6 +616,6 @@ function otReasonSheet() {
     el.querySelectorAll('.otr [data-k]').forEach(b => b.onclick = () => { k = b.dataset.k; el.querySelectorAll('.otr [data-k]').forEach(x => x.classList.toggle('on', x === b)); chk(); });
     n.oninput = chk;
     el.q('#otx').onclick = () => el.close();
-    ok.onclick = () => { out = OTR.ar.k[k] + (n.value.trim() ? ' — ' + n.value.trim() : ''); el.close(); };
+    ok.onclick = () => { out = OTR.ar.k[k] + (n.value.trim() ? '، ' + n.value.trim() : ''); el.close(); };
   });
 }
