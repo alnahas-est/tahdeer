@@ -62,4 +62,4 @@ python3 voice.py            # صوت + وقت كل كلمة + كتابة الل�
 
 ## الأصوات المجرّبة (٢٠٢٦-١٢-٣٠)
 
-١٤ صوت رجالي على نفس النص، ثم تفريغ آلي ومقارنة بالنص وقياس الضوضاء والصدى. أنظفها نطقاً وتسجيلاً (١٠٠٪ وبدون صدى): Jeddawi `yXEnnEln9armDCyhkXcA`، Mansour `5HAezIQAaoSgJypcI0NP` (صوت القناة)، Fares `5Spsi3mCH9e7futpnGE5`، Ghawi `DANw8bnAVbjDEHwZIoYa`، Faisal `HTa3O9G0JFDrJougVHOv`. فيها صدى أو ضوضاء: Nasser AlJubaily، Abdulrahman، Almansari، Abdullah Saadoun. القياس ما يحكم على جمال الصوت؛ الاختيار للمستخدم.
+١٤ صوت رجالي على نفس النص، ثم تفريغ آلي ومقارنة بالنص وقياس الضوضاء والصدى. أنظفها نطقاً وتسجيلاً (١٠٠٪ وبدون صدى): Jeddawi `yXEnnEln9armDCyhkXcA`، Mansour `5HAezIQAaoSgJypcI0NP` (اختيار المستخدم للإعلانات ولجدّو، استخدمه دائماً ما لم يطلب غيره)، Fares `5Spsi3mCH9e7futpnGE5`، Ghawi `DANw8bnAVbjDEHwZIoYa`، Faisal `HTa3O9G0JFDrJougVHOv`. فيها صدى أو ضوضاء: Nasser AlJubaily، Abdulrahman، Almansari، Abdullah Saadoun. القياس ما يحكم على جمال الصوت؛ الاختيار للمستخدم.
