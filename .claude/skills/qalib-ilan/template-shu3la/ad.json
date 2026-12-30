@@ -1,0 +1,268 @@
+{
+ "name": "حكاية",
+ "duration": 22.6,
+ "script": {
+  "01": [
+   "yXEnnEln9armDCyhkXcA",
+   "قبل لا تنولد… فيه واحد ما تعرفه، حكى حكاية. ولده نقلها… وولد ولده. راح البيت… وراح الباب. ونسينا الأسماء. بس الحكاية… ما انطفت! واليوم، وصلت عندك. لا تطفيها."
+  ]
+ },
+ "scenes": [
+  {
+   "kind": "match",
+   "from": 0,
+   "to": 5.45,
+   "bg": "paper",
+   "ghost": "قبل",
+   "voice": [
+    [
+     "01",
+     0.5
+    ]
+   ],
+   "lines": [
+    [
+     0,
+     "قبل لا",
+     "تنولد"
+    ],
+    [
+     3,
+     "فيه واحد",
+     "ما تعرفه"
+    ],
+    [
+     7,
+     "حكى",
+     "*حكاية"
+    ]
+   ]
+  },
+  {
+   "kind": "candles",
+   "from": 5.45,
+   "to": 9.3,
+   "bg": "black",
+   "ghost": "ولده",
+   "lines": [
+    [
+     9,
+     "ولده",
+     "نقلها"
+    ],
+    [
+     11,
+     "وولد",
+     "ولده"
+    ]
+   ],
+   "voice": []
+  },
+  {
+   "kind": "house",
+   "from": 9.3,
+   "to": 12.6,
+   "bg": "black",
+   "ghost": "راح",
+   "lines": [
+    [
+     13,
+     "راح",
+     "البيت"
+    ],
+    [
+     15,
+     "وراح",
+     "الباب"
+    ]
+   ],
+   "voice": []
+  },
+  {
+   "kind": "names",
+   "from": 12.6,
+   "to": 13.98,
+   "bg": "paper",
+   "ghost": "",
+   "lines": [
+    [
+     17,
+     "ونسينا",
+     "الأسماء"
+    ]
+   ],
+   "voice": []
+  },
+  {
+   "kind": "circle",
+   "from": 13.98,
+   "to": 16.42,
+   "bg": "black",
+   "ghost": "",
+   "lines": [
+    [
+     19,
+     "بس",
+     "الحكاية"
+    ],
+    [
+     21,
+     "ما",
+     "انطفت!"
+    ]
+   ],
+   "voice": []
+  },
+  {
+   "kind": "phone",
+   "from": 16.42,
+   "to": 18.5,
+   "bg": "black",
+   "ghost": "اليوم",
+   "lines": [
+    [
+     23,
+     "واليوم وصلت",
+     "*عندك"
+    ]
+   ],
+   "voice": []
+  },
+  {
+   "kind": "flame",
+   "from": 18.5,
+   "to": 22.6,
+   "bg": "black",
+   "ghost": "",
+   "lines": [
+    [
+     26,
+     "لا",
+     "تطفيها"
+    ]
+   ],
+   "voice": []
+  }
+ ],
+ "sfx": [
+  [
+   "storycut/whoosh/poof-whoosh-243400.mp3",
+   0.05,
+   0.28
+  ],
+  [
+   "storycut/whoosh/swing-whoosh-389590.mp3",
+   1.8,
+   0.3
+  ],
+  [
+   "storycut/boom/deep-sub-boom-59541.mp3",
+   2.4,
+   0.22
+  ],
+  [
+   "sfx/match.mp3",
+   3.55,
+   0.6
+  ],
+  [
+   "sfxmint/fire-electric/gentle-fire-crackling-01.mp3",
+   4.3,
+   0.2,
+   5.0,
+   0.4,
+   0.3
+  ],
+  [
+   "storycut/whoosh/quick-air-whoosh-743010.mp3",
+   5.22,
+   0.4
+  ],
+  [
+   "storycut/whoosh/soft-digital-whoosh-71852.mp3",
+   5.95,
+   0.24
+  ],
+  [
+   "storycut/swoosh/short-swoosh-585257.mp3",
+   7.52,
+   0.24
+  ],
+  [
+   "storycut/swoosh/light-slow-swoosh-349698.mp3",
+   8.1,
+   0.24
+  ],
+  [
+   "storycut/swoosh/fast-swipe-412595.mp3",
+   8.62,
+   0.24
+  ],
+  [
+   "storycut/whoosh/punchy-whoosh-427823.mp3",
+   9.08,
+   0.4
+  ],
+  [
+   "sfx/house.mp3",
+   9.72,
+   0.6
+  ],
+  [
+   "sfx/door.mp3",
+   11.5,
+   0.65
+  ],
+  [
+   "storycut/whoosh/whip-zoom-whoosh-486234.mp3",
+   12.4,
+   0.4
+  ],
+  [
+   "sfxmint/foley/rock-crumbling-01.mp3",
+   13.2,
+   0.16,
+   0.7,
+   0.05,
+   0.3
+  ],
+  [
+   "storycut/whoosh/classic-whoosh-60013.mp3",
+   13.78,
+   0.38
+  ],
+  [
+   "sfxmint/fire-electric/gentle-fire-crackling-01.mp3",
+   14.0,
+   0.22,
+   8.4,
+   0.2,
+   0.8
+  ],
+  [
+   "storycut/boom/kick-sub-boom-157245.mp3",
+   15.6,
+   0.34
+  ],
+  [
+   "storycut/whoosh/air-whoosh-transition-332003.mp3",
+   16.2,
+   0.38
+  ],
+  [
+   "storycut/swoosh/space-swoosh-220191.mp3",
+   17.7,
+   0.28
+  ],
+  [
+   "sfx/wind.mp3",
+   19.8,
+   0.6
+  ],
+  [
+   "storycut/boom/deep-bass-thump-630030.mp3",
+   21.05,
+   0.22
+  ]
+ ]
+}
