@@ -26,8 +26,8 @@ function logoWord(h = 40, dark = false) {
   return `<svg class="lword" viewBox="-8 -4 316 62" height="${h}" role="img" aria-label="ALNAHAS"><g stroke-linecap="butt">${g}</g></svg>`;
 }
 // أيقونة مربعة صغيرة
-// الشعار الجديد: دائرة كحلية + حرف A أبيض + خط ذهبي + نقطة خضراء
-const brandMark = (cls = 'lg-ic') => `<svg viewBox="0 0 56 56" class="${cls}" role="img" aria-label="${BRAND.short}"><circle cx="28" cy="28" r="28" fill="${BRAND.navy}"/><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M15 38 28 15l13 23" stroke="#fff" stroke-width="5.5"/><path d="M21 31h14" stroke="${BRAND.gold}" stroke-width="4.5"/></g><circle cx="28" cy="44.5" r="2.6" fill="${BRAND.green}"/></svg>`;
+// علامة التطبيق (v8): مربع حبر أسود + حرف A أصفر + خط تمزيق
+const brandMark = (cls = 'lg-ic') => `<svg viewBox="0 0 56 56" class="${cls}" role="img" aria-label="${BRAND.short}"><rect width="56" height="56" rx="14" fill="#141518"/><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M15 39 28 14l13 25" stroke="#FFD83D" stroke-width="6"/><path d="M21 31h14" stroke="#fff" stroke-width="4"/></g><g fill="#FFD83D">${[10, 17, 24, 31, 38, 45].map(x => `<circle cx="${x + .5}" cy="48.5" r="1.4"/>`).join('')}</g></svg>`;
 ICON.logo = brandMark();
 const brandStripe = () => `<div class="bstripe"><i></i><i></i><i></i></div>`;
 
