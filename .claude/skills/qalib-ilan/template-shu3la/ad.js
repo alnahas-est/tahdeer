@@ -88,6 +88,7 @@ const SC = cfg.scenes.map(s => { const o = mk[s.kind](s); o.root.visible = false
 const NM = 'سعد نورة فهد مزنة صالح حصة راشد منيرة حمد وضحى ناصر هيا دخيل شمّا عايض سلمى بدر جواهر'.split(' '); $('names').innerHTML = NM.map(n => `<span>${n}</span>`).join(''); const no = NM.map(() => rnd());
 const gc = $('grain').getContext('2d'), PAPER = `radial-gradient(100% 70% at 50% 45%,#faf5e9,${CREAM} 60%,#d9cfb8)`, BLACK = 'radial-gradient(80% 50% at 50% 66%,#232022,#0d0b0d 60%,#060506)';
 window.renderAt = T => {
+  scrollTo(0, 0);
   const i = Math.max(0, SC.findIndex(s => T < s.to)), s = SC[i], t = T - s.from, L = s.to - s.from, pap = s.bg === 'paper'; SC.forEach(x => x.o.root.visible = x === s);
   key.intensity = pap ? 2.6 : 1.9; S.environmentIntensity = pap ? 0.8 : 0.16; rim.intensity = pap ? 0.6 : 1.8; s.o.up(t, T); r.render(S, cam);
   $('bg').style.background = pap ? PAPER : BLACK; const red = s.kind === 'circle' ? cl((T - W[21][1] + 0.05) / 0.42) : 0, c = $('circ'); c.style.background = RED; c.style.transform = `translate(0,240px) scale(${s.kind === 'circle' ? 0.001 + (red < 1 ? red * red * 2.6 : 2.6) : 0})`; c.style.height = '1080px'; c.style.top = '420px';

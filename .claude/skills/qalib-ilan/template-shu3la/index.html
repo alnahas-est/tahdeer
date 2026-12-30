@@ -1,8 +1,8 @@
-<!doctype html><html dir="rtl"><meta charset="utf-8"><style>
+<!doctype html><html><meta charset="utf-8"><style>
 @font-face{font-family:Cairo;font-weight:300;src:url(node_modules/@fontsource/cairo/files/cairo-arabic-300-normal.woff2)}
 @font-face{font-family:Cairo;font-weight:900;src:url(node_modules/@fontsource/cairo/files/cairo-arabic-900-normal.woff2)}
 @font-face{font-family:Lat;font-weight:900;src:url(node_modules/@fontsource/cairo/files/cairo-latin-900-normal.woff2)}
-*{margin:0;box-sizing:border-box}body{width:1080px;height:1920px;overflow:hidden;background:#070607;font-family:Cairo,Lat}
+*{margin:0;box-sizing:border-box}html,body{overflow:clip!important}#wrap{position:fixed;left:0;top:0;width:1080px;height:1920px;overflow:clip}#txt,#names,#head,#foot,#ghost,#end{direction:rtl}body{width:1080px;height:1920px;overflow:hidden;background:#070607;font-family:Cairo,Lat}
 .l{position:absolute;inset:0;width:1080px;height:1920px}#stage{position:absolute;inset:0;width:1080px;height:1920px;overflow:hidden}
 #ghost{font-weight:900;font-size:620px;display:flex;align-items:center;justify-content:center;top:-420px;white-space:nowrap;filter:blur(16px)}
 #gl canvas{width:1080px!important;height:1920px!important}
@@ -12,5 +12,5 @@
 #vig{background:radial-gradient(120% 80% at 50% 55%,transparent 50%,rgba(0,0,0,.55))}#grain{mix-blend-mode:overlay}#circ{border-radius:50%}
 #end{top:1465px;height:200px;text-align:center;color:#f3ecdc}#end b{font-size:88px;font-weight:900}#end div{font-size:40px;font-weight:300;direction:ltr;font-family:Lat,Cairo}
 </style><svg width="0" height="0" style="position:absolute"><filter id="mb" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur id="mbg" stdDeviation="0 0"/></filter></svg>
-<div id="stage"><div class="l" id="bg"></div><div class="l" id="ghost"></div><canvas class="l" id="man" width="1080" height="1920"></canvas><div class="l" id="beam"></div><div class="l" id="names"></div><div class="l" id="circ"></div><div class="l" id="gl"></div><div class="l" id="vig"></div><div class="l" id="head"><i style="font-style:normal">حكاية</i><i style="font-style:normal" id="no"></i></div><div class="l" id="txt"></div><div class="l" id="end"><b>حكاية</b><div>@HikayaFacts</div></div><div class="l" id="foot">ورا كل شي حكاية</div></div><canvas class="l" id="grain" width="540" height="960"></canvas>
+<div id="wrap"><div id="stage"><div class="l" id="bg"></div><div class="l" id="ghost"></div><canvas class="l" id="man" width="1080" height="1920"></canvas><div class="l" id="beam"></div><div class="l" id="names"></div><div class="l" id="circ"></div><div class="l" id="gl"></div><div class="l" id="vig"></div><div class="l" id="head"><i style="font-style:normal">حكاية</i><i style="font-style:normal" id="no"></i></div><div class="l" id="txt"></div><div class="l" id="end"><b>حكاية</b><div>@HikayaFacts</div></div><div class="l" id="foot">ورا كل شي حكاية</div></div><canvas class="l" id="grain" width="540" height="960"></canvas></div>
 <script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script><script type="module" src="ad.js"></script></html>

@@ -68,6 +68,7 @@ const C = cfg.colors, BG = {cream: `radial-gradient(90% 60% at 50% 58%,#fffaf0,$
 const gc = $('grain').getContext('2d');
 
 window.renderAt = T => {
+  scrollTo(0, 0);
   const i = Math.max(0, SC.findIndex(s => T < s.to)), s = SC[i] || SC[SC.length - 1], t = T - s.from, tt = T - s.turn;
   const k = ez((tt - 0.12) / 0.45), spin = tt < 0 ? -0.05 * Math.sin(cl((tt + 0.28) / 0.28) * Math.PI) * (tt > -0.28 ? 6 : 0) : 0;
   SC.forEach(x => x.o.root.visible = x === s);
