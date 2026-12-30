@@ -10,6 +10,8 @@ out = sys.argv[1] if len(sys.argv) > 1 else 'video-out'
 script = json.load(open(os.path.join(d, 'ar-script.json')))
 rec_p = os.path.join(d, 'ar-recorded.json')
 rec = set(json.load(open(rec_p))) if os.path.exists(rec_p) else set()
+el_p = os.path.join(d, 'ar-el.json')   # المولّد بصوت ElevenLabs (el_ar.py) ما يحتاج تسجيل
+if os.path.exists(el_p): rec |= set(json.load(open(el_p)))
 by = {}
 for x in script:
     if x['h'] not in rec: by.setdefault(x.get('who', 'عام'), []).append(x)
