@@ -707,6 +707,8 @@ async function orgZip() {
       const snap = ['timesheets', 'payroll', 'receipts'].includes(x.cat) ? 'نسخ محفوظة/' : '';
       out.push({ name: `${DIR[x.cat] || '08-أخرى'}/${snap}${fn(x.title)}-${x.id}.${ext}`, data: bytes, date: new Date(x.created_at), title: x.title });
     }
+    say('ملخص الشهر');
+    try { const sm = await monthSumDoc(ym, out); const pf = await asPdf(sm, false); out.unshift({ name: `00-ملخص الشهر ${ym}.${pf.ext}`, data: pf.data }); } catch (e) { console.warn(e); }
     say('تجهيز الملف');
     const idx = out.map(f => { const [dir, ...rest] = f.name.split('/'); const nm = rest.join('/'); return [dir.replace(/^\d+-/, ''), nm.startsWith('نسخ محفوظة/') ? 'نسخة محفوظة' : 'من التطبيق', nm.replace(/^نسخ محفوظة\//, ''), (nm.split('.').pop() || '').toUpperCase(), Math.round(f.data.length / 1024)]; });
     out.unshift({ name: `00-فهرس الأرشيف ${ym}.xlsx`, data: new Uint8Array(await xlsxBlob({ name: 'فهرس الأرشيف', title: `فهرس أرشيف ${st().company || 'المؤسسة'}، ${ymAr(ym)}`, sub: `${out.length} ملف`, head: ['القسم', 'المصدر', 'اسم الملف', 'النوع', 'الحجم (كيلوبايت)'], rows: idx, sum: [4] }).arrayBuffer()) });
@@ -714,4 +716,50 @@ async function orgZip() {
     toast(`تم ✅ ${out.length} ملف`);
   } catch (e) { toast(friendly(e), true); }
   finally { msg.remove(); }
+}
+
+
+/* ---------- ملخص الشهر: أول صفحة في الأرشيف، تقرأ الشهر كله قبل ما تفتح أي مجلد ---------- */
+async function monthSumDoc(ym, files) {
+  const D = D_(), inM = v => String(v || '').slice(0, 7) === ym, n0 = x => Math.round(+x || 0), mo = x => money(r2(+x || 0));
+  const rows = payRows(), ws = rows.filter(r => r.t === 'w');
+  const P_ = ws.map(r => ({ r, c: r.c, p: r.p }));
+  const sum = f => r2(P_.reduce((n, x) => n + (+f(x) || 0), 0));
+  const due = r2(rows.reduce((n, r) => n + (+r.due || 0), 0)), paid = r2((P.pays || []).filter(p => p.month === ym && p.status === 'active').reduce((n, p) => n + +p.amount, 0));
+  const vs = (D.viols || []).filter(v => inM(v.at)), as = (D.accs || []).filter(a => inM(a.at)), jb = (D.jobs || []).filter(j => inM(j.day)), fu = (D.fuel || []).filter(f => inM(f.day)), wr = (D.warns || []).filter(w => inM(w.day));
+  const signed = x => (P.rc || []).some(r => r.code === x.c.code && r.status === 'signed'), unsigned = P_.filter(x => x.c.sponsored === false && !signed(x));
+  const left = r2(Math.max(0, due - paid));
+  const [y, m] = ym.split('-').map(Number), end = new Date(y, m, 0), soon = new Date(end.getTime() + 60 * 864e5).toISOString().slice(0, 10), endS = end.toISOString().slice(0, 10);
+  const exp = []; D.codes.filter(c => c.status !== 'free').forEach(c => [['iqama_exp', 'الإقامة'], ['license_exp', 'الرخصة'], ['driver_card_exp', 'بطاقة السائق']].forEach(([k, l]) => { if (c[k] && c[k] <= soon) exp.push(`${l} ${c.name || c.code}: ${c[k]}${c[k] < endS ? ' (منتهية)' : ''}`); }));
+  // ملاحظات تنقرأ من الأرقام
+  const notes = [];
+  const topAbs = P_.filter(x => x.p.abs > 0).sort((a, b) => b.p.abs - a.p.abs).slice(0, 3);
+  if (topAbs.length) notes.push(['p', 'أكثر غياب', topAbs.map(x => `${x.c.name || x.c.code} (${x.p.abs} يوم)`).join('، ')]);
+  const topLate = P_.filter(x => x.p.late > 0).sort((a, b) => b.p.late - a.p.late).slice(0, 3);
+  if (topLate.length) notes.push(['y', 'أكثر تأخير', topLate.map(x => `${x.c.name || x.c.code} (${x.p.late} مرة)`).join('، ')]);
+  const best = P_.filter(x => !x.p.abs && !x.p.late && x.p.present > 0).map(x => x.c.name || x.c.code);
+  if (best.length) notes.push(['g', 'ما غابوا ولا تأخروا', best.slice(0, 6).join('، ') + (best.length > 6 ? ` و${best.length - 6} غيرهم` : '')]);
+  if (left > 0.009) notes.push(['p', 'رواتب ما انصرفت', `${mo(left)} ريال باقية من ${mo(due)}`]);
+  if (unsigned.length) notes.push(['y', 'سندات استلام ما توقّعت', `${unsigned.length} عامل: ${unsigned.slice(0, 5).map(x => x.c.name || x.c.code).join('، ')}${unsigned.length > 5 ? '…' : ''}`]);
+  const vOpen = vs.filter(v => v.status === 'open');
+  if (vOpen.length) notes.push(['p', 'مخالفات ما تقرر عليها', `${vOpen.length} بمبلغ ${mo(vOpen.reduce((n, v) => n + (+v.amount || 0), 0))} ريال`]);
+  const aOpen = as.filter(a => a.status === 'open'); if (aOpen.length) notes.push(['p', 'حوادث مفتوحة', aOpen.map(a => `${a.equipment_id || ''} ${String(a.at).slice(0, 10)}`).join('، ')]);
+  if (exp.length) notes.push(['y', 'وثائق تنتهي خلال شهرين', exp.slice(0, 6).join(' · ') + (exp.length > 6 ? ` و${exp.length - 6} غيرها` : '')]);
+  if (!notes.length) notes.push(['g', 'الشهر نظيف', 'ما فيه غياب ولا رواتب باقية ولا مخالفات مفتوحة.']);
+  const byEq = {}; fu.forEach(f => { const e = byEq[f.equipment_id || 'بدون'] = byEq[f.equipment_id || 'بدون'] || { l: 0, a: 0, n: 0 }; e.l += +f.liters || 0; e.a += +f.amount || 0; e.n++; });
+  const dirs = {}; files.forEach(f => { const d = f.name.split('/')[0].replace(/^\d+-/, ''); if (f.name.includes('/')) dirs[d] = (dirs[d] || 0) + 1; });
+  const K = (l, v, cls = '') => `<div class="sk ${cls}"><small>${l}</small><b>${v}</b></div>`;
+  const css = `.sk-row{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}.sk{border:1.2px solid #c9cbd1;border-radius:6px;padding:6px 8px}.sk small{display:block;font-size:9.5pt;color:#555}.sk b{font-size:15pt}.sk.p{background:#FFEAF0}.sk.y{background:#FFF6CC}.sk.g{background:#E3F5E7}
+.nt{display:grid;grid-template-columns:30mm 1fr;gap:4px 8px;margin:6px 0}.nt b{padding:3px 6px;border-radius:4px;font-size:10pt}.nt b.p{background:#FFDCE4}.nt b.y{background:#FFF1B0}.nt b.g{background:#D5F0DA}.nt span{font-size:10.5pt;padding-top:3px}
+h3.sh{font-size:12pt;margin:12px 0 4px;border-bottom:1.5px solid #141518;padding-bottom:2px}table.st{width:100%;border-collapse:collapse;font-size:9.5pt}table.st th,table.st td{border:1px solid #c9cbd1;padding:3px 5px;text-align:center}table.st th{background:#f1f2f4}table.st td:first-child{text-align:start}`;
+  const body = `<h2 style="text-align:center;margin:6px 0 2px">ملخص شهر ${esc(ymAr(ym))}</h2><p style="text-align:center;margin:0;color:#555;font-size:10pt">أُعدّ من التطبيق يوم ${rDate()} · ${files.length + 2} ملف في هذا الأرشيف (مع هذا الملخص والفهرس)</p>
+  <div class="sk-row">${K('العمال', ws.length)}${K('أيام الحضور', sum(x => x.p.present))}${K('أيام الغياب', sum(x => x.p.abs), sum(x => x.p.abs) ? 'p' : '')}${K('مرات التأخير', sum(x => x.p.late), sum(x => x.p.late) ? 'y' : '')}</div>
+  <div class="sk-row">${K('ساعات أوفر تايم', sum(x => x.p.otH))}${K('الرواتب المستحقة', mo(due) + ' ريال', 'y')}${K('انصرف منها', mo(paid) + ' ريال', 'g')}${K('الباقي', mo(left) + ' ريال', left > 0.009 ? 'p' : 'g')}</div>
+  <h3 class="sh">يحتاج انتباهك</h3><div class="nt">${notes.map(([c, t, v]) => `<b class="${c}">${esc(t)}</b><span>${esc(v)}</span>`).join('')}</div>
+  <h3 class="sh">الميدان</h3><div class="sk-row">${K('طلبات البنشري', `${jb.length} (تم ${jb.filter(j => j.status === 'done').length})`)}${K('الديزل', `${n0(fu.reduce((n, f) => n + (+f.liters || 0), 0))} لتر`)}${K('المخالفات', `${vs.length} · ${mo(vs.reduce((n, v) => n + (+v.amount || 0), 0))} ريال`, vs.length ? 'y' : '')}${K('الحوادث / الإنذارات', `${as.length} / ${wr.length}`, as.length ? 'p' : '')}</div>
+  ${Object.keys(byEq).length ? `<table class="st"><tr><th>المعدة</th><th>مرات التعبئة</th><th>لتر</th><th>ريال</th></tr>${Object.entries(byEq).sort((a, b) => b[1].l - a[1].l).map(([k, e]) => `<tr><td dir="ltr">${esc(k)}</td><td>${e.n}</td><td>${n0(e.l)}</td><td>${mo(e.a)}</td></tr>`).join('')}</table>` : ''}
+  <h3 class="sh">العمال</h3><table class="st"><tr><th>العامل</th><th>حضور</th><th>غياب</th><th>تأخير</th><th>أوفر تايم</th><th>المستحق</th><th>السند</th></tr>${P_.sort((a, b) => (a.c.name || '').localeCompare(b.c.name || '', 'ar')).map(x => `<tr><td>${esc(x.c.name || x.c.code)}</td><td>${x.p.present}</td><td${x.p.abs ? ' style="background:#FFEAF0"' : ''}>${x.p.abs}</td><td${x.p.late ? ' style="background:#FFF6CC"' : ''}>${x.p.late}</td><td>${x.p.otH}</td><td>${mo(x.r.due)}</td><td>${x.c.sponsored !== false ? 'بالكفالة' : signed(x) ? 'موقّع' : 'ما توقّع'}</td></tr>`).join('')}</table>
+  <h3 class="sh">وش في الأرشيف</h3><table class="st"><tr><th>المجلد</th><th>عدد الملفات</th></tr>${Object.entries(dirs).map(([d, n]) => `<tr><td>${esc(d)}</td><td>${n}</td></tr>`).join('')}</table>
+  <p style="font-size:9pt;color:#555;margin-top:8px">«فهرس الأرشيف» يسرد كل ملف باسمه وحجمه. الأرقام هنا من التطبيق وقت التنزيل؛ لو اعتمدت تعديل بعدها نزّل الأرشيف من جديد.</p>`;
+  return docWrap(`ملخص شهر ${ym}`, body, { css });
 }
