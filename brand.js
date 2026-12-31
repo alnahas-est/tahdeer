@@ -27,9 +27,8 @@ function logoWord(h = 40, dark = false) {
 }
 // أيقونة مربعة صغيرة
 // علامة التطبيق (v8): مربع حبر أسود + حرف A أصفر + خط تمزيق
-const NOON = 'M408 128L408 246A152 166 0 0 1 104 246L104 206L158 194L158 236A98 116 0 0 0 354 236L354 152ZM256 197L290 236L256 275L222 236Z';
-// شعار التطبيق: حرف النون من «النحاس» بخط القلم (النقطة معيّنة داخل الكأس). الحسابات بالألوان المعكوسة
-const brandMark = (cls = 'lg-ic') => { const acc = cls === 'lg-hero' && /acc\.html/.test(location.pathname); return `<svg viewBox="0 0 512 512" class="${cls}" role="img" aria-label="${BRAND.short}"><rect width="512" height="512" rx="128" fill="${acc ? '#FFD83D' : '#141518'}"/><path transform="translate(0 -14)" d="${NOON}" fill="${acc ? '#141518' : '#FFD83D'}"/></svg>`; };
+// شعار التطبيق: «النحاس» بخط الرقعة وتحته شريط قياس (مقاولات). الحسابات بالألوان المعكوسة
+const brandMark = (cls = 'lg-ic') => { const acc = cls === 'lg-hero' && /acc\.html/.test(location.pathname); return `<img src="${acc ? 'acc-icon' : 'icon'}-${cls === 'lg-hero' ? 512 : 192}.png" class="${cls}" alt="${BRAND.short}" draggable="false">`; };
 ICON.logo = brandMark();
 const brandStripe = () => `<div class="bstripe"><i></i><i></i><i></i></div>`;
 

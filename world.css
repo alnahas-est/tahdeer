@@ -198,3 +198,6 @@ html,body{overflow-x:clip}
 .whead .wser{grid-column:1/-1;grid-row:3}
 .whead>div:first-child>small{white-space:nowrap;font-size:13.5px}
 .whead .lg button{padding:6px 9px;font-size:13px;min-height:0}
+img.lg-ic,img.lg-hero{display:block;border-radius:22%;object-fit:cover}
+.brand img.lg-ic{border-radius:11px}
+.hero .blogo img.lg-hero{margin-inline:auto;width:96px;height:96px}
